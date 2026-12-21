@@ -63,6 +63,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: package
+      # The built files import typescript, the one runtime dependency.
+      - run: npm ci --omit=dev
       - run: node --test test/dist.smoke.mjs
       - run: PQROLLOUT_TARBALL=$(ls pqrollout-*.tgz) node --test test/install.smoke.mjs
         shell: bash
