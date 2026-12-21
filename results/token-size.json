@@ -1,0 +1,1802 @@
+[
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "400"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "400"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "400"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "400"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "node:http 24.20.0 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "431"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "nginx stable (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "400"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Apache httpd 2.4 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "400"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "Caddy 2 (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "ES256",
+    "tokenBytes": 362,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "RS256",
+    "tokenBytes": 618,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3508,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 4693,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "minimal",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6451,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "ES256",
+    "tokenBytes": 741,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "RS256",
+    "tokenBytes": 997,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 3887,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 5072,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "typical",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 6830,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "ES256",
+    "tokenBytes": 2347,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "RS256",
+    "tokenBytes": 2603,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-44",
+    "tokenBytes": 5493,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-65",
+    "tokenBytes": 6678,
+    "status": "200"
+  },
+  {
+    "carrier": "bearer+cookie",
+    "server": "HAProxy LTS (default)",
+    "profile": "heavy",
+    "alg": "ML-DSA-87",
+    "tokenBytes": 8436,
+    "status": "431"
+  }
+]

@@ -1,0 +1,69 @@
+{
+  "url": "https://login.microsoftonline.com/common/v2.0",
+  "discovery": "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration",
+  "jwksUrl": "https://login.microsoftonline.com/common/discovery/v2.0/keys",
+  "advertised": [
+    "RS256"
+  ],
+  "jwksBytes": 14496,
+  "jwksMaxAge": 86400,
+  "target": "ML-DSA-65",
+  "signingKeys": [
+    {
+      "kid": "Xqtg30yHerhLh5UO88-4NMblzWA",
+      "kty": "RSA",
+      "pq": false
+    },
+    {
+      "kid": "xH9DJH3N086Ags8JL6IQzeQh1p8",
+      "kty": "RSA",
+      "pq": false
+    },
+    {
+      "kid": "i65MunI1gao7pz6iN-vOMXkb6HM",
+      "kty": "RSA",
+      "pq": false
+    },
+    {
+      "kid": "EgDOU3OcVpxY7QWXKDiGesdZig0",
+      "kty": "RSA",
+      "pq": false
+    },
+    {
+      "kid": "OnajO4j25jF_mMcNhZW42zC7TdA",
+      "kty": "RSA",
+      "pq": false
+    },
+    {
+      "kid": "L_r3E7strwNcMbhoe1XiB1oEDdM",
+      "kty": "RSA",
+      "pq": false
+    },
+    {
+      "kid": "X9XN3rYgip3X8T4H1_CwKYGNQSw",
+      "kty": "RSA",
+      "pq": false
+    },
+    {
+      "kid": "wCGk6u8EOXJ9aZ8XRr3i-Np4Xok",
+      "kty": "RSA",
+      "pq": false
+    },
+    {
+      "kid": "UloAReFhxlC3GvdvIns6r6l44mU",
+      "kty": "RSA",
+      "pq": false
+    }
+  ],
+  "publishesTarget": false,
+  "advertisesTarget": false,
+  "publishesClassical": true,
+  "state": "classical only",
+  "findings": [
+    {
+      "level": "note",
+      "rule": "jwks-cache-lifetime",
+      "message": "JWKS may be cached for 86400 s. A newly published key is not visible to every verifier until that long after publication."
+    }
+  ]
+}

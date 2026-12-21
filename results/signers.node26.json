@@ -1,0 +1,114 @@
+{
+  "node": "26.15.0",
+  "openssl": "3.5.10",
+  "rows": [
+    {
+      "subject": "jose v6 SignJWT",
+      "version": "6.3.1",
+      "result": "yes",
+      "detail": "4579 bytes"
+    },
+    {
+      "subject": "jose v5 SignJWT",
+      "version": "5.10.0",
+      "result": "no",
+      "detail": "alg ML-DSA-65 is not supported either by JOSE or your javascript runtime"
+    },
+    {
+      "subject": "jose v4 SignJWT",
+      "version": "4.15.9",
+      "result": "no",
+      "detail": "alg ML-DSA-65 is not supported either by JOSE or your javascript runtime"
+    },
+    {
+      "subject": "jsonwebtoken.sign",
+      "version": "9.0.3",
+      "result": "no",
+      "detail": "\"algorithm\" must be a valid string enum value"
+    },
+    {
+      "subject": "@nestjs/jwt JwtService.signAsync",
+      "version": "12.0.5",
+      "result": "no",
+      "detail": "\"algorithm\" must be a valid string enum value"
+    },
+    {
+      "subject": "fast-jwt createSigner",
+      "version": "6.3.8",
+      "result": "no",
+      "detail": "The algorithm option must be one of the following values: HS256, HS384, HS512, ES256, ES384, ES512, RS256, RS384, RS512, PS256, PS384, PS512"
+    },
+    {
+      "subject": "oidc-provider, RSA key only (control)",
+      "version": "9.16.1",
+      "result": "yes",
+      "detail": "advertises id_token algs [RS256]; JWKS publishes [RSA]"
+    },
+    {
+      "subject": "oidc-provider, RSA + ML-DSA-65 keys, default settings",
+      "version": "9.16.1",
+      "result": "no",
+      "detail": "advertises id_token algs [RS256]; JWKS publishes [RSA, AKP]"
+    },
+    {
+      "subject": "oidc-provider, RSA + ML-DSA-65 keys, ML-DSA-65 enabled in enabledJWA",
+      "version": "9.16.1",
+      "result": "yes",
+      "detail": "advertises id_token algs [RS256, ML-DSA-65]; JWKS publishes [RSA, AKP]"
+    },
+    {
+      "subject": "oidc-provider, ML-DSA-65 key only, enabled in enabledJWA",
+      "version": "9.16.1",
+      "result": "yes",
+      "detail": "advertises id_token algs [ML-DSA-65]; JWKS publishes [AKP]"
+    },
+    {
+      "subject": "oidc-provider issues an ID token (authorization code flow)",
+      "version": "9.16.1",
+      "result": "yes",
+      "detail": "4592 bytes, verified with node:crypto; jose v6 verifies it through the provider's JWKS (kid mldsa65-2027)"
+    },
+    {
+      "subject": "oidc-provider issues a JWT access token (client credentials)",
+      "version": "9.16.1",
+      "result": "yes",
+      "detail": "4755 bytes, verified with node:crypto; jose v6 verifies it through the provider's JWKS (kid mldsa65-2027)"
+    },
+    {
+      "subject": "oidc-provider, RSA key only (control)",
+      "version": "9.5.0",
+      "result": "yes",
+      "detail": "advertises id_token algs [RS256]; JWKS publishes [RSA]"
+    },
+    {
+      "subject": "oidc-provider, RSA + ML-DSA-65 keys, default settings",
+      "version": "9.5.0",
+      "result": "no",
+      "detail": "advertises id_token algs [RS256]; JWKS publishes [RSA, AKP]"
+    },
+    {
+      "subject": "oidc-provider, RSA + ML-DSA-65 keys, ML-DSA-65 enabled in enabledJWA",
+      "version": "9.5.0",
+      "result": "yes",
+      "detail": "advertises id_token algs [RS256, ML-DSA-65]; JWKS publishes [RSA, AKP]"
+    },
+    {
+      "subject": "oidc-provider, ML-DSA-65 key only, enabled in enabledJWA",
+      "version": "9.5.0",
+      "result": "yes",
+      "detail": "advertises id_token algs [ML-DSA-65]; JWKS publishes [AKP]"
+    },
+    {
+      "subject": "oidc-provider issues an ID token (authorization code flow)",
+      "version": "9.5.0",
+      "result": "yes",
+      "detail": "4592 bytes, verified with node:crypto; jose v6 verifies it through the provider's JWKS (kid mldsa65-2027)"
+    },
+    {
+      "subject": "oidc-provider issues a JWT access token (client credentials)",
+      "version": "9.5.0",
+      "result": "yes",
+      "detail": "4755 bytes, verified with node:crypto; jose v6 verifies it through the provider's JWKS (kid mldsa65-2027)"
+    }
+  ]
+}

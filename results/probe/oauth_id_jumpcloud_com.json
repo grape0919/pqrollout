@@ -1,0 +1,59 @@
+{
+  "url": "https://oauth.id.jumpcloud.com",
+  "discovery": "https://oauth.id.jumpcloud.com/.well-known/openid-configuration",
+  "jwksUrl": "https://oauth.id.jumpcloud.com/.well-known/jwks.json",
+  "advertised": [
+    "RS256"
+  ],
+  "jwksBytes": 4698,
+  "target": "ML-DSA-65",
+  "signingKeys": [
+    {
+      "kid": "private:hydra.jwt.access-token",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "269a00b6-4a41-4105-9730-a8fd963d4ef5",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "3cb3db90-e431-40c9-ba99-bd8bf75e8f4e",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "public:hydra.openid.id-token",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "private:hydra.openid.id-token",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "public:hydra.jwt.access-token",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    }
+  ],
+  "publishesTarget": false,
+  "advertisesTarget": false,
+  "publishesClassical": true,
+  "state": "classical only",
+  "findings": [
+    {
+      "level": "note",
+      "rule": "jwks-cache-unstated",
+      "message": "The JWKS response states no cache lifetime. Verifiers keep their own copy for an unknown time, so wait before signing with a newly published key."
+    }
+  ]
+}

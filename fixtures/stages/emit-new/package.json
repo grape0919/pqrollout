@@ -1,0 +1,6 @@
+{
+  "name": "stage-emit-new",
+  "private": true,
+  "type": "module",
+  "dependencies": { "jose": "^6.1.0" }
+}

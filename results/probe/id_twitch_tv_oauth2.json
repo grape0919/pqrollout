@@ -1,0 +1,29 @@
+{
+  "url": "https://id.twitch.tv/oauth2",
+  "discovery": "https://id.twitch.tv/oauth2/.well-known/openid-configuration",
+  "jwksUrl": "https://id.twitch.tv/oauth2/keys",
+  "advertised": [
+    "RS256"
+  ],
+  "jwksBytes": 421,
+  "target": "ML-DSA-65",
+  "signingKeys": [
+    {
+      "kid": "1",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    }
+  ],
+  "publishesTarget": false,
+  "advertisesTarget": false,
+  "publishesClassical": true,
+  "state": "classical only",
+  "findings": [
+    {
+      "level": "note",
+      "rule": "jwks-cache-unstated",
+      "message": "The JWKS response states no cache lifetime. Verifiers keep their own copy for an unknown time, so wait before signing with a newly published key."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "url": "https://login.salesforce.com",
+  "discovery": "https://login.salesforce.com/.well-known/openid-configuration",
+  "jwksUrl": "https://login.salesforce.com/id/keys",
+  "advertised": [
+    "RS256"
+  ],
+  "jwksBytes": 2451,
+  "jwksMaxAge": 0,
+  "target": "ML-DSA-65",
+  "signingKeys": [
+    {
+      "kid": "264",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "262",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "266",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    }
+  ],
+  "publishesTarget": false,
+  "advertisesTarget": false,
+  "publishesClassical": true,
+  "state": "classical only",
+  "findings": []
+}

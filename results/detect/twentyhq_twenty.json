@@ -1,0 +1,986 @@
+{
+  "schemaVersion": 1,
+  "summary": {
+    "root": "twentyhq_twenty",
+    "filesScanned": 33862,
+    "filesWithJwt": 19,
+    "sites": 11,
+    "byClass": {
+      "hmac": 1,
+      "asymmetric": 8,
+      "pqReady": 0,
+      "noAllowlist": 0,
+      "unresolved": 1,
+      "inherited": 1,
+      "notApplicable": 0
+    },
+    "declared": 0,
+    "cookies": 2,
+    "verdict": "Not ready to accept ML-DSA tokens. Resolve the blockers before the issuer changes its signing algorithm. openid-client also signs or verifies tokens in calls that are not read; this verdict does not cover it."
+  },
+  "packages": [
+    {
+      "package": "packages/twenty-apps/public/google-chat",
+      "sites": 2,
+      "byClass": {
+        "asymmetric": 2
+      },
+      "verdict": "public-key"
+    },
+    {
+      "package": "packages/twenty-apps/public/meet",
+      "sites": 1,
+      "byClass": {
+        "asymmetric": 1
+      },
+      "verdict": "public-key"
+    },
+    {
+      "package": "packages/twenty-apps/public/teams",
+      "sites": 1,
+      "byClass": {
+        "asymmetric": 1
+      },
+      "verdict": "public-key"
+    },
+    {
+      "package": "packages/twenty-server",
+      "sites": 7,
+      "byClass": {
+        "asymmetric": 4,
+        "inherited": 1,
+        "unresolved": 1,
+        "hmac": 1
+      },
+      "verdict": "public-key"
+    }
+  ],
+  "versions": [
+    {
+      "name": "jose",
+      "version": "6.3.1",
+      "source": "lockfile",
+      "major": 6,
+      "packages": [
+        "packages/twenty-apps/public/google-chat"
+      ]
+    },
+    {
+      "name": "jose",
+      "version": "6.2.17",
+      "source": "lockfile",
+      "major": 6,
+      "packages": [
+        "packages/twenty-apps/public/meet"
+      ]
+    },
+    {
+      "name": "jose",
+      "version": "6.2.12",
+      "source": "lockfile",
+      "major": 6,
+      "packages": [
+        "packages/twenty-apps/public/teams"
+      ]
+    },
+    {
+      "name": "jsonwebtoken",
+      "version": "9.0.2",
+      "source": "declared range",
+      "major": 9,
+      "packages": [
+        "packages/twenty-server"
+      ]
+    },
+    {
+      "name": "passport-jwt",
+      "version": "4.0.1",
+      "source": "declared range",
+      "major": 4,
+      "packages": [
+        "packages/twenty-server"
+      ]
+    },
+    {
+      "name": "openid-client",
+      "version": "5.7.0",
+      "source": "declared range",
+      "major": 5,
+      "packages": [
+        "packages/twenty-server"
+      ]
+    },
+    {
+      "name": "@nestjs/jwt",
+      "version": "12.0.3",
+      "source": "declared range",
+      "major": 12,
+      "packages": [
+        "packages/twenty-server"
+      ]
+    }
+  ],
+  "runtime": [
+    {
+      "kind": "pin",
+      "source": ".nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": ""
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/examples/document-generator/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/examples/document-generator"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/examples/hello-world/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/examples/hello-world"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/examples/postcard/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/examples/postcard"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/internal/real-estate/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/internal/real-estate"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/allo/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/allo"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/call-recorder/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/call-recorder"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/companion/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/companion"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/discord/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/discord"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/exa/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/exa"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/fathom/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/fathom"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/fireflies/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/fireflies"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/github/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/github"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/google-chat/.nvmrc",
+      "raw": "26.13.1",
+      "major": 26,
+      "minor": 13,
+      "dir": "packages/twenty-apps/public/google-chat"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/granola/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/granola"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/help-center/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/help-center"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/last-contact/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/last-contact"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/linkedin/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/linkedin"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/meet/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/meet"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/people-data-labs/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/people-data-labs"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/slack/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/slack"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/teams/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/teams"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/telegram/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/telegram"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-apps/public/whatsapp/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-apps/public/whatsapp"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-cli/app-template/.nvmrc",
+      "raw": "26.15.0",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-cli/app-template"
+    },
+    {
+      "kind": "range",
+      "source": "package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": ""
+    },
+    {
+      "kind": "range",
+      "source": "packages/create-twenty-app/package.json engines.node",
+      "raw": "^24.5.0 || ^26.5.1",
+      "major": 24,
+      "minor": 5,
+      "dir": "packages/create-twenty-app"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-agent-skills/package.json engines.node",
+      "raw": "^24.5.0",
+      "major": 24,
+      "minor": 5,
+      "dir": "packages/twenty-agent-skills"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/examples/document-generator/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/examples/document-generator"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/examples/hello-world/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/examples/hello-world"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/examples/media-notes/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/examples/media-notes"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/examples/postcard/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/examples/postcard"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/fixtures/function-execute-app/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/fixtures/function-execute-app"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/fixtures/invalid-app/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/fixtures/invalid-app"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/fixtures/minimal-app/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/fixtures/minimal-app"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/fixtures/rich-app/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/fixtures/rich-app"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/fixtures/shared-dependencies-app/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/fixtures/shared-dependencies-app"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/internal/real-estate/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/internal/real-estate"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/allo/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/allo"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/call-recorder/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/call-recorder"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/companion/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/companion"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/discord/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/discord"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/exa/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/exa"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/fathom/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/fathom"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/fireflies/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/fireflies"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/github/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/github"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/google-chat/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/google-chat"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/granola/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/granola"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/help-center/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/help-center"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/last-contact/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/last-contact"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/linkedin/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/linkedin"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/meet/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/meet"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/people-data-labs/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/people-data-labs"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/slack/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/slack"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/teams/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/teams"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/telegram/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/telegram"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-apps/public/whatsapp/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-apps/public/whatsapp"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-cli/app-template/package.json engines.node",
+      "raw": "^24.5.0 || ^26.5.1",
+      "major": 24,
+      "minor": 5,
+      "dir": "packages/twenty-cli/app-template"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-client-sdk/package.json engines.node",
+      "raw": "^24.5.0 || ^26.5.1",
+      "major": 24,
+      "minor": 5,
+      "dir": "packages/twenty-client-sdk"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-companion/package.json engines.node",
+      "raw": "^24.5.0",
+      "major": 24,
+      "minor": 5,
+      "dir": "packages/twenty-companion"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-docs/package.json engines.node",
+      "raw": "^24.5.0",
+      "major": 24,
+      "minor": 5,
+      "dir": "packages/twenty-docs"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-emails/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-emails"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-front/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-front"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-front-component-renderer/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-front-component-renderer"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-sdk/package.json engines.node",
+      "raw": "^24.5.0 || ^26.5.1",
+      "major": 24,
+      "minor": 5,
+      "dir": "packages/twenty-sdk"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-server/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-server"
+    },
+    {
+      "kind": "pin",
+      "source": ".github/oss-scanner/Dockerfile",
+      "raw": "26-bookworm",
+      "major": 26,
+      "dir": ".github/oss-scanner"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/twenty-docker/twenty/Dockerfile",
+      "raw": "26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392",
+      "major": 26,
+      "minor": 15,
+      "dir": "packages/twenty-docker/twenty"
+    }
+  ],
+  "findings": [
+    {
+      "level": "info",
+      "rule": "library-declared-unused",
+      "where": "@azure/msal-node@7.1.0 (declared range)",
+      "message": "Declared as a dependency but no import was found in the scanned sources."
+    },
+    {
+      "level": "info",
+      "rule": "library-declared-unused",
+      "where": "google-auth-library@11.0.0 (declared range)",
+      "message": "Declared as a dependency but no import was found in the scanned sources."
+    },
+    {
+      "level": "blocker",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "@nestjs/jwt@12.0.3 (declared range)",
+      "message": "Verifies through jsonwebtoken. Measured on 12.0.5.",
+      "packages": [
+        "packages/twenty-server"
+      ]
+    },
+    {
+      "level": "info",
+      "rule": "verifier-can-accept-ml-dsa",
+      "where": "jose@6.3.1 (lockfile) in packages/twenty-apps/public/google-chat",
+      "message": "Signs and verifies ML-DSA from 6.1.0, and only on Node 24.7 or later. 6.0.x, v5 and v4 reject the algorithm."
+    },
+    {
+      "level": "info",
+      "rule": "verifier-can-accept-ml-dsa",
+      "where": "jose@6.2.17 (lockfile) in packages/twenty-apps/public/meet",
+      "message": "Signs and verifies ML-DSA from 6.1.0, and only on Node 24.7 or later. 6.0.x, v5 and v4 reject the algorithm."
+    },
+    {
+      "level": "info",
+      "rule": "verifier-can-accept-ml-dsa",
+      "where": "jose@6.2.12 (lockfile) in packages/twenty-apps/public/teams",
+      "message": "Signs and verifies ML-DSA from 6.1.0, and only on Node 24.7 or later. 6.0.x, v5 and v4 reject the algorithm."
+    },
+    {
+      "level": "blocker",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "jsonwebtoken@9.0.2 (declared range)",
+      "message": "Rejects ML-DSA keys (\"Unknown key type\") even when the key is supplied directly. Measured on 9.0.3.",
+      "packages": [
+        "packages/twenty-server"
+      ]
+    },
+    {
+      "level": "blocker",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "openid-client@5.7.0 (declared range)",
+      "message": "Version 6 verifies signatures through oauth4webapi, which accepts ML-DSA from 3.8.0 on Node 24.7 or later; version 5 verifies through jose 4 and rejects the key type. By default version 6 does not check the signature of the ID token from the token endpoint (it relies on TLS), so there an ML-DSA ID token passes with any oauth4webapi 3; the version matters where signatures are checked, as with enableNonRepudiationChecks. Measured on 6.9.1 with oauth4webapi 3.8.9 (yes); 5.7.1 (no).",
+      "packages": [
+        "packages/twenty-server"
+      ]
+    },
+    {
+      "level": "blocker",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "passport-jwt@4.0.1 (declared range)",
+      "message": "Verifies through jsonwebtoken. Measured on 4.0.1.",
+      "packages": [
+        "packages/twenty-server"
+      ]
+    },
+    {
+      "level": "info",
+      "rule": "runtime-range-allows-old-node",
+      "where": "packages/create-twenty-app/package.json engines.node: ^24.5.0 || ^26.5.1; packages/twenty-agent-skills/package.json engines.node: ^24.5.0; packages/twenty-cli/app-template/package.json engines.node: ^24.5.0 || ^26.5.1; packages/twenty-client-sdk/package.json engines.node: ^24.5.0 || ^26.5.1; and 3 more",
+      "message": "The declared range allows Node.js versions without ML-DSA. This is a lower bound, not what actually runs."
+    },
+    {
+      "level": "warning",
+      "rule": "library-calls-not-read",
+      "where": "packages/twenty-server/src/engine/core-modules/auth/strategies/oidc.auth.strategy.ts (+1 more)",
+      "message": "openid-client validates ID tokens from an identity provider and can sign client assertions; its calls are not read, so what it signs or verifies with is not judged. Check these uses by hand.",
+      "packages": [
+        "packages/twenty-server"
+      ]
+    },
+    {
+      "level": "info",
+      "rule": "classical-signer",
+      "where": "packages/twenty-apps/public/google-chat/src/logic-functions/utils/get-google-chat-access-token-or-throw.ts:26",
+      "message": "jose SignJWT.setProtectedHeader uses RS256. This is a producer that the migration has to move."
+    },
+    {
+      "level": "info",
+      "rule": "classical-verifier",
+      "where": "packages/twenty-apps/public/google-chat/src/logic-functions/utils/verify-google-chat-request-token-or-throw.ts:38",
+      "message": "jose.jwtVerify uses RS256. This is a consumer that the migration has to move."
+    },
+    {
+      "level": "info",
+      "rule": "classical-verifier",
+      "where": "packages/twenty-apps/public/meet/src/logic-functions/utils/verify-google-pubsub-push-token-or-throw.util.ts:41",
+      "message": "jose.jwtVerify uses RS256. This is a consumer that the migration has to move."
+    },
+    {
+      "level": "info",
+      "rule": "classical-verifier",
+      "where": "packages/twenty-apps/public/teams/src/features/chat/logic-functions/utils/verify-teams-activity-token.ts:86",
+      "message": "jose.jwtVerify uses RS256. This is a consumer that the migration has to move."
+    },
+    {
+      "level": "info",
+      "rule": "classical-verifier",
+      "where": "packages/twenty-server/src/engine/core-modules/auth/identity-assertion/utils/verify-identity-assertion.util.ts:26",
+      "message": "jsonwebtoken.verify uses RS256, ES256. This is a consumer that the migration has to move."
+    },
+    {
+      "level": "info",
+      "rule": "classical-verifier",
+      "where": "packages/twenty-server/src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts:62",
+      "message": "passport-jwt Strategy uses HS256, ES256. This is a consumer that the migration has to move."
+    },
+    {
+      "level": "info",
+      "rule": "classical-verifier",
+      "where": "packages/twenty-server/src/engine/core-modules/jwt/jwt.module.ts:21",
+      "message": "JwtModule.registerAsync uses HS256, ES256. This is a consumer that the migration has to move."
+    },
+    {
+      "level": "info",
+      "rule": "classical-signer",
+      "where": "packages/twenty-server/src/engine/core-modules/jwt/services/jwt-wrapper.service.ts:70",
+      "message": "jsonwebtoken.sign uses ES256. This is a producer that the migration has to move."
+    },
+    {
+      "level": "warning",
+      "rule": "algorithms-not-readable",
+      "where": "packages/twenty-server/src/engine/core-modules/jwt/services/jwt-wrapper.service.ts:147",
+      "message": "jsonwebtoken.verify: algorithm list has an entry that is not a literal: algorithm. The algorithms could not be read from the code. If you know the value in use, declare it under \"sites\" in pq-migration.json."
+    },
+    {
+      "level": "warning",
+      "rule": "token-in-cookie",
+      "where": "packages/twenty-server/src/engine/core-modules/user-session/services/user-session-cookie.service.ts:104 (+1 more)",
+      "message": "A token appears to travel in a cookie (cookieName, this.isSecureDeployment() ? USER_SESSION). If it is a JWT: ML-DSA-65 and ML-DSA-87 tokens do not fit in one 4,096-byte cookie, ML-DSA-44 only with small claims. Matched on names; it may be an opaque session id."
+    }
+  ],
+  "sites": [
+    {
+      "file": "packages/twenty-apps/public/google-chat/src/logic-functions/utils/get-google-chat-access-token-or-throw.ts",
+      "line": 26,
+      "library": "jose",
+      "role": "sign",
+      "api": "jose SignJWT.setProtectedHeader",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "RS256"
+        ]
+      },
+      "key": "public-key"
+    },
+    {
+      "file": "packages/twenty-apps/public/google-chat/src/logic-functions/utils/verify-google-chat-request-token-or-throw.ts",
+      "line": 38,
+      "library": "jose",
+      "role": "verify",
+      "api": "jose.jwtVerify",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "RS256"
+        ]
+      },
+      "key": "unknown",
+      "issuer": "GOOGLE_ID_TOKEN_ISSUER"
+    },
+    {
+      "file": "packages/twenty-apps/public/meet/src/logic-functions/utils/verify-google-pubsub-push-token-or-throw.util.ts",
+      "line": 41,
+      "library": "jose",
+      "role": "verify",
+      "api": "jose.jwtVerify",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "RS256"
+        ]
+      },
+      "key": "jwks",
+      "issuer": "GOOGLE_TOKEN_ISSUERS"
+    },
+    {
+      "file": "packages/twenty-apps/public/teams/src/features/chat/logic-functions/utils/verify-teams-activity-token.ts",
+      "line": 86,
+      "library": "jose",
+      "role": "verify",
+      "api": "jose.jwtVerify",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "RS256"
+        ]
+      },
+      "key": "unknown",
+      "issuer": "TEAMS_BOT_CONNECTOR_ISSUER"
+    },
+    {
+      "file": "packages/twenty-server/src/engine/core-modules/auth/identity-assertion/utils/verify-identity-assertion.util.ts",
+      "line": 26,
+      "library": "jsonwebtoken",
+      "role": "verify",
+      "api": "jsonwebtoken.verify",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "RS256",
+          "ES256"
+        ]
+      },
+      "key": "unknown",
+      "issuer": "issuer"
+    },
+    {
+      "file": "packages/twenty-server/src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts",
+      "line": 62,
+      "library": "passport-jwt",
+      "role": "verify",
+      "api": "passport-jwt Strategy",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "HS256",
+          "ES256"
+        ]
+      },
+      "key": "jwks"
+    },
+    {
+      "file": "packages/twenty-server/src/engine/core-modules/jwt/jwt.module.ts",
+      "line": 21,
+      "library": "@nestjs/jwt",
+      "role": "config",
+      "api": "JwtModule.registerAsync",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "HS256",
+          "ES256"
+        ]
+      },
+      "key": "secret"
+    },
+    {
+      "file": "packages/twenty-server/src/engine/core-modules/jwt/services/jwt-wrapper.service.ts",
+      "line": 70,
+      "library": "jsonwebtoken",
+      "role": "sign",
+      "api": "jsonwebtoken.sign",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "ES256"
+        ]
+      },
+      "key": "public-key"
+    },
+    {
+      "file": "packages/twenty-server/src/engine/core-modules/jwt/services/jwt-wrapper.service.ts",
+      "line": 78,
+      "library": "@nestjs/jwt",
+      "role": "verify",
+      "api": "JwtService.verify",
+      "algorithms": {
+        "kind": "inherited",
+        "from": "JwtModule configuration"
+      },
+      "key": "unknown"
+    },
+    {
+      "file": "packages/twenty-server/src/engine/core-modules/jwt/services/jwt-wrapper.service.ts",
+      "line": 147,
+      "library": "jsonwebtoken",
+      "role": "verify",
+      "api": "jsonwebtoken.verify",
+      "algorithms": {
+        "kind": "unresolved",
+        "why": "algorithm list has an entry that is not a literal: algorithm"
+      },
+      "key": "unknown"
+    },
+    {
+      "file": "packages/twenty-server/src/engine/core-modules/jwt/services/jwt-wrapper.service.ts",
+      "line": 168,
+      "library": "jsonwebtoken",
+      "role": "verify",
+      "api": "jsonwebtoken.verify",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "HS256"
+        ]
+      },
+      "key": "secret"
+    }
+  ],
+  "cookies": [
+    {
+      "file": "packages/twenty-server/src/engine/core-modules/user-session/services/user-session-cookie.service.ts",
+      "line": 104,
+      "action": "set",
+      "name": "cookieName",
+      "text": "sessionToken"
+    },
+    {
+      "file": "packages/twenty-server/src/engine/core-modules/user-session/services/user-session-cookie.service.ts",
+      "line": 118,
+      "action": "set",
+      "name": "this.isSecureDeployment()\n        ? USER_SESSION_IMPERSONATOR_SECURE_COOKIE_NAME\n        : USER_SESSION_IMPERSONATOR_COOKIE_NAME",
+      "text": "sessionToken"
+    }
+  ]
+}

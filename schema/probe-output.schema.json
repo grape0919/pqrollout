@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pqrollout/probe-output.schema.json",
+  "title": "Output of pqrollout probe --json",
+  "description": "Fields, states and rule ids are stable within a schemaVersion; message texts may change.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "url", "jwksUrl", "jwksBytes", "target", "signingKeys", "publishesTarget", "publishesClassical", "state", "findings"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "url": { "type": "string" },
+    "discovery": { "type": "string", "description": "The discovery document that was read; absent with --jwks." },
+    "jwksUrl": { "type": "string" },
+    "advertised": { "type": "array", "items": { "type": "string" }, "description": "id_token_signing_alg_values_supported, when discovery states it." },
+    "jwksBytes": { "type": "integer", "minimum": 0 },
+    "jwksMaxAge": { "type": "integer", "minimum": 0, "description": "Cache lifetime of the JWKS response in seconds, when the server states one." },
+    "target": { "enum": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"] },
+    "signingKeys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pq"],
+        "properties": {
+          "kid": { "type": "string" },
+          "kty": { "type": "string" },
+          "alg": { "type": "string" },
+          "pq": { "type": "boolean" }
+        }
+      }
+    },
+    "publishesTarget": { "type": "boolean" },
+    "advertisesTarget": { "type": "boolean", "description": "Absent when there is no discovery document or it does not list algorithms." },
+    "publishesClassical": { "type": "boolean" },
+    "state": { "enum": ["classical only", "target key published", "target key published and advertised", "target only"] },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "expectationMet": { "type": "boolean", "description": "With --expect: whether the issuer is in the expected state." }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "rule", "message"],
+      "properties": {
+        "level": { "enum": ["problem", "note"] },
+        "rule": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "description": "Stable id; see docs/rules.md." },
+        "message": { "type": "string" }
+      }
+    }
+  }
+}

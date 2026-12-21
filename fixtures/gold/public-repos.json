@@ -1,0 +1,552 @@
+{
+  "note": "Hand-checked on 2026-12-15: every site below was read in its source context and the recorded algorithms, key kind and verdict agree with the code. A separate pattern search found no JWT call outside tests that is missing from this list. One reviewer, no second opinion.",
+  "repositories": [
+    {
+      "repository": "brocoders/nestjs-boilerplate",
+      "commit": "9620f159eefe38f47747d02ab162852367c5472c",
+      "verdict": "Only HMAC (shared-secret) JWTs were found",
+      "byClass": {
+        "hmac": 10,
+        "asymmetric": 0,
+        "pqReady": 0,
+        "noAllowlist": 0,
+        "unresolved": 0,
+        "inherited": 0,
+        "notApplicable": 1
+      },
+      "sites": [
+        {
+          "file": "src/auth/auth.module.ts",
+          "line": 19,
+          "api": "JwtModule.register",
+          "role": "config",
+          "key": "unknown",
+          "algorithms": "not-applicable"
+        },
+        {
+          "file": "src/auth/auth.service.ts",
+          "line": 212,
+          "api": "JwtService.signAsync",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "src/auth/auth.service.ts",
+          "line": 238,
+          "api": "JwtService.verifyAsync",
+          "role": "verify",
+          "key": "secret",
+          "algorithms": [
+            "HS256"
+          ]
+        },
+        {
+          "file": "src/auth/auth.service.ts",
+          "line": 281,
+          "api": "JwtService.verifyAsync",
+          "role": "verify",
+          "key": "secret",
+          "algorithms": [
+            "HS256"
+          ]
+        },
+        {
+          "file": "src/auth/auth.service.ts",
+          "line": 348,
+          "api": "JwtService.signAsync",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "src/auth/auth.service.ts",
+          "line": 400,
+          "api": "JwtService.verifyAsync",
+          "role": "verify",
+          "key": "secret",
+          "algorithms": [
+            "HS256"
+          ]
+        },
+        {
+          "file": "src/auth/auth.service.ts",
+          "line": 492,
+          "api": "JwtService.signAsync",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "src/auth/auth.service.ts",
+          "line": 612,
+          "api": "JwtService.signAsync",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "src/auth/auth.service.ts",
+          "line": 623,
+          "api": "JwtService.signAsync",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "src/auth/strategies/jwt-refresh.strategy.ts",
+          "line": 15,
+          "api": "passport-jwt Strategy",
+          "role": "verify",
+          "key": "secret",
+          "algorithms": [
+            "HS256"
+          ]
+        },
+        {
+          "file": "src/auth/strategies/jwt.strategy.ts",
+          "line": 12,
+          "api": "passport-jwt Strategy",
+          "role": "verify",
+          "key": "secret",
+          "algorithms": [
+            "HS256"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "hagopj13/node-express-boilerplate",
+      "commit": "179ae84efec61b14206d0305d941daed6c6d07f9",
+      "verdict": "Only HMAC (shared-secret) JWTs were found",
+      "byClass": {
+        "hmac": 3,
+        "asymmetric": 0,
+        "pqReady": 0,
+        "noAllowlist": 0,
+        "unresolved": 0,
+        "inherited": 0,
+        "notApplicable": 0
+      },
+      "sites": [
+        {
+          "file": "src/config/passport.js",
+          "line": 26,
+          "api": "passport-jwt Strategy",
+          "role": "verify",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "src/services/token.service.js",
+          "line": 25,
+          "api": "jsonwebtoken.sign",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "src/services/token.service.js",
+          "line": 55,
+          "api": "jsonwebtoken.verify",
+          "role": "verify",
+          "key": "secret",
+          "algorithms": "absent"
+        }
+      ]
+    },
+    {
+      "repository": "auth0-samples/auth0-express-api-samples",
+      "commit": "81d86ff402b4992d462301cee189f3be3aed0d6c",
+      "verdict": "Not ready to accept ML-DSA tokens",
+      "byClass": {
+        "hmac": 1,
+        "asymmetric": 0,
+        "pqReady": 0,
+        "noAllowlist": 1,
+        "unresolved": 0,
+        "inherited": 0,
+        "notApplicable": 0
+      },
+      "sites": [
+        {
+          "file": "01-Authorization-RS256/server.js",
+          "line": 17,
+          "api": "express-oauth2-jwt-bearer auth()",
+          "role": "verify",
+          "key": "jwks",
+          "algorithms": "absent"
+        },
+        {
+          "file": "02-Authorization-HS256/server.js",
+          "line": 17,
+          "api": "express-oauth2-jwt-bearer auth()",
+          "role": "verify",
+          "key": "jwks",
+          "algorithms": [
+            "HS256"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "directus/directus",
+      "commit": "68857f78ec4d2cb19521e1228d86878ab4740479",
+      "verdict": "Could not tell from the code whether public-key JWTs are used: the algorithms or keys come from configuration",
+      "byClass": {
+        "hmac": 12,
+        "asymmetric": 0,
+        "pqReady": 0,
+        "noAllowlist": 0,
+        "unresolved": 2,
+        "inherited": 0,
+        "notApplicable": 0
+      },
+      "sites": [
+        {
+          "file": "api/src/auth/drivers/oauth2.ts",
+          "line": 375,
+          "api": "jsonwebtoken.sign",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "api/src/auth/drivers/openid.ts",
+          "line": 459,
+          "api": "jsonwebtoken.sign",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "api/src/operations/json-web-token/index.ts",
+          "line": 25,
+          "api": "jsonwebtoken.sign",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "unresolved"
+        },
+        {
+          "file": "api/src/operations/json-web-token/index.ts",
+          "line": 34,
+          "api": "jsonwebtoken.verify",
+          "role": "verify",
+          "key": "secret",
+          "algorithms": "unresolved"
+        },
+        {
+          "file": "api/src/services/authentication.ts",
+          "line": 277,
+          "api": "jsonwebtoken.sign",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "api/src/services/authentication.ts",
+          "line": 464,
+          "api": "jsonwebtoken.sign",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "api/src/services/mcp-oauth/index.ts",
+          "line": 627,
+          "api": "jsonwebtoken.sign",
+          "role": "sign",
+          "key": "unknown",
+          "algorithms": [
+            "HS256"
+          ]
+        },
+        {
+          "file": "api/src/services/mcp-oauth/index.ts",
+          "line": 700,
+          "api": "jsonwebtoken.verify",
+          "role": "verify",
+          "key": "unknown",
+          "algorithms": [
+            "HS256"
+          ]
+        },
+        {
+          "file": "api/src/services/mcp-oauth/index.ts",
+          "line": 1922,
+          "api": "jsonwebtoken.sign",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "api/src/services/shares.ts",
+          "line": 153,
+          "api": "jsonwebtoken.sign",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "api/src/services/users.ts",
+          "line": 158,
+          "api": "jsonwebtoken.sign",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "api/src/services/users.ts",
+          "line": 554,
+          "api": "jsonwebtoken.sign",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "api/src/services/users.ts",
+          "line": 635,
+          "api": "jsonwebtoken.sign",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "api/src/utils/jwt.ts",
+          "line": 9,
+          "api": "jsonwebtoken.verify",
+          "role": "verify",
+          "key": "secret",
+          "algorithms": "absent"
+        }
+      ]
+    },
+    {
+      "repository": "immich-app/immich",
+      "commit": "b701b6fa06a7dd39a974f09ba10617e336378f07",
+      "verdict": "Could not tell from the code whether public-key JWTs are used: the algorithms or keys come from configuration",
+      "byClass": {
+        "hmac": 4,
+        "asymmetric": 0,
+        "pqReady": 0,
+        "noAllowlist": 0,
+        "unresolved": 1,
+        "inherited": 0,
+        "notApplicable": 0
+      },
+      "sites": [
+        {
+          "file": "server/src/maintenance/maintenance-worker.service.ts",
+          "line": 264,
+          "api": "jose.jwtVerify",
+          "role": "verify",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "server/src/repositories/crypto.repository.ts",
+          "line": 64,
+          "api": "jsonwebtoken.sign",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": [
+            "HS256"
+          ]
+        },
+        {
+          "file": "server/src/repositories/crypto.repository.ts",
+          "line": 69,
+          "api": "jsonwebtoken.verify",
+          "role": "verify",
+          "key": "secret",
+          "algorithms": [
+            "HS256"
+          ]
+        },
+        {
+          "file": "server/src/repositories/oauth.repository.ts",
+          "line": 168,
+          "api": "jose.jwtVerify",
+          "role": "verify",
+          "key": "unknown",
+          "algorithms": "unresolved"
+        },
+        {
+          "file": "server/src/utils/maintenance.ts",
+          "line": 21,
+          "api": "jose SignJWT.setProtectedHeader",
+          "role": "sign",
+          "key": "secret",
+          "algorithms": [
+            "HS256"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "twentyhq/twenty",
+      "commit": "e552cf73f97030bff99260bae269fb0005e2497a",
+      "verdict": "Not ready to accept ML-DSA tokens",
+      "byClass": {
+        "hmac": 1,
+        "asymmetric": 8,
+        "pqReady": 0,
+        "noAllowlist": 0,
+        "unresolved": 1,
+        "inherited": 1,
+        "notApplicable": 0
+      },
+      "sites": [
+        {
+          "file": "packages/twenty-apps/public/google-chat/src/logic-functions/utils/get-google-chat-access-token-or-throw.ts",
+          "line": 26,
+          "api": "jose SignJWT.setProtectedHeader",
+          "role": "sign",
+          "key": "public-key",
+          "algorithms": [
+            "RS256"
+          ]
+        },
+        {
+          "file": "packages/twenty-apps/public/google-chat/src/logic-functions/utils/verify-google-chat-request-token-or-throw.ts",
+          "line": 38,
+          "api": "jose.jwtVerify",
+          "role": "verify",
+          "key": "unknown",
+          "algorithms": [
+            "RS256"
+          ]
+        },
+        {
+          "file": "packages/twenty-apps/public/meet/src/logic-functions/utils/verify-google-pubsub-push-token-or-throw.util.ts",
+          "line": 41,
+          "api": "jose.jwtVerify",
+          "role": "verify",
+          "key": "jwks",
+          "algorithms": [
+            "RS256"
+          ]
+        },
+        {
+          "file": "packages/twenty-apps/public/teams/src/features/chat/logic-functions/utils/verify-teams-activity-token.ts",
+          "line": 86,
+          "api": "jose.jwtVerify",
+          "role": "verify",
+          "key": "unknown",
+          "algorithms": [
+            "RS256"
+          ]
+        },
+        {
+          "file": "packages/twenty-server/src/engine/core-modules/auth/identity-assertion/utils/verify-identity-assertion.util.ts",
+          "line": 26,
+          "api": "jsonwebtoken.verify",
+          "role": "verify",
+          "key": "unknown",
+          "algorithms": [
+            "RS256",
+            "ES256"
+          ]
+        },
+        {
+          "file": "packages/twenty-server/src/engine/core-modules/auth/strategies/jwt.auth.strategy.ts",
+          "line": 62,
+          "api": "passport-jwt Strategy",
+          "role": "verify",
+          "key": "jwks",
+          "algorithms": [
+            "HS256",
+            "ES256"
+          ]
+        },
+        {
+          "file": "packages/twenty-server/src/engine/core-modules/jwt/jwt.module.ts",
+          "line": 21,
+          "api": "JwtModule.registerAsync",
+          "role": "config",
+          "key": "secret",
+          "algorithms": [
+            "HS256",
+            "ES256"
+          ]
+        },
+        {
+          "file": "packages/twenty-server/src/engine/core-modules/jwt/services/jwt-wrapper.service.ts",
+          "line": 70,
+          "api": "jsonwebtoken.sign",
+          "role": "sign",
+          "key": "public-key",
+          "algorithms": [
+            "ES256"
+          ]
+        },
+        {
+          "file": "packages/twenty-server/src/engine/core-modules/jwt/services/jwt-wrapper.service.ts",
+          "line": 78,
+          "api": "JwtService.verify",
+          "role": "verify",
+          "key": "unknown",
+          "algorithms": "inherited"
+        },
+        {
+          "file": "packages/twenty-server/src/engine/core-modules/jwt/services/jwt-wrapper.service.ts",
+          "line": 147,
+          "api": "jsonwebtoken.verify",
+          "role": "verify",
+          "key": "unknown",
+          "algorithms": "unresolved"
+        },
+        {
+          "file": "packages/twenty-server/src/engine/core-modules/jwt/services/jwt-wrapper.service.ts",
+          "line": 168,
+          "api": "jsonwebtoken.verify",
+          "role": "verify",
+          "key": "secret",
+          "algorithms": [
+            "HS256"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "nestjs/nest",
+      "commit": "92c7c4ef87980cd0f1ece7d31926a97b7131d7c3",
+      "verdict": "Only HMAC (shared-secret) JWTs were found",
+      "byClass": {
+        "hmac": 2,
+        "asymmetric": 0,
+        "pqReady": 0,
+        "noAllowlist": 0,
+        "unresolved": 0,
+        "inherited": 1,
+        "notApplicable": 0
+      },
+      "sites": [
+        {
+          "file": "sample/19-auth-jwt/src/auth/auth.guard.ts",
+          "line": 36,
+          "api": "JwtService.verifyAsync",
+          "role": "verify",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "sample/19-auth-jwt/src/auth/auth.module.ts",
+          "line": 13,
+          "api": "JwtModule.register",
+          "role": "config",
+          "key": "secret",
+          "algorithms": "absent"
+        },
+        {
+          "file": "sample/19-auth-jwt/src/auth/auth.service.ts",
+          "line": 19,
+          "api": "JwtService.signAsync",
+          "role": "sign",
+          "key": "unknown",
+          "algorithms": "inherited"
+        }
+      ]
+    }
+  ]
+}

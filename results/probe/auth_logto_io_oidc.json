@@ -1,0 +1,30 @@
+{
+  "url": "https://auth.logto.io/oidc",
+  "discovery": "https://auth.logto.io/oidc/.well-known/openid-configuration",
+  "jwksUrl": "https://auth.logto.io/oidc/jwks",
+  "advertised": [
+    "ES384"
+  ],
+  "jwksBytes": 504,
+  "jwksMaxAge": 0,
+  "target": "ML-DSA-65",
+  "signingKeys": [
+    {
+      "kid": "ezs1tM3Mvr1MFUcDkU7s70Bf_hYk5SPvRGa26nBPUqw",
+      "kty": "EC",
+      "alg": "ES384",
+      "pq": false
+    },
+    {
+      "kid": "uJeRC1puLJS5t48p7XUcncQBdZMjzU9IO_2E2EEDKvY",
+      "kty": "EC",
+      "alg": "ES384",
+      "pq": false
+    }
+  ],
+  "publishesTarget": false,
+  "advertisesTarget": false,
+  "publishesClassical": true,
+  "state": "classical only",
+  "findings": []
+}

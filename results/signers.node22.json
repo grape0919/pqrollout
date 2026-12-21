@@ -1,0 +1,114 @@
+{
+  "node": "22.24.0",
+  "openssl": "3.5.10",
+  "rows": [
+    {
+      "subject": "jose v6 SignJWT",
+      "version": "6.3.1",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "jose v5 SignJWT",
+      "version": "5.10.0",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "jose v4 SignJWT",
+      "version": "4.15.9",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "jsonwebtoken.sign",
+      "version": "9.0.3",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "@nestjs/jwt JwtService.signAsync",
+      "version": "12.0.5",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "fast-jwt createSigner",
+      "version": "6.3.8",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "oidc-provider, RSA key only (control)",
+      "version": "9.16.1",
+      "result": "yes",
+      "detail": "advertises id_token algs [RS256]; JWKS publishes [RSA]"
+    },
+    {
+      "subject": "oidc-provider, RSA + ML-DSA-65 keys, default settings",
+      "version": "9.16.1",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "oidc-provider, RSA + ML-DSA-65 keys, ML-DSA-65 enabled in enabledJWA",
+      "version": "9.16.1",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "oidc-provider, ML-DSA-65 key only, enabled in enabledJWA",
+      "version": "9.16.1",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "oidc-provider issues an ID token (authorization code flow)",
+      "version": "9.16.1",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "oidc-provider issues a JWT access token (client credentials)",
+      "version": "9.16.1",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "oidc-provider, RSA key only (control)",
+      "version": "9.5.0",
+      "result": "yes",
+      "detail": "advertises id_token algs [RS256]; JWKS publishes [RSA]"
+    },
+    {
+      "subject": "oidc-provider, RSA + ML-DSA-65 keys, default settings",
+      "version": "9.5.0",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "oidc-provider, RSA + ML-DSA-65 keys, ML-DSA-65 enabled in enabledJWA",
+      "version": "9.5.0",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "oidc-provider, ML-DSA-65 key only, enabled in enabledJWA",
+      "version": "9.5.0",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "oidc-provider issues an ID token (authorization code flow)",
+      "version": "9.5.0",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "subject": "oidc-provider issues a JWT access token (client credentials)",
+      "version": "9.5.0",
+      "result": "no",
+      "detail": "runtime cannot create an ML-DSA key"
+    }
+  ]
+}

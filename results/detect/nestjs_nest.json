@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "summary": {
+    "root": "nestjs_nest",
+    "filesScanned": 2397,
+    "filesWithJwt": 3,
+    "sites": 3,
+    "byClass": {
+      "hmac": 2,
+      "asymmetric": 0,
+      "pqReady": 0,
+      "noAllowlist": 0,
+      "unresolved": 0,
+      "inherited": 1,
+      "notApplicable": 0
+    },
+    "declared": 0,
+    "cookies": 1,
+    "verdict": "Only HMAC (shared-secret) JWTs were found. These use no public-key signature, so the ML-DSA migration does not apply to them."
+  },
+  "packages": [
+    {
+      "package": "sample/19-auth-jwt",
+      "sites": 3,
+      "byClass": {
+        "hmac": 2,
+        "inherited": 1
+      },
+      "verdict": "hmac-only"
+    }
+  ],
+  "versions": [
+    {
+      "name": "@nestjs/jwt",
+      "version": "12.0.5",
+      "source": "declared range",
+      "major": 12,
+      "packages": [
+        "sample/19-auth-jwt"
+      ]
+    }
+  ],
+  "runtime": [
+    {
+      "kind": "range",
+      "source": "package.json engines.node",
+      "raw": ">= 20",
+      "major": 20,
+      "dir": ""
+    },
+    {
+      "kind": "range",
+      "source": "packages/core/package.json engines.node",
+      "raw": ">= 20",
+      "major": 20,
+      "dir": "packages/core"
+    }
+  ],
+  "findings": [
+    {
+      "level": "info",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "@nestjs/jwt@12.0.5 (declared range)",
+      "message": "Verifies through jsonwebtoken. Measured on 12.0.5.",
+      "packages": [
+        "sample/19-auth-jwt"
+      ]
+    },
+    {
+      "level": "info",
+      "rule": "runtime-range-allows-old-node",
+      "where": "package.json engines.node: >= 20; packages/core/package.json engines.node: >= 20",
+      "message": "The declared range allows Node.js versions without ML-DSA. This is a lower bound, not what actually runs."
+    },
+    {
+      "level": "info",
+      "rule": "runtime-unknown",
+      "where": "(project)",
+      "message": "Could not tell which Node.js version runs in production. ML-DSA needs 24.7 or later."
+    },
+    {
+      "level": "info",
+      "rule": "test-support-skipped",
+      "where": "integration/cookies/src/app.module.ts (+116 more)",
+      "message": "Imported only by tests, so read as test code and left out: integration/cookies/src/app.module.ts, integration/cors/src/app.module.ts, integration/discovery/src/app.module.ts, integration/discovery/src/decorators/non-applied.decorator.ts, integration/file-upload/src/upload.module.ts, .... Use --include-tests to read them."
+    },
+    {
+      "level": "info",
+      "rule": "token-in-cookie",
+      "where": "integration/cookies/src/session-cookie.middleware.ts:16",
+      "message": "A token appears to travel in a cookie (res). If it is a JWT: ML-DSA-65 and ML-DSA-87 tokens do not fit in one 4,096-byte cookie, ML-DSA-44 only with small claims. Matched on names; it may be an opaque session id."
+    }
+  ],
+  "sites": [
+    {
+      "file": "sample/19-auth-jwt/src/auth/auth.guard.ts",
+      "line": 36,
+      "library": "@nestjs/jwt",
+      "role": "verify",
+      "api": "JwtService.verifyAsync",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret"
+    },
+    {
+      "file": "sample/19-auth-jwt/src/auth/auth.module.ts",
+      "line": 13,
+      "library": "@nestjs/jwt",
+      "role": "config",
+      "api": "JwtModule.register",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret"
+    },
+    {
+      "file": "sample/19-auth-jwt/src/auth/auth.service.ts",
+      "line": 19,
+      "library": "@nestjs/jwt",
+      "role": "sign",
+      "api": "JwtService.signAsync",
+      "algorithms": {
+        "kind": "inherited",
+        "from": "JwtModule configuration"
+      },
+      "key": "unknown"
+    }
+  ],
+  "cookies": [
+    {
+      "file": "integration/cookies/src/session-cookie.middleware.ts",
+      "line": 16,
+      "action": "set",
+      "name": "res",
+      "text": "'session'"
+    }
+  ]
+}

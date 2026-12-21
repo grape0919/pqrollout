@@ -1,0 +1,157 @@
+{
+  "url": "https://www.paypal.com",
+  "discovery": "https://www.paypal.com/.well-known/openid-configuration",
+  "jwksUrl": "https://api.paypal.com/v1/oauth2/certs",
+  "advertised": [
+    "HS256",
+    "RS256"
+  ],
+  "jwksBytes": 11367,
+  "jwksMaxAge": 0,
+  "target": "ML-DSA-65",
+  "signingKeys": [
+    {
+      "kid": "16e6c7334cf754186f877ff1f4a0bc128e1c97ca",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "53ef2b2d6d6f79b1a15aa95fd2f083307ca01809",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "f16b4522a7c8ad2358df9a57a500851114d2e7d2",
+      "kty": "EC",
+      "pq": false
+    },
+    {
+      "kid": "3cec3e5e7f129111f1aa509f7cb69d6daf816c6c",
+      "kty": "EC",
+      "pq": false
+    },
+    {
+      "kid": "753778214125442a472d4b6150645367",
+      "kty": "OKP",
+      "pq": false
+    },
+    {
+      "kid": "10aba280c5c211ec9d640242ac120002",
+      "kty": "RSA",
+      "alg": "PS256",
+      "pq": false
+    },
+    {
+      "kid": "0p8fuebzyxcoikyfytc3rkp5zzsefd6nceplqjfe",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "zd5v2oifghewbxgpfsxavzl4jqxyxtc2wyi8qu0x",
+      "kty": "RSA",
+      "alg": "PS256",
+      "pq": false
+    },
+    {
+      "kid": "qbo9erwnz9aytisgmlyvwznt74xnpk5mfpc3vjlu",
+      "kty": "EC",
+      "pq": false
+    },
+    {
+      "kid": "4e17cf9dd7c0498985a9b26620e5924c",
+      "kty": "EC",
+      "pq": false
+    },
+    {
+      "kid": "2225541d274045a6b174bafe62e9eafd",
+      "kty": "RSA",
+      "alg": "PS256",
+      "pq": false
+    },
+    {
+      "kid": "b0a25Rcf612dA02f8a9cC4491Y732615el4N20u1",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "c95D1f4fa19a4fba8fc6967083f47b5A3L2q1t2w",
+      "kty": "RSA",
+      "alg": "PS256",
+      "pq": false
+    },
+    {
+      "kid": "e5qD23905H9b4733a317P048a82w3c7al6c0m1w8",
+      "kty": "EC",
+      "pq": false
+    },
+    {
+      "kid": "b5f05be101e544b1b563129bd6ae5a33",
+      "kty": "EC",
+      "pq": false
+    },
+    {
+      "kid": "e1287dd1b6d147789f98a1a95636fff3",
+      "kty": "EC",
+      "pq": false
+    },
+    {
+      "kid": "efe2d86e53f54500b40b0ed27e6d9ee7",
+      "kty": "EC",
+      "pq": false
+    },
+    {
+      "kid": "27bd679743b64d66ac4afb16fe3b2239",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "0cc11c8d5f6e46a3b9ef54cd2468aa8b",
+      "kty": "EC",
+      "pq": false
+    },
+    {
+      "kid": "6aa10e8571a84b0b853ec3d4df5d5e96",
+      "kty": "EC",
+      "pq": false
+    },
+    {
+      "kid": "341bd7dfbb7a4e0b82038f401711fb37",
+      "kty": "RSA",
+      "alg": "PS256",
+      "pq": false
+    },
+    {
+      "kid": "43d3c9d1-7ade-4b34-be24-76b028df4d9a",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "9c030b36-627f-4465-8463-ae22200ad916",
+      "kty": "RSA",
+      "alg": "PS256",
+      "pq": false
+    },
+    {
+      "kid": "fef973b1-0864-4ddc-b47c-f107da9c5f4b",
+      "kty": "EC",
+      "pq": false
+    },
+    {
+      "kid": "google-urr-20260901",
+      "kty": "RSA",
+      "alg": "PS256",
+      "pq": false
+    }
+  ],
+  "publishesTarget": false,
+  "advertisesTarget": false,
+  "publishesClassical": true,
+  "state": "classical only",
+  "findings": []
+}

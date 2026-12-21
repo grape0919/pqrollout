@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pqrollout/pq-migration.schema.json",
+  "title": "pqrollout project file (pq-migration.json)",
+  "description": "Settings for pqrollout check. Command-line flags override them.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string", "description": "Path or URL of this schema, for editors." },
+    "stage": {
+      "description": "The migration stage the project is at; with it, check gates the project and exits 1 when the stage conditions are not met.",
+      "enum": ["accept-new", "emit-new", "reject-old"]
+    },
+    "target": {
+      "description": "The ML-DSA parameter set being migrated to.",
+      "enum": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
+      "default": "ML-DSA-65"
+    },
+    "strict": {
+      "type": "boolean",
+      "description": "Count sites the gate could not judge as failures.",
+      "default": false
+    },
+    "allowUnjudged": {
+      "type": "boolean",
+      "description": "Let the project's own sites whose algorithms could not be read through the gate, as before 2026-12-21. Ignored with strict.",
+      "default": false
+    },
+    "baseline": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Baseline file to compare with, relative to the project directory; used when it exists."
+    },
+    "external": {
+      "type": "array",
+      "description": "Paths whose sites handle another party's tokens: reported, not held to the stage.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "paths"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "description": "The other party, as the report names it." },
+          "paths": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Globs relative to the project directory (** any path, * any run within a segment).",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "internal": {
+      "type": "array",
+      "description": "Globs of paths whose sites are the project's own, whatever issuer was recognised there.",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "sites": {
+      "type": "array",
+      "description": "Algorithms of sites whose code does not state them, with the reason they are known.",
+      "items": { "$ref": "#/$defs/siteDeclaration" }
+    }
+  },
+  "$defs": {
+    "algorithm": {
+      "type": "string",
+      "pattern": "^(?:(?:HS|RS|PS|ES)(?:256|384|512)|ES256K|EdDSA|Ed25519|Ed448|ML-DSA-(?:44|65|87)|none)$",
+      "description": "a JWS algorithm name such as HS256, RS256, EdDSA or ML-DSA-65"
+    },
+    "siteDeclaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "algorithms", "reason"],
+      "properties": {
+        "file": { "type": "string", "minLength": 1, "description": "the path relative to the project directory, as the report prints it" },
+        "line": { "type": "integer", "minimum": 1, "description": "the line of the site; without it the entry covers every unreadable site in the file" },
+        "api": { "type": "string", "minLength": 1, "description": "the API as the report names it, such as jsonwebtoken.verify" },
+        "algorithms": {
+          "type": "array",
+          "minItems": 1,
+          "description": "the JWS algorithms in use, such as [\"HS256\"]",
+          "items": { "$ref": "#/$defs/algorithm" }
+        },
+        "reason": { "type": "string", "minLength": 1, "pattern": "\\S", "description": "why these are the algorithms in use" }
+      }
+    }
+  }
+}

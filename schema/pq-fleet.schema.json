@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pqrollout/pq-fleet.schema.json",
+  "title": "pqrollout fleet file (pq-fleet.json)",
+  "description": "One issuer and the services that verify its tokens, for pqrollout fleet. Paths are relative to this file. Command-line flags override it.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string", "description": "Path or URL of this schema, for editors." },
+    "target": {
+      "description": "The ML-DSA parameter set being migrated to.",
+      "enum": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
+      "default": "ML-DSA-65"
+    },
+    "issuer": { "type": "string", "minLength": 1, "description": "Directory of the issuer's code." },
+    "issuerUrl": { "type": "string", "pattern": "^https?://", "description": "Address of the running issuer, read with probe." },
+    "verifiers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Directories of the services that verify the issuer's tokens.",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

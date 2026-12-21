@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "summary": {
+    "root": "immich-app_immich",
+    "filesScanned": 1291,
+    "filesWithJwt": 4,
+    "sites": 5,
+    "byClass": {
+      "hmac": 4,
+      "asymmetric": 0,
+      "pqReady": 0,
+      "noAllowlist": 0,
+      "unresolved": 1,
+      "inherited": 0,
+      "notApplicable": 0
+    },
+    "declared": 0,
+    "cookies": 2,
+    "verdict": "Could not tell from the code whether public-key JWTs are used: the algorithms or keys come from configuration. If they are, the warnings below are blockers. openid-client also signs or verifies tokens in calls that are not read; this verdict does not cover it."
+  },
+  "packages": [
+    {
+      "package": "server",
+      "sites": 5,
+      "byClass": {
+        "hmac": 4,
+        "unresolved": 1
+      },
+      "verdict": "undetermined"
+    }
+  ],
+  "versions": [
+    {
+      "name": "jose",
+      "version": "6.2.19",
+      "source": "lockfile",
+      "major": 6,
+      "packages": [
+        "server"
+      ]
+    },
+    {
+      "name": "jsonwebtoken",
+      "version": "9.0.3",
+      "source": "lockfile",
+      "major": 9,
+      "packages": [
+        "server"
+      ]
+    },
+    {
+      "name": "openid-client",
+      "version": "6.9.1",
+      "source": "lockfile",
+      "major": 6,
+      "packages": [
+        "server"
+      ]
+    }
+  ],
+  "runtime": [
+    {
+      "kind": "pin",
+      "source": ".nvmrc",
+      "raw": "26.14.0",
+      "major": 26,
+      "minor": 14,
+      "dir": ""
+    },
+    {
+      "kind": "range",
+      "source": "docs/package.json engines.node",
+      "raw": ">=20",
+      "major": 20,
+      "dir": "docs"
+    },
+    {
+      "kind": "range",
+      "source": "packages/cli/package.json engines.node",
+      "raw": ">=22.0.0",
+      "major": 22,
+      "minor": 0,
+      "dir": "packages/cli"
+    },
+    {
+      "kind": "pin",
+      "source": "packages/cli/Dockerfile",
+      "raw": "26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389",
+      "major": 26,
+      "minor": 14,
+      "dir": "packages/cli"
+    }
+  ],
+  "findings": [
+    {
+      "level": "info",
+      "rule": "library-declared-unused",
+      "where": "oidc-provider@9.16.0 (lockfile)",
+      "message": "Declared as a dependency but no import was found in the scanned sources."
+    },
+    {
+      "level": "info",
+      "rule": "verifier-can-accept-ml-dsa",
+      "where": "jose@6.2.19 (lockfile)",
+      "message": "Signs and verifies ML-DSA from 6.1.0, and only on Node 24.7 or later. 6.0.x, v5 and v4 reject the algorithm."
+    },
+    {
+      "level": "warning",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "jsonwebtoken@9.0.3 (lockfile)",
+      "message": "Rejects ML-DSA keys (\"Unknown key type\") even when the key is supplied directly. Measured on 9.0.3.",
+      "packages": [
+        "server"
+      ]
+    },
+    {
+      "level": "info",
+      "rule": "verifier-can-accept-ml-dsa",
+      "where": "openid-client@6.9.1 (lockfile)",
+      "message": "Version 6 verifies signatures through oauth4webapi, which accepts ML-DSA from 3.8.0 on Node 24.7 or later; version 5 verifies through jose 4 and rejects the key type. By default version 6 does not check the signature of the ID token from the token endpoint (it relies on TLS), so there an ML-DSA ID token passes with any oauth4webapi 3; the version matters where signatures are checked, as with enableNonRepudiationChecks. Here it works through oauth4webapi 3.8.9."
+    },
+    {
+      "level": "info",
+      "rule": "packages-with-jwt-underneath",
+      "where": "1 imported package",
+      "message": "These packages are imported and depend on a JWT library, so they may sign or verify tokens in calls that are not read: @futo-org/backups-orchestrator-api (jsonwebtoken 9.0.3 via @nestjs/jwt, jose 6.2.19 via openid-client, oauth4webapi 3.8.9 via openid-client). Many are clients of another service (cloud SDKs signing service-account assertions); check the ones that handle this project's own tokens."
+    },
+    {
+      "level": "info",
+      "rule": "runtime-range-allows-old-node",
+      "where": "docs/package.json engines.node: >=20; packages/cli/package.json engines.node: >=22.0.0",
+      "message": "The declared range allows Node.js versions without ML-DSA. This is a lower bound, not what actually runs."
+    },
+    {
+      "level": "warning",
+      "rule": "library-calls-not-read",
+      "where": "server/src/repositories/oauth.repository.ts",
+      "message": "openid-client validates ID tokens from an identity provider and can sign client assertions; its calls are not read, so what it signs or verifies with is not judged. Check these uses by hand.",
+      "packages": [
+        "server"
+      ]
+    },
+    {
+      "level": "warning",
+      "rule": "algorithms-not-readable",
+      "where": "server/src/repositories/oauth.repository.ts:168",
+      "message": "jose.jwtVerify: algorithm list has an entry that is not a literal: algorithm. The algorithms could not be read from the code. If you know the value in use, declare it under \"sites\" in pq-migration.json."
+    },
+    {
+      "level": "info",
+      "rule": "token-in-cookie",
+      "where": "server/src/maintenance/maintenance-worker.controller.ts:100 (+1 more)",
+      "message": "A token appears to travel in a cookie (ImmichCookie.MaintenanceToken). If it is a JWT: ML-DSA-65 and ML-DSA-87 tokens do not fit in one 4,096-byte cookie, ML-DSA-44 only with small claims. Matched on names; it may be an opaque session id."
+    }
+  ],
+  "sites": [
+    {
+      "file": "server/src/maintenance/maintenance-worker.service.ts",
+      "line": 264,
+      "library": "jose",
+      "role": "verify",
+      "api": "jose.jwtVerify",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret"
+    },
+    {
+      "file": "server/src/repositories/crypto.repository.ts",
+      "line": 64,
+      "library": "jsonwebtoken",
+      "role": "sign",
+      "api": "jsonwebtoken.sign",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "HS256"
+        ]
+      },
+      "key": "secret"
+    },
+    {
+      "file": "server/src/repositories/crypto.repository.ts",
+      "line": 69,
+      "library": "jsonwebtoken",
+      "role": "verify",
+      "api": "jsonwebtoken.verify",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "HS256"
+        ]
+      },
+      "key": "secret"
+    },
+    {
+      "file": "server/src/repositories/oauth.repository.ts",
+      "line": 168,
+      "library": "jose",
+      "role": "verify",
+      "api": "jose.jwtVerify",
+      "algorithms": {
+        "kind": "unresolved",
+        "why": "algorithm list has an entry that is not a literal: algorithm"
+      },
+      "key": "unknown",
+      "issuer": "client.serverMetadata().issuer",
+      "fileUrls": [
+        "http://schemas.openid.net/event/backchannel-logout"
+      ]
+    },
+    {
+      "file": "server/src/utils/maintenance.ts",
+      "line": 21,
+      "library": "jose",
+      "role": "sign",
+      "api": "jose SignJWT.setProtectedHeader",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "HS256"
+        ]
+      },
+      "key": "secret"
+    }
+  ],
+  "cookies": [
+    {
+      "file": "server/src/maintenance/maintenance-worker.controller.ts",
+      "line": 100,
+      "action": "read",
+      "name": "ImmichCookie.MaintenanceToken",
+      "text": "request.cookies[ImmichCookie.MaintenanceToken]"
+    },
+    {
+      "file": "server/src/maintenance/maintenance-worker.controller.ts",
+      "line": 115,
+      "action": "read",
+      "name": "ImmichCookie.MaintenanceToken",
+      "text": "request.cookies[ImmichCookie.MaintenanceToken]"
+    }
+  ]
+}

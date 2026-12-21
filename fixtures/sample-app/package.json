@@ -1,0 +1,14 @@
+{
+  "name": "sample-app",
+  "private": true,
+  "description": "Fixture: a typical Node API with JWT verification in several common styles. Not runnable.",
+  "engines": { "node": "22.x" },
+  "dependencies": {
+    "@nestjs/passport": "^11",
+    "express": "^5",
+    "jose": "^5.10.0",
+    "jsonwebtoken": "^9.0.3",
+    "jwks-rsa": "^3.2.2",
+    "passport-jwt": "^4.0.1"
+  }
+}

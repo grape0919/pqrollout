@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pqrollout/pq-baseline.schema.json",
+  "title": "pqrollout baseline (written by check --write-baseline)",
+  "description": "The sites and algorithms at a stage that passed. Later runs with --baseline fail when something moves backwards.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["stage", "target", "sites"],
+  "properties": {
+    "schemaVersion": { "const": 1, "description": "Version of this format." },
+    "stage": { "enum": ["accept-new", "emit-new", "reject-old"] },
+    "target": { "enum": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"] },
+    "sites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "api", "role", "algorithms"],
+        "properties": {
+          "file": { "type": "string" },
+          "api": { "type": "string" },
+          "role": { "enum": ["verify", "sign", "config", "issue"] },
+          "algorithms": {
+            "description": "The algorithms read at the site, or the kind of what was there when none could be read.",
+            "oneOf": [
+              { "type": "array", "items": { "type": "string" } },
+              { "enum": ["absent", "inherited", "unresolved", "not-applicable"] }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

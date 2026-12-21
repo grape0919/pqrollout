@@ -1,0 +1,1958 @@
+[
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "legacy",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "legacy",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "legacy",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "legacy",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "legacy",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "legacy",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "legacy",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "legacy",
+    "scenario": "S7",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JOSEAlgNotAllowed[ERR_JOSE_ALG_NOT_ALLOWED]: \"alg\" (Algorithm) Header Parameter value not allowed"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "legacy",
+    "scenario": "S8",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JOSEAlgNotAllowed[ERR_JOSE_ALG_NOT_ALLOWED]: \"alg\" (Algorithm) Header Parameter value not allowed"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "legacy",
+    "scenario": "S9",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JOSEAlgNotAllowed[ERR_JOSE_ALG_NOT_ALLOWED]: \"alg\" (Algorithm) Header Parameter value not allowed"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "dual",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "dual",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "dual",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "dual",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "dual",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "dual",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "dual",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "dual",
+    "scenario": "S7",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "dual",
+    "scenario": "S8",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v6",
+    "versions": "jose@6.3.1",
+    "config": "dual",
+    "scenario": "S9",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "legacy",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "legacy",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "legacy",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "legacy",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "legacy",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "legacy",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "legacy",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "legacy",
+    "scenario": "S7",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JOSEAlgNotAllowed[ERR_JOSE_ALG_NOT_ALLOWED]: \"alg\" (Algorithm) Header Parameter value not allowed"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "legacy",
+    "scenario": "S8",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JOSEAlgNotAllowed[ERR_JOSE_ALG_NOT_ALLOWED]: \"alg\" (Algorithm) Header Parameter value not allowed"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "legacy",
+    "scenario": "S9",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JOSEAlgNotAllowed[ERR_JOSE_ALG_NOT_ALLOWED]: \"alg\" (Algorithm) Header Parameter value not allowed"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "dual",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "dual",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "dual",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "dual",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "dual",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "dual",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "dual",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "dual",
+    "scenario": "S7",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "JOSENotSupported[ERR_JOSE_NOT_SUPPORTED]: Unsupported \"alg\" value for a JSON Web Key Set"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "dual",
+    "scenario": "S8",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "JOSENotSupported[ERR_JOSE_NOT_SUPPORTED]: Unsupported \"alg\" value for a JSON Web Key Set"
+  },
+  {
+    "adapter": "jose v5",
+    "versions": "jose@5.10.0",
+    "config": "dual",
+    "scenario": "S9",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "JOSENotSupported[ERR_JOSE_NOT_SUPPORTED]: Unsupported \"alg\" value for a JSON Web Key Set"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "legacy",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "legacy",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "legacy",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "legacy",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "legacy",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "legacy",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "legacy",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "legacy",
+    "scenario": "S7",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JOSEAlgNotAllowed[ERR_JOSE_ALG_NOT_ALLOWED]: \"alg\" (Algorithm) Header Parameter not allowed"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "legacy",
+    "scenario": "S8",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JOSEAlgNotAllowed[ERR_JOSE_ALG_NOT_ALLOWED]: \"alg\" (Algorithm) Header Parameter not allowed"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "legacy",
+    "scenario": "S9",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JOSEAlgNotAllowed[ERR_JOSE_ALG_NOT_ALLOWED]: \"alg\" (Algorithm) Header Parameter not allowed"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "dual",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "dual",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "dual",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "dual",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "dual",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "dual",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "dual",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "dual",
+    "scenario": "S7",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "JOSENotSupported[ERR_JOSE_NOT_SUPPORTED]: Unsupported \"alg\" value for a JSON Web Key Set"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "dual",
+    "scenario": "S8",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "JOSENotSupported[ERR_JOSE_NOT_SUPPORTED]: Unsupported \"alg\" value for a JSON Web Key Set"
+  },
+  {
+    "adapter": "jose v4",
+    "versions": "jose@4.15.9",
+    "config": "dual",
+    "scenario": "S9",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "JOSENotSupported[ERR_JOSE_NOT_SUPPORTED]: Unsupported \"alg\" value for a JSON Web Key Set"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S7",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JsonWebTokenError: error in secret or public key callback: Unable to find a signing key that matches 'mldsa65-2027'"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S8",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JsonWebTokenError: invalid algorithm"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S9",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JsonWebTokenError: error in secret or public key callback: The JWKS endpoint did not contain any signing keys"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S7",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "JsonWebTokenError: error in secret or public key callback: Unable to find a signing key that matches 'mldsa65-2027'"
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S8",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error: \"alg\" parameter for \"rsa\" key type must be one of: RS256, PS256, RS384, PS384, RS512, PS512."
+  },
+  {
+    "adapter": "jsonwebtoken + jwks-rsa",
+    "versions": "jsonwebtoken@9.0.3, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S9",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "JsonWebTokenError: error in secret or public key callback: The JWKS endpoint did not contain any signing keys"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S7",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "UnauthorizedError[invalid_token]: secret or public key must be provided"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S8",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "UnauthorizedError[invalid_token]: secret or public key must be provided"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S9",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "UnauthorizedError[invalid_token]: secret or public key must be provided"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S7",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "UnauthorizedError[invalid_token]: secret or public key must be provided"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S8",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "UnauthorizedError[invalid_token]: secret or public key must be provided"
+  },
+  {
+    "adapter": "express-jwt + jwks-rsa",
+    "versions": "express-jwt@8.5.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S9",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "UnauthorizedError[invalid_token]: secret or public key must be provided"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S7",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JsonWebTokenError: secret or public key must be provided"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S8",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JsonWebTokenError: secret or public key must be provided"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "legacy",
+    "scenario": "S9",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JsonWebTokenError: secret or public key must be provided"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S7",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "JsonWebTokenError: secret or public key must be provided"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S8",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "JsonWebTokenError: secret or public key must be provided"
+  },
+  {
+    "adapter": "passport-jwt + jwks-rsa",
+    "versions": "passport-jwt@4.0.1, jwks-rsa@3.2.2",
+    "config": "dual",
+    "scenario": "S9",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "JsonWebTokenError: secret or public key must be provided"
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "legacy",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "legacy",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error[FAST_JWT_KEY_FETCHING_ERROR]: Cannot fetch key."
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "legacy",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "legacy",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "legacy",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error[FAST_JWT_KEY_FETCHING_ERROR]: Cannot fetch key."
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "legacy",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "legacy",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "legacy",
+    "scenario": "S7",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "Error[FAST_JWT_KEY_FETCHING_ERROR]: Cannot fetch key."
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "legacy",
+    "scenario": "S8",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "Error[FAST_JWT_KEY_FETCHING_ERROR]: Cannot fetch key."
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "legacy",
+    "scenario": "S9",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "Error[FAST_JWT_KEY_FETCHING_ERROR]: Cannot fetch key."
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "dual",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "dual",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error[FAST_JWT_KEY_FETCHING_ERROR]: Cannot fetch key."
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "dual",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "dual",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "dual",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error[FAST_JWT_KEY_FETCHING_ERROR]: Cannot fetch key."
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "dual",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "dual",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "dual",
+    "scenario": "S7",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error[FAST_JWT_KEY_FETCHING_ERROR]: Cannot fetch key."
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "dual",
+    "scenario": "S8",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error[FAST_JWT_KEY_FETCHING_ERROR]: Cannot fetch key."
+  },
+  {
+    "adapter": "fast-jwt + get-jwks",
+    "versions": "fast-jwt@6.3.8, get-jwks@11.0.3",
+    "config": "dual",
+    "scenario": "S9",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error[FAST_JWT_KEY_FETCHING_ERROR]: Cannot fetch key."
+  },
+  {
+    "adapter": "aws-jwt-verify",
+    "versions": "aws-jwt-verify@5.2.1",
+    "config": "no-allowlist",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "aws-jwt-verify",
+    "versions": "aws-jwt-verify@5.2.1",
+    "config": "no-allowlist",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error: JWT header does not have valid kid claim"
+  },
+  {
+    "adapter": "aws-jwt-verify",
+    "versions": "aws-jwt-verify@5.2.1",
+    "config": "no-allowlist",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "aws-jwt-verify",
+    "versions": "aws-jwt-verify@5.2.1",
+    "config": "no-allowlist",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "aws-jwt-verify",
+    "versions": "aws-jwt-verify@5.2.1",
+    "config": "no-allowlist",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error: JWT header does not have valid kid claim"
+  },
+  {
+    "adapter": "aws-jwt-verify",
+    "versions": "aws-jwt-verify@5.2.1",
+    "config": "no-allowlist",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "aws-jwt-verify",
+    "versions": "aws-jwt-verify@5.2.1",
+    "config": "no-allowlist",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "aws-jwt-verify",
+    "versions": "aws-jwt-verify@5.2.1",
+    "config": "no-allowlist",
+    "scenario": "S7",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error: JWK kty not allowed: AKP. Expected one of: EC, RSA, OKP"
+  },
+  {
+    "adapter": "aws-jwt-verify",
+    "versions": "aws-jwt-verify@5.2.1",
+    "config": "no-allowlist",
+    "scenario": "S8",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error: JWT header does not have valid kid claim"
+  },
+  {
+    "adapter": "aws-jwt-verify",
+    "versions": "aws-jwt-verify@5.2.1",
+    "config": "no-allowlist",
+    "scenario": "S9",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error: JWK kty not allowed: AKP. Expected one of: EC, RSA, OKP"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S7",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JsonWebTokenError: invalid algorithm"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S8",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JsonWebTokenError: invalid algorithm"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S9",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JsonWebTokenError: invalid algorithm"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S7",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error: Unknown key type \"ml-dsa-65\"."
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S8",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error: Unknown key type \"ml-dsa-65\"."
+  },
+  {
+    "adapter": "jsonwebtoken (key given directly)",
+    "versions": "jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S9",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error: Unknown key type \"ml-dsa-65\"."
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S7",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JsonWebTokenError: invalid algorithm"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S8",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JsonWebTokenError: invalid algorithm"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "legacy",
+    "scenario": "S9",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "JsonWebTokenError: invalid algorithm"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S7",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error: Unknown key type \"ml-dsa-65\"."
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S8",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error: Unknown key type \"ml-dsa-65\"."
+  },
+  {
+    "adapter": "@nestjs/jwt (key given directly)",
+    "versions": "@nestjs/jwt@12.0.5, jsonwebtoken@9.0.3",
+    "config": "dual",
+    "scenario": "S9",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error: Unknown key type \"ml-dsa-65\"."
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "legacy",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "legacy",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "legacy",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "legacy",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "legacy",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "legacy",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "legacy",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "legacy",
+    "scenario": "S7",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "Error[FAST_JWT_INVALID_KEY]: Unsupported PEM PCKS8 public key with OID 2.16.840.1.101.3.4.3.18."
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "legacy",
+    "scenario": "S8",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "Error[FAST_JWT_INVALID_KEY]: Unsupported PEM PCKS8 public key with OID 2.16.840.1.101.3.4.3.18."
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "legacy",
+    "scenario": "S9",
+    "expected": "reject",
+    "actual": "reject",
+    "verdict": "ok-reject",
+    "error": "Error[FAST_JWT_INVALID_KEY]: Unsupported PEM PCKS8 public key with OID 2.16.840.1.101.3.4.3.18."
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "dual",
+    "scenario": "S1",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "dual",
+    "scenario": "S1n",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "dual",
+    "scenario": "S2",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "dual",
+    "scenario": "S3",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "dual",
+    "scenario": "S4",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "dual",
+    "scenario": "S5",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "dual",
+    "scenario": "S6",
+    "expected": "accept",
+    "actual": "accept",
+    "verdict": "ok-accept"
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "dual",
+    "scenario": "S7",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error[FAST_JWT_INVALID_KEY]: Unsupported PEM PCKS8 public key with OID 2.16.840.1.101.3.4.3.18."
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "dual",
+    "scenario": "S8",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error[FAST_JWT_INVALID_KEY]: Unsupported PEM PCKS8 public key with OID 2.16.840.1.101.3.4.3.18."
+  },
+  {
+    "adapter": "fast-jwt (key given directly)",
+    "versions": "fast-jwt@6.3.8",
+    "config": "dual",
+    "scenario": "S9",
+    "expected": "accept",
+    "actual": "reject",
+    "verdict": "BREAKS",
+    "error": "Error[FAST_JWT_INVALID_KEY]: Unsupported PEM PCKS8 public key with OID 2.16.840.1.101.3.4.3.18."
+  }
+]

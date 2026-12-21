@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "summary": {
+    "root": "hagopj13_node-express-boilerplate",
+    "filesScanned": 50,
+    "filesWithJwt": 2,
+    "sites": 3,
+    "byClass": {
+      "hmac": 3,
+      "asymmetric": 0,
+      "pqReady": 0,
+      "noAllowlist": 0,
+      "unresolved": 0,
+      "inherited": 0,
+      "notApplicable": 0
+    },
+    "declared": 0,
+    "cookies": 0,
+    "verdict": "Only HMAC (shared-secret) JWTs were found. These use no public-key signature, so the ML-DSA migration does not apply to them."
+  },
+  "packages": [
+    {
+      "package": ".",
+      "sites": 3,
+      "byClass": {
+        "hmac": 3
+      },
+      "verdict": "hmac-only"
+    }
+  ],
+  "versions": [
+    {
+      "name": "passport-jwt",
+      "version": "4.0.0",
+      "source": "lockfile",
+      "major": 4,
+      "packages": [
+        "."
+      ]
+    },
+    {
+      "name": "jsonwebtoken",
+      "version": "8.5.1",
+      "source": "lockfile",
+      "major": 8,
+      "packages": [
+        "."
+      ]
+    }
+  ],
+  "runtime": [
+    {
+      "kind": "range",
+      "source": "package.json engines.node",
+      "raw": ">=12.0.0",
+      "major": 12,
+      "minor": 0,
+      "dir": ""
+    },
+    {
+      "kind": "pin",
+      "source": "Dockerfile",
+      "raw": "alpine",
+      "dir": ""
+    }
+  ],
+  "findings": [
+    {
+      "level": "info",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "jsonwebtoken@8.5.1 (lockfile)",
+      "message": "Rejects ML-DSA keys (\"Unknown key type\") even when the key is supplied directly. Measured on 9.0.3.",
+      "packages": [
+        "."
+      ]
+    },
+    {
+      "level": "info",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "passport-jwt@4.0.0 (lockfile)",
+      "message": "Verifies through jsonwebtoken. Measured on 4.0.1.",
+      "packages": [
+        "."
+      ]
+    },
+    {
+      "level": "info",
+      "rule": "runtime-range-allows-old-node",
+      "where": "package.json engines.node: >=12.0.0",
+      "message": "The declared range allows Node.js versions without ML-DSA. This is a lower bound, not what actually runs."
+    },
+    {
+      "level": "info",
+      "rule": "runtime-unknown",
+      "where": "Dockerfile: alpine",
+      "message": "Could not tell which Node.js version runs in production. ML-DSA needs 24.7 or later."
+    }
+  ],
+  "sites": [
+    {
+      "file": "src/config/passport.js",
+      "line": 26,
+      "library": "passport-jwt",
+      "role": "verify",
+      "api": "passport-jwt Strategy",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret"
+    },
+    {
+      "file": "src/services/token.service.js",
+      "line": 25,
+      "library": "jsonwebtoken",
+      "role": "sign",
+      "api": "jsonwebtoken.sign",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret"
+    },
+    {
+      "file": "src/services/token.service.js",
+      "line": 55,
+      "library": "jsonwebtoken",
+      "role": "verify",
+      "api": "jsonwebtoken.verify",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret"
+    }
+  ],
+  "cookies": []
+}

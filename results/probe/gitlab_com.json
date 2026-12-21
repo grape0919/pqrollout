@@ -1,0 +1,42 @@
+{
+  "url": "https://gitlab.com",
+  "discovery": "https://gitlab.com/.well-known/openid-configuration",
+  "jwksUrl": "https://gitlab.com/oauth/discovery/keys",
+  "advertised": [
+    "RS256"
+  ],
+  "jwksBytes": 1707,
+  "jwksMaxAge": 86400,
+  "target": "ML-DSA-65",
+  "signingKeys": [
+    {
+      "kid": "kewiQq9jiC84CvSsJYOB-N6A8WFLSV20Mb-y7IlWDSQ",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "4i3sFE7sxqNPOT7FdvcGA1ZVGGI_r-tsDXnEuYT4ZqE",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "i3ZOa_TGMII4F39SBmXwxMok3WTPSU7kgacm4RIceio",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    }
+  ],
+  "publishesTarget": false,
+  "advertisesTarget": false,
+  "publishesClassical": true,
+  "state": "classical only",
+  "findings": [
+    {
+      "level": "note",
+      "rule": "jwks-cache-lifetime",
+      "message": "JWKS may be cached for 86400 s. A newly published key is not visible to every verifier until that long after publication."
+    }
+  ]
+}

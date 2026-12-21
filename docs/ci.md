@@ -1,0 +1,97 @@
+# Running the checks in CI
+
+The tool needs Node.js 20 or later and nothing else. It does not need the project's dependencies
+installed, and it runs no project code.
+
+The package is not published yet, so these examples install it from a
+checkout or a packed tarball. Replace that line once it is on a registry.
+
+## A single service
+
+Put the stage in `pq-migration.json` at the repository root:
+
+```json
+{ "stage": "accept-new", "target": "ML-DSA-65", "baseline": "pq-baseline.json" }
+```
+
+```yaml
+# .github/workflows/pq-migration.yml
+name: pq-migration
+on: [pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save ./tools/pqrollout-0.0.1.tgz
+      - run: npx pqrollout check .
+```
+
+The job fails when the code does not meet the declared stage, or when it moves backwards relative
+to `pq-baseline.json`. Record a new baseline after a deliberate step forward:
+
+```
+npx pqrollout check . --write-baseline pq-baseline.json
+```
+
+A site of the project's own whose algorithms cannot be read from the code fails the job. Where the
+algorithms come from configuration or a caller and you know the value, declare it under `sites` in
+`pq-migration.json` with the reason (see the README, "Project file"). The gate then judges those
+sites on the declared algorithms and lists them separately, and a declaration that no longer
+matches a site shows up as a warning. While you work through them, `"allowUnjudged": true` (or
+`--allow-unjudged`) lets them through; the output says it did.
+
+`--strict` (or `"strict": true`) goes further and fails the job on anything not judged, including
+library calls the tool does not read.
+
+In a repository with several packages, gate them one at a time so that a service that is behind
+does not fail the job of one that is ready. Run from the repository root and name the package:
+
+```
+npx pqrollout check . --stage accept-new --package packages/api
+npx pqrollout check . --stage emit-new   --package packages/auth
+```
+
+`--stage` on the command line overrides the stage in `pq-migration.json`, so each package can sit at
+its own stage. Without `--package` the whole repository is judged, and the output lists the result
+per package.
+
+## An issuer and its verifiers
+
+In a repository that can see every service (a monorepo, or a job that checks the others out):
+
+```json
+{
+  "target": "ML-DSA-65",
+  "issuer": "services/auth",
+  "issuerUrl": "https://auth.example.com",
+  "verifiers": ["services/orders", "services/billing"]
+}
+```
+
+```yaml
+      - run: npx pqrollout fleet --config pq-fleet.json --stage accept-new
+```
+
+Run this on the issuer's pull requests in particular: it fails a change that makes the issuer sign
+with the new algorithm while a listed verifier cannot accept it, or while the running issuer has
+not published the key.
+
+## A running issuer
+
+```yaml
+      - run: npx pqrollout probe https://auth.example.com --expect advertised
+```
+
+Sends two unauthenticated GET requests. Useful as a scheduled job, to notice when an identity
+provider you depend on starts publishing an ML-DSA key.
+
+## Exit codes
+
+| code | meaning |
+|---|---|
+| 0 | conditions met, or not applicable (HMAC only) |
+| 1 | conditions not met, broken state, or mismatch |
+| 2 | usage error, unreadable directory or unreachable issuer |

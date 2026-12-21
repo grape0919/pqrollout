@@ -1,0 +1,85 @@
+{
+  "name": "pqrollout",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Checks how ready JWT handling is for a move to ML-DSA, stage by stage. Experimental.",
+  "license": "Apache-2.0",
+  "author": "grape0919 <red.bridge.kim.dev@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/grape0919/pqrollout.git"
+  },
+  "homepage": "https://github.com/grape0919/pqrollout#readme",
+  "bugs": {
+    "url": "https://github.com/grape0919/pqrollout/issues"
+  },
+  "keywords": [
+    "post-quantum",
+    "pqc",
+    "ml-dsa",
+    "jwt",
+    "jose",
+    "jwks",
+    "crypto-agility",
+    "migration",
+    "rfc9964"
+  ],
+  "type": "module",
+  "bin": {
+    "pqrollout": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "docs/rules.md",
+    "CHANGELOG.md",
+    "README.md",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "matrix": "node src/harness/run.ts",
+    "token-size": "node src/harness/token-size.ts",
+    "signers": "node src/harness/signers.ts",
+    "jose-versions": "node src/harness/jose-versions.ts",
+    "oauth4webapi-versions": "node src/harness/oauth4webapi-versions.ts",
+    "libraries": "node src/harness/libraries.ts",
+    "gold": "node src/harness/gold-check.ts",
+    "probe": "node src/probe/cli.ts",
+    "fleet": "node src/fleet/cli.ts",
+    "detect": "node src/detect/cli.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test:dist": "npm run build && node --test test/dist.smoke.mjs",
+    "test:install": "node --test test/install.smoke.mjs",
+    "prepack": "npm run build",
+    "check": "node src/cli.ts check"
+  },
+  "dependencies": {
+    "typescript": "^5"
+  },
+  "devDependencies": {
+    "@nestjs/common": "^12.7.0",
+    "@nestjs/jwt": "^12.0.5",
+    "@types/jsonwebtoken": "^9",
+    "@types/node": "^24",
+    "@types/passport-jwt": "^4",
+    "aws-jwt-verify": "^5",
+    "express-jwt": "^8",
+    "fast-jwt": "^6",
+    "get-jwks": "^11",
+    "jose": "^6",
+    "jose4": "npm:jose@^4",
+    "jose5": "npm:jose@^5",
+    "jsonwebtoken": "^9",
+    "jwks-rsa": "^3",
+    "oidc-provider": "^9.16.1",
+    "oidc-provider950": "npm:oidc-provider@^9.5.0",
+    "passport-jwt": "^4",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  }
+}

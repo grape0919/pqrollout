@@ -1,0 +1,60 @@
+{
+  "node": "24.20.0",
+  "openssl": "3.5.7",
+  "rows": [
+    {
+      "version": "3.1.1",
+      "acceptNew": "accept",
+      "emitNew": "rejects: unsupported JWS \"alg\" identifier",
+      "idToken": "accept"
+    },
+    {
+      "version": "3.3.0",
+      "acceptNew": "accept",
+      "emitNew": "rejects: unsupported JWS \"alg\" identifier",
+      "idToken": "accept"
+    },
+    {
+      "version": "3.5.1",
+      "acceptNew": "accept",
+      "emitNew": "rejects: unsupported JWS \"alg\" identifier",
+      "idToken": "accept"
+    },
+    {
+      "version": "3.6.0",
+      "acceptNew": "accept",
+      "emitNew": "rejects: unsupported JWS \"alg\" identifier",
+      "idToken": "accept"
+    },
+    {
+      "version": "3.7.0",
+      "acceptNew": "accept",
+      "emitNew": "rejects: unsupported JWS \"alg\" identifier",
+      "idToken": "accept"
+    },
+    {
+      "version": "3.8.0",
+      "acceptNew": "accept",
+      "emitNew": "accept",
+      "idToken": "accept"
+    },
+    {
+      "version": "3.8.1",
+      "acceptNew": "accept",
+      "emitNew": "accept",
+      "idToken": "accept"
+    },
+    {
+      "version": "3.8.5",
+      "acceptNew": "accept",
+      "emitNew": "accept",
+      "idToken": "accept"
+    },
+    {
+      "version": "3.8.9",
+      "acceptNew": "accept",
+      "emitNew": "accept",
+      "idToken": "accept"
+    }
+  ]
+}

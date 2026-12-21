@@ -1,0 +1,36 @@
+{
+  "url": "https://accounts.google.com",
+  "discovery": "https://accounts.google.com/.well-known/openid-configuration",
+  "jwksUrl": "https://www.googleapis.com/oauth2/v3/certs",
+  "advertised": [
+    "RS256"
+  ],
+  "jwksBytes": 1033,
+  "jwksMaxAge": 19534,
+  "target": "ML-DSA-65",
+  "signingKeys": [
+    {
+      "kid": "943a3a5d7d919625a454e489b75c29adab57acba",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "9e7b714e8bfb4ef03bac2570eb322bfb7d686ee9",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    }
+  ],
+  "publishesTarget": false,
+  "advertisesTarget": false,
+  "publishesClassical": true,
+  "state": "classical only",
+  "findings": [
+    {
+      "level": "note",
+      "rule": "jwks-cache-lifetime",
+      "message": "JWKS may be cached for 19534 s. A newly published key is not visible to every verifier until that long after publication."
+    }
+  ]
+}

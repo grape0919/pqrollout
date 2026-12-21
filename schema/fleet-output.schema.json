@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pqrollout/fleet-output.schema.json",
+  "title": "Output of pqrollout fleet --json",
+  "description": "Fields are stable within a schemaVersion; texts in broken, drift and next are for people and may change.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "target", "reached", "broken", "drift", "next", "passed", "members"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "target": { "enum": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"] },
+    "reached": { "enum": ["not started", "accept-new", "emit-new", "reject-old"], "description": "The stage the group as a whole has reached." },
+    "broken": { "type": "array", "items": { "type": "string" }, "description": "Tokens in flight that some verifier cannot verify." },
+    "drift": { "type": "array", "items": { "type": "string" }, "description": "Differences between the issuer's code and the running issuer." },
+    "next": { "type": "string" },
+    "passed": { "type": "boolean" },
+    "live": { "type": "object", "description": "What the running issuer publishes: the probe output without schemaVersion and expectationMet." },
+    "members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "role", "dir", "applicable", "acceptsNew", "rejectsOld", "requiresNew", "signsNew", "signsOld", "reasons", "unverified", "unjudgedFailing"],
+        "properties": {
+          "name": { "type": "string" },
+          "role": { "enum": ["issuer", "verifier"] },
+          "dir": { "type": "string" },
+          "applicable": { "type": "boolean" },
+          "acceptsNew": { "type": "boolean" },
+          "rejectsOld": { "type": "boolean" },
+          "requiresNew": { "type": "boolean" },
+          "signsNew": { "type": "boolean" },
+          "signsOld": { "type": "boolean" },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rule", "where"],
+              "properties": { "rule": { "type": "string" }, "where": { "type": "string" } }
+            }
+          },
+          "unverified": { "type": "integer", "minimum": 0 },
+          "unjudgedFailing": { "type": "integer", "minimum": 0, "description": "Sites of its own whose algorithms could not be read; they keep it from counting as ready unless --allow-unjudged." }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "stage-hmac-only",
+  "private": true,
+  "dependencies": { "jsonwebtoken": "^9.0.2" }
+}

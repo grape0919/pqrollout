@@ -1,0 +1,37 @@
+# Changelog
+
+What changes in the stable interface (see "What is stable" in the README): commands and flags,
+exit codes, the keys of the project files, the fields of the JSON output and the rule ids. Before
+1.0, a change that breaks any of them raises the minor version and is listed under **Breaking**.
+
+## Unreleased
+
+Not published yet. This is the first version with a stated interface.
+
+### Added
+- `schema/`: JSON Schemas for `pq-migration.json`, `pq-fleet.json`, the baseline file and the
+  JSON output of `check`, `fleet` and `probe`, shipped in the package.
+- `schemaVersion: 1` in the JSON output of all three commands and in baselines written from now on.
+- `docs/rules.md`: every rule id, its level and what to do about it.
+- `sites` in `pq-migration.json`: algorithms of sites the code does not state, with a reason.
+- Sites of JWTs written by hand with `node:crypto` or WebCrypto: `library` is `node:crypto`, `api` is
+  `node:crypto (hand-written JWS)`.
+- Algorithm names held in members of exported constant objects and string enums are read.
+
+### Changed
+- When no library or runtime is in the way but some of the project's own verifiers list only
+  classical algorithms, the verdict says "not ready" and names them, instead of "no blocker found".
+  (Verdict texts are not part of the stable interface; this is listed because it changes the
+  answer.)
+
+### Breaking
+- The stage gate fails on a site of the project's own whose algorithms could not be read, where it
+  used to list it as "not judged" and pass unless `--strict` was given. Declare the algorithms
+  under `sites`, or pass `--allow-unjudged` (`"allowUnjudged": true`) for the old behaviour. Such
+  entries carry `fails: true` in `gate.unverified`; `fleet` members report them as
+  `unjudgedFailing` and do not count as ready while they have any.
+- `pq-migration.json` and `pq-fleet.json` are checked against their schemas. An unknown key (a
+  misspelt setting) or a value of the wrong type now stops the run with exit code 2, where it
+  used to be ignored.
+- A baseline that does not fit its schema stops the run with exit code 2. Baselines written
+  before, which have no `schemaVersion`, are still read.

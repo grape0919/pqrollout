@@ -1,0 +1,210 @@
+{
+  "node": "26.15.1",
+  "openssl": "3.5.10",
+  "rows": [
+    {
+      "library": "openid-client",
+      "version": "6.9.1",
+      "setup": "authorizationCodeGrant with enableNonRepudiationChecks, JWKS from discovery",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "accept",
+      "emitNew": "accept",
+      "jose": "6.3.1"
+    },
+    {
+      "library": "openid-client",
+      "version": "5.7.1",
+      "setup": "Client#validateIdToken, JWKS from the issuer metadata",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "accept",
+      "emitNew": "Unsupported \"kty\" (Key Type) Parameter value",
+      "jose": "4.15.9"
+    },
+    {
+      "library": "oauth4webapi",
+      "version": "3.8.9",
+      "setup": "validateJwtAccessToken, JWKS from the server metadata",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "accept",
+      "emitNew": "accept"
+    },
+    {
+      "library": "express-oauth2-jwt-bearer",
+      "version": "1.11.0",
+      "setup": "auth() middleware with issuer and jwksUri",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "accept",
+      "emitNew": "You must supply one of RS256, RS384, RS512, PS256, PS384, PS512, ES256, ES256K, ES384, ES512, EdDSA for 'token",
+      "jose": "4.15.9"
+    },
+    {
+      "library": "@okta/jwt-verifier",
+      "version": "4.0.2",
+      "setup": "verifyAccessToken, JWKS at issuer/v1/keys",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "accept",
+      "emitNew": "Unsupported signing algorithm"
+    },
+    {
+      "library": "google-auth-library",
+      "version": "10.9.1",
+      "setup": "OAuth2Client#verifySignedJwtWithCertsAsync, certificates by kid",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "accept",
+      "emitNew": "Unsupported crypto operation"
+    },
+    {
+      "library": "node-jose",
+      "version": "2.2.0",
+      "setup": "JWK.asKeyStore(JWKS), JWS.createVerify",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "unsupported key type",
+      "emitNew": "unsupported key type"
+    },
+    {
+      "library": "@clerk/backend",
+      "version": "2.36.0",
+      "setup": "verifyToken with jwtKey (PEM)",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "Invalid JWT algorithm \"ML-DSA-65\". Supported: RS256,RS384,RS512."
+    },
+    {
+      "library": "@fastify/jwt",
+      "version": "9.1.0",
+      "setup": "fastify.jwt.verify with a public key",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "Unsupported PEM PCKS8 public key with OID 2.16.840.1.101.3.4.3.18."
+    },
+    {
+      "library": "koa-jwt",
+      "version": "4.0.4",
+      "setup": "middleware with a public key",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "401 Unknown key type \"ml-dsa-65\"."
+    },
+    {
+      "library": "jws",
+      "version": "4.0.1",
+      "setup": "jws.verify with a public key",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "\"ML-DSA-65\" is not a valid algorithm. Supported algorithms are: \"HS256\", \"HS384\", \"HS512\", \"RS256\", \"RS384\", \""
+    },
+    {
+      "library": "jsrsasign",
+      "version": "11.1.5",
+      "setup": "KJUR.jws.JWS.verifyJWT with a public key",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "unsupported PKCS#8 public key hex"
+    },
+    {
+      "library": "jwt-simple",
+      "version": "0.5.6",
+      "setup": "jwt.decode with a public key",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "Algorithm not supported"
+    },
+    {
+      "library": "njwt",
+      "version": "2.0.1",
+      "setup": "nJwt.verify with a public key",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "Unsupported signing algorithm"
+    },
+    {
+      "library": "@tsndr/cloudflare-worker-jwt",
+      "version": "3.2.4",
+      "setup": "jwt.verify with a public JWK",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "algorithm not found"
+    },
+    {
+      "library": "next-auth",
+      "version": "4.24.15",
+      "setup": "AuthHandler sign-in and callback, OIDC provider from discovery (openid-client 5 underneath)",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "accept",
+      "emitNew": "Unsupported \"kty\" (Key Type) Parameter value",
+      "jose": "4.15.9"
+    },
+    {
+      "library": "next-auth",
+      "version": "5.0.0-beta.32",
+      "setup": "@auth/core Auth() sign-in and callback, OIDC provider from discovery (oauth4webapi underneath)",
+      "control": "accept",
+      "badSignature": "ACCEPTS (signature not checked)",
+      "acceptNew": "accept",
+      "emitNew": "accept"
+    },
+    {
+      "library": "keycloak-connect",
+      "version": "26.1.1",
+      "setup": "grantManager.validateToken, keys from the realm certs endpoint",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "accept",
+      "emitNew": "failed to load public key to verify token. Reason: Unsupported key type \"AKP\""
+    },
+    {
+      "library": "firebase-admin",
+      "version": "14.7.0",
+      "setup": "the verifier behind verifyIdToken, with its certificate URL pointed at the local issuer",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "accept",
+      "emitNew": "Firebase ID token has incorrect algorithm. Expected \"RS256\" but got \"ML-DSA-65\". See https://firebase.google.c"
+    },
+    {
+      "library": "supertokens-node",
+      "version": "24.1.0",
+      "setup": "Session.getSessionWithoutRequestResponse, keys from the core JWKS",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "accept",
+      "emitNew": "Unsupported \"alg\" value for a JSON Web Key Set",
+      "jose": "4.15.9"
+    },
+    {
+      "library": "better-auth",
+      "version": "1.7.31",
+      "setup": "jwt plugin keyPairConfig, signJWT; checked against getJwks with node:crypto",
+      "control": "accept",
+      "badSignature": "n/a (the library signs)",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "accept",
+      "jose": "6.3.1"
+    },
+    {
+      "library": "@azure/msal-node",
+      "version": "7.2.5",
+      "setup": "ClientAssertion.fromCertificateWithSha256Thumbprint with the private key; checked with node:crypto",
+      "control": "accept",
+      "badSignature": "n/a (the library signs)",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "Unknown key type \"ml-dsa-65\"."
+    }
+  ]
+}

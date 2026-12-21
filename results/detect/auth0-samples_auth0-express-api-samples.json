@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "summary": {
+    "root": "auth0-samples_auth0-express-api-samples",
+    "filesScanned": 2,
+    "filesWithJwt": 2,
+    "sites": 2,
+    "byClass": {
+      "hmac": 1,
+      "asymmetric": 0,
+      "pqReady": 0,
+      "noAllowlist": 1,
+      "unresolved": 0,
+      "inherited": 0,
+      "notApplicable": 0
+    },
+    "declared": 0,
+    "cookies": 0,
+    "verdict": "Not ready to accept ML-DSA tokens. Resolve the blockers before the issuer changes its signing algorithm."
+  },
+  "packages": [
+    {
+      "package": "01-Authorization-RS256",
+      "sites": 1,
+      "byClass": {
+        "no-allowlist": 1
+      },
+      "verdict": "public-key"
+    },
+    {
+      "package": "02-Authorization-HS256",
+      "sites": 1,
+      "byClass": {
+        "hmac": 1
+      },
+      "verdict": "hmac-only"
+    }
+  ],
+  "versions": [
+    {
+      "name": "express-oauth2-jwt-bearer",
+      "version": "1.6.0",
+      "source": "declared range",
+      "major": 1,
+      "packages": [
+        "01-Authorization-RS256",
+        "02-Authorization-HS256"
+      ]
+    }
+  ],
+  "runtime": [
+    {
+      "kind": "pin",
+      "source": "01-Authorization-RS256/Dockerfile",
+      "raw": "12",
+      "major": 12,
+      "dir": "01-Authorization-RS256"
+    },
+    {
+      "kind": "pin",
+      "source": "02-Authorization-HS256/Dockerfile",
+      "raw": "12",
+      "major": 12,
+      "dir": "02-Authorization-HS256"
+    }
+  ],
+  "findings": [
+    {
+      "level": "blocker",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "express-oauth2-jwt-bearer@1.6.0 (declared range)",
+      "message": "Its tokenSigningAlg option does not allow ML-DSA, and it verifies through jose 4. Measured on 1.11.0.",
+      "packages": [
+        "01-Authorization-RS256",
+        "02-Authorization-HS256"
+      ]
+    },
+    {
+      "level": "blocker",
+      "rule": "runtime-lacks-ml-dsa",
+      "where": "01-Authorization-RS256/Dockerfile: 12 in 01-Authorization-RS256",
+      "message": "Pinned to a Node.js version without ML-DSA in node:crypto (needs 24.7 or later).",
+      "packages": [
+        "01-Authorization-RS256"
+      ]
+    },
+    {
+      "level": "warning",
+      "rule": "runtime-lacks-ml-dsa",
+      "where": "02-Authorization-HS256/Dockerfile: 12 in 02-Authorization-HS256",
+      "message": "Pinned to a Node.js version without ML-DSA in node:crypto (needs 24.7 or later). Not counted as a blocker: no public-key site was read in the package it applies to.",
+      "packages": [
+        "02-Authorization-HS256"
+      ]
+    },
+    {
+      "level": "warning",
+      "rule": "no-algorithm-allowlist",
+      "where": "01-Authorization-RS256/server.js:17",
+      "message": "express-oauth2-jwt-bearer auth() verifies without an explicit algorithm list, so there is no place to add or later remove an algorithm."
+    }
+  ],
+  "sites": [
+    {
+      "file": "01-Authorization-RS256/server.js",
+      "line": 17,
+      "library": "express-oauth2-jwt-bearer",
+      "role": "verify",
+      "api": "express-oauth2-jwt-bearer auth()",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "jwks",
+      "fileUrls": [
+        "http://localhost:3000"
+      ]
+    },
+    {
+      "file": "02-Authorization-HS256/server.js",
+      "line": 17,
+      "library": "express-oauth2-jwt-bearer",
+      "role": "verify",
+      "api": "express-oauth2-jwt-bearer auth()",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "HS256"
+        ]
+      },
+      "key": "jwks",
+      "fileUrls": [
+        "http://localhost:3000"
+      ]
+    }
+  ],
+  "cookies": []
+}

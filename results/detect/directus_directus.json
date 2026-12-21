@@ -1,0 +1,683 @@
+{
+  "schemaVersion": 1,
+  "summary": {
+    "root": "directus_directus",
+    "filesScanned": 3505,
+    "filesWithJwt": 10,
+    "sites": 14,
+    "byClass": {
+      "hmac": 12,
+      "asymmetric": 0,
+      "pqReady": 0,
+      "noAllowlist": 0,
+      "unresolved": 2,
+      "inherited": 0,
+      "notApplicable": 0
+    },
+    "declared": 0,
+    "cookies": 36,
+    "verdict": "Could not tell from the code whether public-key JWTs are used: the algorithms or keys come from configuration. If they are, the warnings below are blockers. openid-client also signs or verifies tokens in calls that are not read; this verdict does not cover it."
+  },
+  "packages": [
+    {
+      "package": "api",
+      "sites": 14,
+      "byClass": {
+        "hmac": 12,
+        "unresolved": 2
+      },
+      "verdict": "undetermined"
+    }
+  ],
+  "versions": [
+    {
+      "name": "jsonwebtoken",
+      "version": "9.0.3",
+      "source": "lockfile",
+      "major": 9,
+      "packages": [
+        "api"
+      ]
+    },
+    {
+      "name": "openid-client",
+      "version": "5.7.1",
+      "source": "lockfile",
+      "major": 5,
+      "packages": [
+        "api"
+      ]
+    }
+  ],
+  "runtime": [
+    {
+      "kind": "range",
+      "source": "api/package.json engines.node",
+      "raw": ">=26",
+      "major": 26,
+      "dir": "api"
+    },
+    {
+      "kind": "range",
+      "source": "directus/package.json engines.node",
+      "raw": ">=26",
+      "major": 26,
+      "dir": "directus"
+    },
+    {
+      "kind": "range",
+      "source": "package.json engines.node",
+      "raw": "26",
+      "major": 26,
+      "dir": ""
+    },
+    {
+      "kind": "range",
+      "source": "packages/cli/package.json engines.node",
+      "raw": ">=22",
+      "major": 22,
+      "dir": "packages/cli"
+    },
+    {
+      "kind": "range",
+      "source": "packages/create-directus-project/package.json engines.node",
+      "raw": ">=26",
+      "major": 26,
+      "dir": "packages/create-directus-project"
+    },
+    {
+      "kind": "range",
+      "source": "packages/extensions-sdk/package.json engines.node",
+      "raw": ">=20.19.0",
+      "major": 20,
+      "minor": 19,
+      "dir": "packages/extensions-sdk"
+    },
+    {
+      "kind": "range",
+      "source": "sdk/package.json engines.node",
+      "raw": ">=22",
+      "major": 22,
+      "dir": "sdk"
+    },
+    {
+      "kind": "range",
+      "source": "tests/e2e/package.json engines.node",
+      "raw": ">=26",
+      "major": 26,
+      "dir": "tests/e2e"
+    },
+    {
+      "kind": "range",
+      "source": "tests/sandbox/package.json engines.node",
+      "raw": ">=26",
+      "major": 26,
+      "dir": "tests/sandbox"
+    },
+    {
+      "kind": "pin",
+      "source": "Dockerfile",
+      "raw": "26.13.1-alpine",
+      "major": 26,
+      "minor": 13,
+      "dir": ""
+    },
+    {
+      "kind": "pin",
+      "source": "Dockerfile",
+      "raw": "26.13.1-alpine",
+      "major": 26,
+      "minor": 13,
+      "dir": ""
+    },
+    {
+      "kind": "pin",
+      "source": "Dockerfile.dhi",
+      "raw": "26.13.1-alpine3.23",
+      "major": 26,
+      "minor": 13,
+      "dir": ""
+    }
+  ],
+  "findings": [
+    {
+      "level": "warning",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "jsonwebtoken@9.0.3 (lockfile)",
+      "message": "Rejects ML-DSA keys (\"Unknown key type\") even when the key is supplied directly. Measured on 9.0.3.",
+      "packages": [
+        "api"
+      ]
+    },
+    {
+      "level": "warning",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "openid-client@5.7.1 (lockfile)",
+      "message": "Version 6 verifies signatures through oauth4webapi, which accepts ML-DSA from 3.8.0 on Node 24.7 or later; version 5 verifies through jose 4 and rejects the key type. By default version 6 does not check the signature of the ID token from the token endpoint (it relies on TLS), so there an ML-DSA ID token passes with any oauth4webapi 3; the version matters where signatures are checked, as with enableNonRepudiationChecks. Measured on 6.9.1 with oauth4webapi 3.8.9 (yes); 5.7.1 (no). Here it works through jose 4.15.9.",
+      "packages": [
+        "api"
+      ]
+    },
+    {
+      "level": "info",
+      "rule": "packages-with-jwt-underneath",
+      "where": "4 imported packages",
+      "message": "These packages are imported and depend on a JWT library, so they may sign or verify tokens in calls that are not read: @directus/license (jose 6.2.3); @google-cloud/storage (jws 4.0.1 via google-auth-library); @modelcontextprotocol/sdk (jose 6.2.17); knex (jsonwebtoken 9.0.3 via tedious). Many are clients of another service (cloud SDKs signing service-account assertions); check the ones that handle this project's own tokens."
+    },
+    {
+      "level": "info",
+      "rule": "runtime-range-allows-old-node",
+      "where": "packages/cli/package.json engines.node: >=22; packages/extensions-sdk/package.json engines.node: >=20.19.0; sdk/package.json engines.node: >=22",
+      "message": "The declared range allows Node.js versions without ML-DSA. This is a lower bound, not what actually runs."
+    },
+    {
+      "level": "warning",
+      "rule": "library-calls-not-read",
+      "where": "api/src/auth/drivers/oauth2.ts (+1 more)",
+      "message": "openid-client validates ID tokens from an identity provider and can sign client assertions; its calls are not read, so what it signs or verifies with is not judged. Check these uses by hand.",
+      "packages": [
+        "api"
+      ]
+    },
+    {
+      "level": "warning",
+      "rule": "algorithms-not-readable",
+      "where": "api/src/operations/json-web-token/index.ts:25",
+      "message": "jsonwebtoken.sign: options are not an object literal in this file. The algorithms could not be read from the code. If you know the value in use, declare it under \"sites\" in pq-migration.json."
+    },
+    {
+      "level": "warning",
+      "rule": "algorithms-not-readable",
+      "where": "api/src/operations/json-web-token/index.ts:34",
+      "message": "jsonwebtoken.verify: options are not an object literal in this file. The algorithms could not be read from the code. If you know the value in use, declare it under \"sites\" in pq-migration.json."
+    },
+    {
+      "level": "info",
+      "rule": "token-in-cookie",
+      "where": "api/src/auth/drivers/ldap.ts:483 (+1 more)",
+      "message": "A token appears to travel in a cookie (env.REFRESH_TOKEN_COOKIE_NAME, env.SESSION_COOKIE_NAME). If it is a JWT: ML-DSA-65 and ML-DSA-87 tokens do not fit in one 4,096-byte cookie, ML-DSA-44 only with small claims. Matched on names; it may be an opaque session id."
+    },
+    {
+      "level": "info",
+      "rule": "token-in-cookie",
+      "where": "api/src/auth/drivers/local.ts:106 (+1 more)",
+      "message": "A token appears to travel in a cookie (env.REFRESH_TOKEN_COOKIE_NAME, env.SESSION_COOKIE_NAME). If it is a JWT: ML-DSA-65 and ML-DSA-87 tokens do not fit in one 4,096-byte cookie, ML-DSA-44 only with small claims. Matched on names; it may be an opaque session id."
+    },
+    {
+      "level": "info",
+      "rule": "token-in-cookie",
+      "where": "api/src/auth/drivers/oauth2.ts:390 (+3 more)",
+      "message": "A token appears to travel in a cookie (`oauth2.${providerName}`, env.SESSION_COOKIE_NAME, env.REFRESH_TOKEN_COOKIE_NAME). If it is a JWT: ML-DSA-65 and ML-DSA-87 tokens do not fit in one 4,096-byte cookie, ML-DSA-44 only with small claims. Matched on names; it may be an opaque session id."
+    },
+    {
+      "level": "info",
+      "rule": "token-in-cookie",
+      "where": "api/src/auth/drivers/openid.ts:474 (+2 more)",
+      "message": "A token appears to travel in a cookie (`openid.${providerName}`, env.SESSION_COOKIE_NAME, env.REFRESH_TOKEN_COOKIE_NAME). If it is a JWT: ML-DSA-65 and ML-DSA-87 tokens do not fit in one 4,096-byte cookie, ML-DSA-44 only with small claims. Matched on names; it may be an opaque session id."
+    },
+    {
+      "level": "info",
+      "rule": "token-in-cookie",
+      "where": "api/src/auth/drivers/saml.ts:165 (+3 more)",
+      "message": "A token appears to travel in a cookie (sessionCookieName, env.SESSION_COOKIE_NAME, env.REFRESH_TOKEN_COOKIE_NAME). If it is a JWT: ML-DSA-65 and ML-DSA-87 tokens do not fit in one 4,096-byte cookie, ML-DSA-44 only with small claims. Matched on names; it may be an opaque session id."
+    },
+    {
+      "level": "info",
+      "rule": "token-in-cookie",
+      "where": "api/src/controllers/auth.ts:86 (+5 more)",
+      "message": "A token appears to travel in a cookie (env.REFRESH_TOKEN_COOKIE_NAME, env.SESSION_COOKIE_NAME). If it is a JWT: ML-DSA-65 and ML-DSA-87 tokens do not fit in one 4,096-byte cookie, ML-DSA-44 only with small claims. Matched on names; it may be an opaque session id."
+    },
+    {
+      "level": "info",
+      "rule": "token-in-cookie",
+      "where": "api/src/controllers/shares.ts:54 (+1 more)",
+      "message": "A token appears to travel in a cookie (env.REFRESH_TOKEN_COOKIE_NAME, env.SESSION_COOKIE_NAME). If it is a JWT: ML-DSA-65 and ML-DSA-87 tokens do not fit in one 4,096-byte cookie, ML-DSA-44 only with small claims. Matched on names; it may be an opaque session id."
+    },
+    {
+      "level": "info",
+      "rule": "token-in-cookie",
+      "where": "api/src/middleware/authenticate.ts:52",
+      "message": "A token appears to travel in a cookie (SESSION_COOKIE_NAME). If it is a JWT: ML-DSA-65 and ML-DSA-87 tokens do not fit in one 4,096-byte cookie, ML-DSA-44 only with small claims. Matched on names; it may be an opaque session id."
+    },
+    {
+      "level": "info",
+      "rule": "token-in-cookie",
+      "where": "api/src/middleware/extract-token.ts:44 (+1 more)",
+      "message": "A token appears to travel in a cookie (SESSION_COOKIE_NAME). If it is a JWT: ML-DSA-65 and ML-DSA-87 tokens do not fit in one 4,096-byte cookie, ML-DSA-44 only with small claims. Matched on names; it may be an opaque session id."
+    },
+    {
+      "level": "info",
+      "rule": "token-in-cookie",
+      "where": "api/src/services/graphql/resolvers/system-global.ts:96 (+9 more)",
+      "message": "A token appears to travel in a cookie (env.REFRESH_TOKEN_COOKIE_NAME, env.SESSION_COOKIE_NAME). If it is a JWT: ML-DSA-65 and ML-DSA-87 tokens do not fit in one 4,096-byte cookie, ML-DSA-44 only with small claims. Matched on names; it may be an opaque session id."
+    }
+  ],
+  "sites": [
+    {
+      "file": "api/src/auth/drivers/oauth2.ts",
+      "line": 375,
+      "library": "jsonwebtoken",
+      "role": "sign",
+      "api": "jsonwebtoken.sign",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret",
+      "issuer": "'directus'"
+    },
+    {
+      "file": "api/src/auth/drivers/openid.ts",
+      "line": 459,
+      "library": "jsonwebtoken",
+      "role": "sign",
+      "api": "jsonwebtoken.sign",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret",
+      "issuer": "'directus'"
+    },
+    {
+      "file": "api/src/operations/json-web-token/index.ts",
+      "line": 25,
+      "library": "jsonwebtoken",
+      "role": "sign",
+      "api": "jsonwebtoken.sign",
+      "algorithms": {
+        "kind": "unresolved",
+        "why": "options are not an object literal in this file"
+      },
+      "key": "secret"
+    },
+    {
+      "file": "api/src/operations/json-web-token/index.ts",
+      "line": 34,
+      "library": "jsonwebtoken",
+      "role": "verify",
+      "api": "jsonwebtoken.verify",
+      "algorithms": {
+        "kind": "unresolved",
+        "why": "options are not an object literal in this file"
+      },
+      "key": "secret"
+    },
+    {
+      "file": "api/src/services/authentication.ts",
+      "line": 277,
+      "library": "jsonwebtoken",
+      "role": "sign",
+      "api": "jsonwebtoken.sign",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret",
+      "issuer": "'directus'"
+    },
+    {
+      "file": "api/src/services/authentication.ts",
+      "line": 464,
+      "library": "jsonwebtoken",
+      "role": "sign",
+      "api": "jsonwebtoken.sign",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret",
+      "issuer": "'directus'"
+    },
+    {
+      "file": "api/src/services/mcp-oauth/index.ts",
+      "line": 627,
+      "library": "jsonwebtoken",
+      "role": "sign",
+      "api": "jsonwebtoken.sign",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "HS256"
+        ]
+      },
+      "key": "unknown"
+    },
+    {
+      "file": "api/src/services/mcp-oauth/index.ts",
+      "line": 700,
+      "library": "jsonwebtoken",
+      "role": "verify",
+      "api": "jsonwebtoken.verify",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "HS256"
+        ]
+      },
+      "key": "unknown"
+    },
+    {
+      "file": "api/src/services/mcp-oauth/index.ts",
+      "line": 1922,
+      "library": "jsonwebtoken",
+      "role": "sign",
+      "api": "jsonwebtoken.sign",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret",
+      "issuer": "'directus'"
+    },
+    {
+      "file": "api/src/services/shares.ts",
+      "line": 153,
+      "library": "jsonwebtoken",
+      "role": "sign",
+      "api": "jsonwebtoken.sign",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret",
+      "issuer": "'directus'"
+    },
+    {
+      "file": "api/src/services/users.ts",
+      "line": 158,
+      "library": "jsonwebtoken",
+      "role": "sign",
+      "api": "jsonwebtoken.sign",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret",
+      "issuer": "'directus'"
+    },
+    {
+      "file": "api/src/services/users.ts",
+      "line": 554,
+      "library": "jsonwebtoken",
+      "role": "sign",
+      "api": "jsonwebtoken.sign",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret",
+      "issuer": "'directus'"
+    },
+    {
+      "file": "api/src/services/users.ts",
+      "line": 635,
+      "library": "jsonwebtoken",
+      "role": "sign",
+      "api": "jsonwebtoken.sign",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret",
+      "issuer": "'directus'"
+    },
+    {
+      "file": "api/src/utils/jwt.ts",
+      "line": 9,
+      "library": "jsonwebtoken",
+      "role": "verify",
+      "api": "jsonwebtoken.verify",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret",
+      "issuer": "'directus'"
+    }
+  ],
+  "cookies": [
+    {
+      "file": "api/src/auth/drivers/ldap.ts",
+      "line": 483,
+      "action": "set",
+      "name": "env.REFRESH_TOKEN_COOKIE_NAME",
+      "text": "refreshToken"
+    },
+    {
+      "file": "api/src/auth/drivers/ldap.ts",
+      "line": 487,
+      "action": "set",
+      "name": "env.SESSION_COOKIE_NAME",
+      "text": "accessToken"
+    },
+    {
+      "file": "api/src/auth/drivers/local.ts",
+      "line": 106,
+      "action": "set",
+      "name": "env.REFRESH_TOKEN_COOKIE_NAME",
+      "text": "refreshToken"
+    },
+    {
+      "file": "api/src/auth/drivers/local.ts",
+      "line": 111,
+      "action": "set",
+      "name": "env.SESSION_COOKIE_NAME",
+      "text": "accessToken"
+    },
+    {
+      "file": "api/src/auth/drivers/oauth2.ts",
+      "line": 390,
+      "action": "set",
+      "name": "`oauth2.${providerName}`",
+      "text": "token"
+    },
+    {
+      "file": "api/src/auth/drivers/oauth2.ts",
+      "line": 418,
+      "action": "read",
+      "name": "`oauth2.${providerName}`",
+      "text": "req.cookies[`oauth2.${providerName}`]"
+    },
+    {
+      "file": "api/src/auth/drivers/oauth2.ts",
+      "line": 508,
+      "action": "set",
+      "name": "env.SESSION_COOKIE_NAME",
+      "text": "accessToken"
+    },
+    {
+      "file": "api/src/auth/drivers/oauth2.ts",
+      "line": 510,
+      "action": "set",
+      "name": "env.REFRESH_TOKEN_COOKIE_NAME",
+      "text": "refreshToken"
+    },
+    {
+      "file": "api/src/auth/drivers/openid.ts",
+      "line": 474,
+      "action": "set",
+      "name": "`openid.${providerName}`",
+      "text": "token"
+    },
+    {
+      "file": "api/src/auth/drivers/openid.ts",
+      "line": 601,
+      "action": "set",
+      "name": "env.SESSION_COOKIE_NAME",
+      "text": "accessToken"
+    },
+    {
+      "file": "api/src/auth/drivers/openid.ts",
+      "line": 603,
+      "action": "set",
+      "name": "env.REFRESH_TOKEN_COOKIE_NAME",
+      "text": "refreshToken"
+    },
+    {
+      "file": "api/src/auth/drivers/saml.ts",
+      "line": 165,
+      "action": "read",
+      "name": "sessionCookieName",
+      "text": "req.cookies[sessionCookieName]"
+    },
+    {
+      "file": "api/src/auth/drivers/saml.ts",
+      "line": 166,
+      "action": "read",
+      "name": "sessionCookieName",
+      "text": "req.cookies[sessionCookieName]"
+    },
+    {
+      "file": "api/src/auth/drivers/saml.ts",
+      "line": 213,
+      "action": "set",
+      "name": "env.SESSION_COOKIE_NAME",
+      "text": "accessToken"
+    },
+    {
+      "file": "api/src/auth/drivers/saml.ts",
+      "line": 215,
+      "action": "set",
+      "name": "env.REFRESH_TOKEN_COOKIE_NAME",
+      "text": "refreshToken"
+    },
+    {
+      "file": "api/src/controllers/auth.ts",
+      "line": 86,
+      "action": "read",
+      "name": "env.REFRESH_TOKEN_COOKIE_NAME",
+      "text": "req.cookies[env.REFRESH_TOKEN_COOKIE_NAME]"
+    },
+    {
+      "file": "api/src/controllers/auth.ts",
+      "line": 90,
+      "action": "read",
+      "name": "env.SESSION_COOKIE_NAME",
+      "text": "req.cookies[env.SESSION_COOKIE_NAME]"
+    },
+    {
+      "file": "api/src/controllers/auth.ts",
+      "line": 141,
+      "action": "set",
+      "name": "env.REFRESH_TOKEN_COOKIE_NAME",
+      "text": "refreshToken"
+    },
+    {
+      "file": "api/src/controllers/auth.ts",
+      "line": 146,
+      "action": "set",
+      "name": "env.SESSION_COOKIE_NAME",
+      "text": "accessToken"
+    },
+    {
+      "file": "api/src/controllers/auth.ts",
+      "line": 182,
+      "action": "read",
+      "name": "env.REFRESH_TOKEN_COOKIE_NAME",
+      "text": "req.cookies[env.REFRESH_TOKEN_COOKIE_NAME]"
+    },
+    {
+      "file": "api/src/controllers/auth.ts",
+      "line": 186,
+      "action": "read",
+      "name": "env.SESSION_COOKIE_NAME",
+      "text": "req.cookies[env.SESSION_COOKIE_NAME]"
+    },
+    {
+      "file": "api/src/controllers/shares.ts",
+      "line": 54,
+      "action": "set",
+      "name": "env.REFRESH_TOKEN_COOKIE_NAME",
+      "text": "refreshToken"
+    },
+    {
+      "file": "api/src/controllers/shares.ts",
+      "line": 59,
+      "action": "set",
+      "name": "env.SESSION_COOKIE_NAME",
+      "text": "accessToken"
+    },
+    {
+      "file": "api/src/middleware/authenticate.ts",
+      "line": 52,
+      "action": "read",
+      "name": "SESSION_COOKIE_NAME",
+      "text": "req.cookies[SESSION_COOKIE_NAME]"
+    },
+    {
+      "file": "api/src/middleware/extract-token.ts",
+      "line": 44,
+      "action": "read",
+      "name": "SESSION_COOKIE_NAME",
+      "text": "req.cookies[SESSION_COOKIE_NAME]"
+    },
+    {
+      "file": "api/src/middleware/extract-token.ts",
+      "line": 51,
+      "action": "read",
+      "name": "SESSION_COOKIE_NAME",
+      "text": "req.cookies[SESSION_COOKIE_NAME]"
+    },
+    {
+      "file": "api/src/services/graphql/resolvers/system-global.ts",
+      "line": 96,
+      "action": "set",
+      "name": "env.REFRESH_TOKEN_COOKIE_NAME",
+      "text": "refreshToken"
+    },
+    {
+      "file": "api/src/services/graphql/resolvers/system-global.ts",
+      "line": 101,
+      "action": "set",
+      "name": "env.SESSION_COOKIE_NAME",
+      "text": "accessToken"
+    },
+    {
+      "file": "api/src/services/graphql/resolvers/system-global.ts",
+      "line": 135,
+      "action": "read",
+      "name": "env.REFRESH_TOKEN_COOKIE_NAME",
+      "text": "req?.cookies[env.REFRESH_TOKEN_COOKIE_NAME]"
+    },
+    {
+      "file": "api/src/services/graphql/resolvers/system-global.ts",
+      "line": 137,
+      "action": "read",
+      "name": "env.SESSION_COOKIE_NAME",
+      "text": "req?.cookies[env.SESSION_COOKIE_NAME]"
+    },
+    {
+      "file": "api/src/services/graphql/resolvers/system-global.ts",
+      "line": 163,
+      "action": "set",
+      "name": "env.REFRESH_TOKEN_COOKIE_NAME",
+      "text": "refreshToken"
+    },
+    {
+      "file": "api/src/services/graphql/resolvers/system-global.ts",
+      "line": 168,
+      "action": "set",
+      "name": "env.SESSION_COOKIE_NAME",
+      "text": "accessToken"
+    },
+    {
+      "file": "api/src/services/graphql/resolvers/system-global.ts",
+      "line": 202,
+      "action": "read",
+      "name": "env.REFRESH_TOKEN_COOKIE_NAME",
+      "text": "req?.cookies[env.REFRESH_TOKEN_COOKIE_NAME]"
+    },
+    {
+      "file": "api/src/services/graphql/resolvers/system-global.ts",
+      "line": 204,
+      "action": "read",
+      "name": "env.SESSION_COOKIE_NAME",
+      "text": "req?.cookies[env.SESSION_COOKIE_NAME]"
+    },
+    {
+      "file": "api/src/services/graphql/resolvers/system-global.ts",
+      "line": 220,
+      "action": "read",
+      "name": "env.REFRESH_TOKEN_COOKIE_NAME",
+      "text": "req?.cookies[env.REFRESH_TOKEN_COOKIE_NAME]"
+    },
+    {
+      "file": "api/src/services/graphql/resolvers/system-global.ts",
+      "line": 224,
+      "action": "read",
+      "name": "env.SESSION_COOKIE_NAME",
+      "text": "req?.cookies[env.SESSION_COOKIE_NAME]"
+    }
+  ]
+}

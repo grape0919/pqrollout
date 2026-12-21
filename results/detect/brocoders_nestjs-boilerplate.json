@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 1,
+  "summary": {
+    "root": "brocoders_nestjs-boilerplate",
+    "filesScanned": 190,
+    "filesWithJwt": 5,
+    "sites": 11,
+    "byClass": {
+      "hmac": 10,
+      "asymmetric": 0,
+      "pqReady": 0,
+      "noAllowlist": 0,
+      "unresolved": 0,
+      "inherited": 0,
+      "notApplicable": 1
+    },
+    "declared": 0,
+    "cookies": 0,
+    "verdict": "Only HMAC (shared-secret) JWTs were found. These use no public-key signature, so the ML-DSA migration does not apply to them. google-auth-library also signs or verifies tokens in calls that are not read; this verdict does not cover it."
+  },
+  "packages": [
+    {
+      "package": ".",
+      "sites": 11,
+      "byClass": {
+        "n/a": 1,
+        "hmac": 10
+      },
+      "verdict": "hmac-only"
+    }
+  ],
+  "versions": [
+    {
+      "name": "@nestjs/jwt",
+      "version": "11.0.2",
+      "source": "lockfile",
+      "major": 11,
+      "packages": [
+        "."
+      ]
+    },
+    {
+      "name": "passport-jwt",
+      "version": "4.0.1",
+      "source": "lockfile",
+      "major": 4,
+      "packages": [
+        "."
+      ]
+    },
+    {
+      "name": "google-auth-library",
+      "version": "10.6.2",
+      "source": "lockfile",
+      "major": 10,
+      "packages": [
+        "."
+      ]
+    }
+  ],
+  "runtime": [
+    {
+      "kind": "pin",
+      "source": ".nvmrc",
+      "raw": "24.14.1",
+      "major": 24,
+      "minor": 14,
+      "dir": ""
+    },
+    {
+      "kind": "range",
+      "source": "package.json engines.node",
+      "raw": ">=16.0.0",
+      "major": 16,
+      "minor": 0,
+      "dir": ""
+    },
+    {
+      "kind": "pin",
+      "source": "Dockerfile",
+      "raw": "24.14.1-alpine",
+      "major": 24,
+      "minor": 14,
+      "dir": ""
+    },
+    {
+      "kind": "pin",
+      "source": "document.Dockerfile",
+      "raw": "24.14.1-alpine",
+      "major": 24,
+      "minor": 14,
+      "dir": ""
+    },
+    {
+      "kind": "pin",
+      "source": "document.e2e.Dockerfile",
+      "raw": "24.14.1-alpine",
+      "major": 24,
+      "minor": 14,
+      "dir": ""
+    },
+    {
+      "kind": "pin",
+      "source": "document.test.Dockerfile",
+      "raw": "24.14.1-alpine",
+      "major": 24,
+      "minor": 14,
+      "dir": ""
+    },
+    {
+      "kind": "pin",
+      "source": "relational.e2e.Dockerfile",
+      "raw": "24.14.1-alpine",
+      "major": 24,
+      "minor": 14,
+      "dir": ""
+    },
+    {
+      "kind": "pin",
+      "source": "relational.test.Dockerfile",
+      "raw": "24.14.1-alpine",
+      "major": 24,
+      "minor": 14,
+      "dir": ""
+    }
+  ],
+  "findings": [
+    {
+      "level": "info",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "@nestjs/jwt@11.0.2 (lockfile)",
+      "message": "Verifies through jsonwebtoken. Measured on 12.0.5.",
+      "packages": [
+        "."
+      ]
+    },
+    {
+      "level": "info",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "google-auth-library@10.6.2 (lockfile)",
+      "message": "verifySignedJwtWithCertsAsync rejects an ML-DSA token (\"Unsupported crypto operation\"). It signs through jws, which knows no ML-DSA either. Measured on 10.9.1.",
+      "packages": [
+        "."
+      ]
+    },
+    {
+      "level": "info",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "passport-jwt@4.0.1 (lockfile)",
+      "message": "Verifies through jsonwebtoken. Measured on 4.0.1.",
+      "packages": [
+        "."
+      ]
+    },
+    {
+      "level": "info",
+      "rule": "packages-with-jwt-underneath",
+      "where": "1 imported package",
+      "message": "These packages are imported and depend on a JWT library, so they may sign or verify tokens in calls that are not read: apple-signin-auth (jsonwebtoken 9.0.3). Many are clients of another service (cloud SDKs signing service-account assertions); check the ones that handle this project's own tokens."
+    },
+    {
+      "level": "info",
+      "rule": "runtime-range-allows-old-node",
+      "where": "package.json engines.node: >=16.0.0",
+      "message": "The declared range allows Node.js versions without ML-DSA. This is a lower bound, not what actually runs."
+    },
+    {
+      "level": "warning",
+      "rule": "library-calls-not-read",
+      "where": "src/auth-google/auth-google.service.ts",
+      "message": "google-auth-library verifies Google ID tokens and signs service-account assertions; its calls are not read, so what it signs or verifies with is not judged. Check these uses by hand.",
+      "packages": [
+        "."
+      ]
+    }
+  ],
+  "sites": [
+    {
+      "file": "src/auth/auth.module.ts",
+      "line": 19,
+      "library": "@nestjs/jwt",
+      "role": "config",
+      "api": "JwtModule.register",
+      "algorithms": {
+        "kind": "not-applicable"
+      },
+      "key": "unknown"
+    },
+    {
+      "file": "src/auth/auth.service.ts",
+      "line": 212,
+      "library": "@nestjs/jwt",
+      "role": "sign",
+      "api": "JwtService.signAsync",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret"
+    },
+    {
+      "file": "src/auth/auth.service.ts",
+      "line": 238,
+      "library": "@nestjs/jwt",
+      "role": "verify",
+      "api": "JwtService.verifyAsync",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "HS256"
+        ]
+      },
+      "key": "secret"
+    },
+    {
+      "file": "src/auth/auth.service.ts",
+      "line": 281,
+      "library": "@nestjs/jwt",
+      "role": "verify",
+      "api": "JwtService.verifyAsync",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "HS256"
+        ]
+      },
+      "key": "secret"
+    },
+    {
+      "file": "src/auth/auth.service.ts",
+      "line": 348,
+      "library": "@nestjs/jwt",
+      "role": "sign",
+      "api": "JwtService.signAsync",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret"
+    },
+    {
+      "file": "src/auth/auth.service.ts",
+      "line": 400,
+      "library": "@nestjs/jwt",
+      "role": "verify",
+      "api": "JwtService.verifyAsync",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "HS256"
+        ]
+      },
+      "key": "secret"
+    },
+    {
+      "file": "src/auth/auth.service.ts",
+      "line": 492,
+      "library": "@nestjs/jwt",
+      "role": "sign",
+      "api": "JwtService.signAsync",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret"
+    },
+    {
+      "file": "src/auth/auth.service.ts",
+      "line": 612,
+      "library": "@nestjs/jwt",
+      "role": "sign",
+      "api": "JwtService.signAsync",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret"
+    },
+    {
+      "file": "src/auth/auth.service.ts",
+      "line": 623,
+      "library": "@nestjs/jwt",
+      "role": "sign",
+      "api": "JwtService.signAsync",
+      "algorithms": {
+        "kind": "absent"
+      },
+      "key": "secret"
+    },
+    {
+      "file": "src/auth/strategies/jwt-refresh.strategy.ts",
+      "line": 15,
+      "library": "passport-jwt",
+      "role": "verify",
+      "api": "passport-jwt Strategy",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "HS256"
+        ]
+      },
+      "key": "secret"
+    },
+    {
+      "file": "src/auth/strategies/jwt.strategy.ts",
+      "line": 12,
+      "library": "passport-jwt",
+      "role": "verify",
+      "api": "passport-jwt Strategy",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "HS256"
+        ]
+      },
+      "key": "secret"
+    }
+  ],
+  "cookies": []
+}

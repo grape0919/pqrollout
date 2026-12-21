@@ -1,0 +1,42 @@
+{
+  "url": "https://token.actions.githubusercontent.com",
+  "discovery": "https://token.actions.githubusercontent.com/.well-known/openid-configuration",
+  "jwksUrl": "https://token.actions.githubusercontent.com/.well-known/jwks",
+  "advertised": [
+    "RS256"
+  ],
+  "jwksBytes": 5547,
+  "jwksMaxAge": 3600,
+  "target": "ML-DSA-65",
+  "signingKeys": [
+    {
+      "kid": "cc413527-173f-5a05-976e-9c52b1d7b431",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "38826b17-6a30-5f9b-b169-8beb8202f723",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "38E9B30B3A023A1B72309921A69A42FCC496C42C",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    },
+    {
+      "kid": "4F3E9AD8C9A6F5EB3173006F4FA630E28F43DCE9",
+      "kty": "RSA",
+      "alg": "RS256",
+      "pq": false
+    }
+  ],
+  "publishesTarget": false,
+  "advertisesTarget": false,
+  "publishesClassical": true,
+  "state": "classical only",
+  "findings": []
+}
