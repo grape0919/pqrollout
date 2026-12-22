@@ -580,7 +580,7 @@ for (const c of checks) {
     corrupt = true;
     const bad = await attempt(() => c.run('RS256'));
     corrupt = false;
-    row.badSignature = bad === 'accept' ? 'ACCEPTS (signature not checked)' : 'rejects';
+    row.badSignature = bad === 'accept' ? 'accepts (ID token signature not checked, see below)' : 'rejects';
   }
   served = 'mixed';
   if (c.readsJwks) row.acceptNew = await attempt(() => c.run('RS256'));
@@ -608,6 +608,8 @@ const md = [
   '`control`: an RS256 token with only the RSA key published or given. It has to pass for the other columns to mean anything.',
   '',
   '`bad signature`: the control token with its signature damaged. A library that accepts it does not check signatures on this path, so an `accept` in its other columns means the algorithm is let through, not that an ML-DSA signature was verified.',
+  '',
+  'Where `bad signature` says the ID token signature is not checked, the path is an OpenID Connect sign-in that takes the ID token straight from the token endpoint over TLS. OpenID Connect Core 1.0, section 3.1.3.7, lets a client rely on TLS there in place of checking the token signature, so this is how the library is built, not a vulnerability found by this measurement.',
   '',
   '| library | version | jose underneath | setup | control | bad signature | accept-new | emit-new |',
   '|---|---|---|---|---|---|---|---|',

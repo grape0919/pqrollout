@@ -155,7 +155,7 @@
       "version": "5.0.0-beta.32",
       "setup": "@auth/core Auth() sign-in and callback, OIDC provider from discovery (oauth4webapi underneath)",
       "control": "accept",
-      "badSignature": "ACCEPTS (signature not checked)",
+      "badSignature": "accepts (ID token signature not checked, see below)",
       "acceptNew": "accept",
       "emitNew": "runtime cannot create an ML-DSA key"
     },

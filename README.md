@@ -6,6 +6,8 @@ JWT signing keys in Node.js. It implements no cryptography and makes nothing "qu
 ## Using it on a project
 
 ```
+git clone https://github.com/grape0919/pqrollout.git && cd pqrollout
+npm ci
 npm run build && npm pack                 # produces pqrollout-0.0.1.tgz
 npm install --no-save <path>/pqrollout-0.0.1.tgz    # in the project to check
 npx pqrollout check .                    # readiness report
@@ -30,11 +32,13 @@ and `typescript` and nothing else. It needs network access. Passes on the same f
 systems.
 
 On Linux the 235 source tests also pass (Node 24.20), and the `matrix`, `signers` and `jose-versions`
-experiments write result files identical to the ones saved here from Windows. `.github/workflows/ci.yml`
-runs the source tests on Node 24 and 26 and the built package on Node 20 to 26, each on Linux,
-Windows and macOS; it has not run yet, because this repository has no remote. macOS has not been
-tried, and neither has Linux on anything but x64 under WSL2. The Linux copy sat in a folder with an
-ASCII path; the Windows one has non-ASCII characters in its path.
+experiments write result files identical to the ones saved here from Windows. The Linux copy sat in a
+folder with an ASCII path; the Windows one has non-ASCII characters in its path.
+
+`.github/workflows/ci.yml` runs the source tests on Node 24 and 26 and the built package on Node 20,
+22, 24 and 26, each on Linux (Ubuntu 26.04, x64), Windows (Server 2025, x64) and macOS (26, arm64).
+All of them passed on 2026-12-21. The experiments have not been run on macOS, and nothing has been
+tried on Linux or Windows on ARM.
 
 ### What is stable
 
