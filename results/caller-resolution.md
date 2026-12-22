@@ -4,8 +4,9 @@ Across the 28 repositories checked so far, the detector reports 50 sites in Java
 TypeScript whose algorithms it could not read. For 22 of them it says where they come from: an
 argument of the enclosing function (20) or a field set elsewhere (2). The question was whether a
 "one-hop" resolution would settle them: find every production caller of the enclosing function
-and read what it passes in that position. Every caller of those 22 sites was read by hand
-(tests excluded as callers), and three of the findings were re-checked against the source.
+and read what it passes in that position. Every caller of those 22 sites was read in the
+source (tests excluded as callers) by Claude, an AI model, which then re-checked three of the
+findings. No person has checked them.
 
 ## What the callers pass
 
@@ -37,4 +38,4 @@ Reading schema enums (zod, TypeScript unions, type guards) would bound five of t
 bound is not the value in use: n8n's trusted sources allow nine algorithms, and the deployment
 picks among them. Not done either.
 
-One reviewer read all the callers.
+One reviewer, the model named above, read all the callers.

@@ -120,7 +120,7 @@ function fromPnpm(text: string): DepGraph {
       inDeps = m4[1] === 'dependencies' || m4[1] === 'optionalDependencies';
       continue;
     }
-    const m6 = inDeps ? /^ {6}(\S+?):\s*(\S+)\s*$/.exec(line) : undefined;
+    const m6 = inDeps && line.length < MAX_DEP_LINE ? /^ {6}(\S+?):\s*(\S+)\s*$/.exec(line) : undefined;
     if (m6) {
       const v = unquote(m6[2]!).replace(/\(.*$/, '');
       if (!/^(link|file|workspace):/.test(v)) deps.set(unquote(m6[1]!), v);
@@ -129,6 +129,9 @@ function fromPnpm(text: string): DepGraph {
   flush();
   return g;
 }
+
+/** A dependency is a name and a range. A longer line is not one, and would be slow to match. */
+const MAX_DEP_LINE = 1000;
 
 function fromYarnV1(text: string): DepGraph {
   // First pass: descriptor (name@range) -> version. Second: dependencies through descriptors.
@@ -147,7 +150,7 @@ function fromYarnV1(text: string): DepGraph {
     const v = /^ {2}version "?([^"\s]+)"?/.exec(line);
     if (v) e.version = v[1];
     if (/^ {2}\S/.test(line)) inDeps = /^ {2}(dependencies|optionalDependencies):/.test(line);
-    const d = inDeps ? /^ {4}("?[^"\s]+"?)\s+"?([^"]+?)"?\s*$/.exec(line) : undefined;
+    const d = inDeps && line.length < MAX_DEP_LINE ? /^ {4}("?[^"\s]+"?)\s+"?([^"\s][^"]*?)"?\s*$/.exec(line) : undefined;
     if (d) e.deps.push([unquote(d[1]!), d[2]!]);
   }
   const byDescriptor = new Map<string, string>();
@@ -183,7 +186,7 @@ function fromBerry(text: string): DepGraph {
     const v = /^ {2}version:\s*"?([^"\s]+)"?/.exec(line);
     if (v) e.version = v[1];
     if (/^ {2}\S/.test(line)) inDeps = /^ {2}(dependencies|optionalDependencies):/.test(line);
-    const d = inDeps ? /^ {4}("?[^"\s:]+"?(?:\/[^"\s:]+"?)?):\s*"?([^"]+?)"?\s*$/.exec(line) : undefined;
+    const d = inDeps && line.length < MAX_DEP_LINE ? /^ {4}("?[^"\s:]+"?(?:\/[^"\s:]+"?)?):\s*"?([^"\s][^"]*?)"?\s*$/.exec(line) : undefined;
     if (d) e.deps.push([unquote(d[1]!), d[2]!]);
   }
   const byDescriptor = new Map<string, string>();
@@ -281,7 +284,7 @@ export function lockGraphFor(root: string, pkgDir: string, workspaceDir?: string
 /** Bare package names imported or required by a source text (not relative, not node:). */
 export function importedPackages(text: string): Set<string> {
   const out = new Set<string>();
-  for (const m of text.matchAll(/(?:^|[^.\w$])(?:import\s[^'"]*?from\s*|import\s*\(\s*|require\s*\(\s*|import\s+|export\s[^'"]*?from\s*)['"]([^'"./#~][^'"]*)['"]/g)) {
+  for (const m of text.matchAll(/(?:^|[^.\w$])(?:import\s[^'"]{0,5000}?from\s*|import\s*\(\s*|require\s*\(\s*|import\s+|export\s[^'"]{0,5000}?from\s*)['"]([^'"./#~][^'"]*)['"]/g)) {
     const s = m[1]!;
     if (s.startsWith('node:') || s.startsWith('@/') || /^[a-z]+:/.test(s)) continue;
     const name = s.startsWith('@') ? s.split('/').slice(0, 2).join('/') : s.split('/')[0]!;

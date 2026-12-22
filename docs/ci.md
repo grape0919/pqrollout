@@ -94,4 +94,4 @@ provider you depend on starts publishing an ML-DSA key.
 |---|---|
 | 0 | conditions met, or not applicable (HMAC only) |
 | 1 | conditions not met, broken state, or mismatch |
-| 2 | usage error, unreadable directory or unreachable issuer |
+| 2 | usage error, a directory or file that cannot be read, an unreachable issuer, or a failure of the tool |

@@ -13,7 +13,11 @@ Things worth reporting:
 
 - input (source files, lockfiles, issuer responses) that makes the tool run code, write outside
   the paths it was given, or hang,
-- a result that says a project is ready when the tool had the information to know it is not.
+- a result that says a project is ready, or a gate that passes, when the tool had the information to
+  know it is not.
+
+Any other wrong result (a blocker that is not one, a site it missed and warned about, a wrong library
+version) is an ordinary bug: open an issue, as `CONTRIBUTING.md` describes.
 
 ## What a passing result means
 

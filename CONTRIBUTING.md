@@ -11,6 +11,10 @@ wrongly, a library version it got wrong, a verdict that does not match the code)
 - the smallest piece of source that shows the problem, or a link to a public repository and commit,
 - what the right answer is and how you know.
 
+One kind goes elsewhere: if the tool says a project is ready, or its gate passes, when the code it read
+shows otherwise, report it privately as `SECURITY.md` describes. Someone may be relying on that pass.
+When in doubt, report it privately.
+
 Every misread that was fixed so far has a test in `test/`. A fix without one will be asked for one.
 
 ## Working on the code

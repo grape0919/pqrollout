@@ -31,7 +31,7 @@ command there, including through the `pqrollout` link on the path. The install b
 and `typescript` and nothing else. It needs network access. Passes on the same four runtimes, on both
 systems.
 
-On Linux the 235 source tests also pass (Node 24.20), and the `matrix`, `signers` and `jose-versions`
+On Linux the 244 source tests also pass (Node 24.20), and the `matrix`, `signers` and `jose-versions`
 experiments write result files identical to the ones saved here from Windows. The Linux copy sat in a
 folder with an ASCII path; the Windows one has non-ASCII characters in its path.
 
@@ -49,7 +49,7 @@ the minor version and is listed under **Breaking** in `CHANGELOG.md`:
 - the exit codes: 1 when what was asked for is not met (`--stage`, `--expect`) or `fleet` finds
   tokens in flight that a verifier cannot verify or a difference between the issuer's code and the
   running issuer, 2 for a usage error, unreadable or invalid
-  input, or an issuer that could not be read, 0 otherwise,
+  input, an issuer that could not be read or a failure of the tool itself, 0 otherwise,
 - the keys of `pq-migration.json`, `pq-fleet.json` and the baseline file, described by
   `schema/pq-migration.schema.json`, `schema/pq-fleet.schema.json` and
   `schema/pq-baseline.schema.json`; both project files are checked against them, and an unknown
@@ -395,7 +395,7 @@ turned seven passes into failures: two projects that are not ready (backstage, n
 HMAC only and need a declaration (nocodb, formbricks), and three whose algorithms are chosen at run
 time. Declare the algorithms in use under `sites` in the project file, or pass `--allow-unjudged` (`"allowUnjudged":
 true`) to let such sites through while adopting the gate. The rest of what is not judged (another
-party's sites, a verifier with no allowlist before `reject-old`, module settings judged at the
+party's sites, a file over 1 MB, a verifier with no allowlist before `reject-old`, module settings judged at the
 registration, library calls that are not read, Rust) fails only with `--strict`, which counts
 everything not judged. HMAC-only projects are reported as not applicable. `fixtures/stages/` holds one small
 project per stage and `test/gate.test.ts` checks each against every stage.
@@ -530,6 +530,12 @@ It shows what is published, not what is signed: a token is never requested.
 
 ### How accurate is it
 
+**No person has checked the labels behind any number in this section.** They were made by Claude, the
+AI model that also wrote the detector, reading the source of each site; in the sixth check by separate
+Claude subagents that did not see the detector's output. Take the figures as the project's own
+testing, not as an independent evaluation. Labels made or checked by people are welcome
+(`CONTRIBUTING.md`).
+
 Every site above was read in its source context (`fixtures/gold/public-repos.json`).
 `npm run gold -- <directory of clones>` runs the current detector on those repositories, at the
 commits the labels were made on, and lists every difference (`results/gold-check.md`). After all
@@ -629,7 +635,8 @@ needs the clones, so it is not part of `npm test`.
   code in any language other than JavaScript and TypeScript. Since the sixth check, a site of the
   project's own that could not be read fails the gate by default; a site the detector does not see
   at all still cannot (that is how wiki passed).
-  One reviewer made all the labels.
+  A source file over 1 MB is not read either: one that names a JWT library is reported
+  (`file-too-large`) and listed as not judged, any other is passed over without a word.
 
 ## License
 

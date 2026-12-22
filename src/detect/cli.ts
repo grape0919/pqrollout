@@ -11,7 +11,7 @@ import { importedPackages, JWT_PRIMITIVES, jwtUnderneath, lockGraphFor, type Und
 import { evaluate, notReadableAdvice, STAGES, toBaseline, type Baseline, type GateResult, type Stage } from './gate.ts';
 import { externalIssuerOf, type IssuerConfig } from './issuers.ts';
 import { loadSchema, validate } from '../schema.ts';
-import { declaredLibraries, isTestFile, nodeRuntime, pinApplies, resolveVersion, runtimeHasMlDsa, walk, workspaceAbove, type LibraryVersion } from './project.ts';
+import { declaredLibraries, isTestFile, MAX_SOURCE_BYTES, nodeRuntime, pinApplies, resolveVersion, runtimeHasMlDsa, walk, workspaceAbove, type LibraryVersion } from './project.ts';
 
 type Level = 'blocker' | 'warning' | 'info';
 interface Finding {
@@ -102,7 +102,7 @@ for (const file of walked.sources) {
   const text = readFileSync(file, 'utf8');
   texts.set(file, text);
   if (!/export\s+(?:const|enum)/.test(text)) continue;
-  for (const m of text.matchAll(/export\s+const\s+(\w+)\s*(?::[^=\n]+)?=\s*(\[[^\]]*\]|['"][^'"\n]+['"]|[A-Za-z_]\w*\.\w+(?=\s*[;\n]))/g)) {
+  for (const m of text.matchAll(/export\s+const\s+(\w+)\s*(?::[^=\n]{1,1000})?=\s*(\[[^\]]{0,2000}\]|['"][^'"\n]+['"]|[A-Za-z_]\w*\.\w+(?=\s*[;\n]))/g)) {
     const body = m[2]!;
     const parts = body.startsWith('[')
       ? body.slice(1, -1).split(',').map((x) => x.trim()).filter(Boolean)
@@ -114,7 +114,7 @@ for (const file of walked.sources) {
   }
   // Members of a constant object or a string enum: `OAuthSigningAlgorithm.ES256` (medplum keeps
   // its algorithm names in `export const OAuthSigningAlgorithm = { ES256: 'ES256', ... } as const`).
-  for (const m of text.matchAll(/export\s+(?:const\s+(\w+)\s*(?::[^=\n]+)?=\s*\{|(?:const\s+)?enum\s+(\w+)\s*\{)([^{}]*)\}/g)) {
+  for (const m of text.matchAll(/export\s+(?:const\s+(\w+)\s*(?::[^=\n]{1,1000})?=\s*\{|(?:const\s+)?enum\s+(\w+)\s*\{)([^{}]*)\}/g)) {
     const name = m[1] ?? m[2]!;
     for (const e of m[3]!.matchAll(/(?:^|[,\s])['"]?(\w+)['"]?\s*[:=]\s*['"]([^'"\n]+)['"]/g)) {
       if (ALG_ONLY.test(e[2]!)) defs.set(`${name}.${e[1]}`, [...(defs.get(`${name}.${e[1]}`) ?? []), [e[2]!]]);
@@ -156,7 +156,7 @@ if (!includeTests) {
   const stem = (p: string) => p.replace(/\.[cm]?[jt]sx?$/, '').replace(/\/index$/, '');
   const byPath = new Map<string, string[]>(); // stem -> importing files
   const aliased = new Map<string, { importer: string; rest: string }[]>(); // last segment -> imports
-  const SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|^\s*import\s+)['"]([^'"\n]+)['"]/gm;
+  const SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|^[ \t]*import\s+)['"]([^'"\n]+)['"]/gm;
   // Svelte, Vue, Astro and MDX components import modules too, and they are production code.
   for (const file of [...walked.sources, ...walked.components]) {
     const importer = rel(file);
@@ -201,12 +201,24 @@ if (!includeTests) {
 }
 const skipped = (f: string) => !includeTests && (isTestFile(f) || testSupport.has(f));
 
+// The parser and the walk over the tree recurse. Code nested thousands of levels deep ends in a stack
+// overflow; that is input the tool cannot read (exit 2), not a stage that is not met (exit 1).
+function reading<T>(file: string, read: () => T): T {
+  try {
+    return read();
+  } catch (e) {
+    if (!(e instanceof RangeError)) throw e;
+    console.error(`Cannot read ${rel(file)}: its code is nested too deeply.`);
+    process.exit(2);
+  }
+}
+
 // Project functions that hand out the library's own sign / verify (see forwardersIn).
 const forwarders = new Map<string, string>();
 const forwarderFiles = new Set<string>();
 for (const file of walked.sources) {
   if (skipped(rel(file))) continue;
-  for (const [name, library] of forwardersIn(rel(file), texts.get(file)!)) {
+  for (const [name, library] of reading(file, () => forwardersIn(rel(file), texts.get(file)!))) {
     forwarders.set(name, library);
     forwarderFiles.add(rel(file));
   }
@@ -230,7 +242,7 @@ for (const file of walked.sources) {
   const text = texts.get(file)!;
   // Cheap pre-filter: skip files that cannot contain anything we look for.
   if (!PREFILTER.test(text) && !forwarderNames?.test(text)) continue;
-  const a = analyzeFile(rel(file), text, globals, forwarders);
+  const a = reading(file, () => analyzeFile(rel(file), text, globals, forwarders));
   if (a.libraries.size) filesWithJwt++;
   a.libraries.forEach((l) => {
     usedLibraries.add(l);
@@ -245,6 +257,15 @@ for (const file of walked.sources) {
     if (cap && !cap.calls) callsNotRead.set(l, [...(callsNotRead.get(l) ?? []), rel(file)]);
   }
 }
+
+// Source files too large to read, reported when they name a JWT library the way an import does.
+// Large files are mostly bundles and generated code; warning about every one would bury the rest.
+const NAMES_LIBRARY = new RegExp(`['"\`](?:${Object.keys(CAPABILITIES).map((l) => l.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|')})(?:/[\\w./-]{0,100})?['"\`]`);
+const tooLarge = walked.tooLarge
+  .filter((f) => !skipped(rel(f)) && (statSync(f).size > 50 * MAX_SOURCE_BYTES || NAMES_LIBRARY.test(readFileSync(f, 'utf8'))))
+  .map(rel)
+  .sort();
+const tooLargeReason = 'the file is over 1 MB and was not read; it names a JWT library';
 
 // Versions are resolved per package: two packages of one repository can hold
 // different versions of the same library, and only one of them may be a blocker.
@@ -613,6 +634,15 @@ if (testSupport.size) {
     message: `Imported only by tests, so read as test code and left out: ${files.slice(0, 5).join(', ')}${files.length > 5 ? ', ...' : ''}. Use --include-tests to read them.`,
   });
 }
+for (const f of tooLarge) {
+  findings.push({
+    level: 'warning',
+    rule: 'file-too-large',
+    where: f,
+    message: `Not judged: ${tooLargeReason}. Check it by hand.`,
+    packages: [packageOf(f) || '.'],
+  });
+}
 for (const u of unread) {
   findings.push({
     level: 'warning',
@@ -694,6 +724,10 @@ if (callsNotRead.size && sites.length > 0) {
 
 if (rustJwt.length && (sites.length > 0 || usedLibraries.size > 0)) {
   verdict += ` Rust code (${rustJwt.map((r) => r.file).join(', ')}) also depends on a JWT library and is not read; this verdict does not cover it.`;
+}
+
+if (tooLarge.length) {
+  verdict += ` ${tooLarge.length > 1 ? `${tooLarge.length} source files` : 'One source file'} over 1 MB (${tooLarge.slice(0, 3).join(', ')}${tooLarge.length > 3 ? ', ...' : ''}) ${tooLarge.length > 1 ? 'were' : 'was'} not read; this verdict does not cover ${tooLarge.length > 1 ? 'them' : 'it'}.`;
 }
 
 // ---- per package ----
@@ -794,6 +828,7 @@ if (stage) {
           ...rustJwt
             .filter((r) => !only || only.has(packageOf(r.file) || '.'))
             .map((r) => ({ where: r.file, reason: `Rust code depends on ${r.crates.join(', ')}; it is not read` })),
+          ...tooLarge.filter((f) => !only || only.has(packageOf(f) || '.')).map((f) => ({ where: f, reason: tooLargeReason })),
         ],
         blockers: findings.filter(
           (f) =>

@@ -1,4 +1,4 @@
-// Runs the detector on the public repositories that were labelled by hand
+// Runs the detector on the public repositories whose sites were labelled
 // (fixtures/gold/public-repos.json) and reports every difference: a site the
 // detector no longer finds, one it finds that is not labelled, a field that
 // differs, a changed count or verdict.
@@ -49,7 +49,7 @@ const gold = JSON.parse(readFileSync('fixtures/gold/public-repos.json', 'utf8'))
 const algs = (a: string[] | string) => (Array.isArray(a) ? a.join('+') : a);
 const describe = (s: GoldSite) => `${s.api} role=${s.role} key=${s.key} algorithms=${algs(s.algorithms)}`;
 
-const out: string[] = [`# Detector against the hand-made labels (Node ${process.versions.node})`, ''];
+const out: string[] = [`# Detector against the labels (Node ${process.versions.node})`, ''];
 out.push('| repository | labelled sites | found | same | differ | missing | extra | counts | verdict |');
 out.push('|---|---|---|---|---|---|---|---|---|');
 const details: string[] = [];
@@ -122,7 +122,7 @@ for (const repo of gold.repositories) {
 }
 
 out.push('', `${totalSame} of ${totalLabelled} labelled sites are reported exactly as labelled.`);
-out.push('', 'The labels were made by one reviewer, and the detector was corrected against these repositories, so this is a regression check, not a measure of accuracy.');
+out.push('', 'The labels were made by one reviewer, Claude, the AI model that also wrote the detector; no person has checked them. The detector was corrected against these repositories, so this is a regression check, not a measure of accuracy.');
 const text = [...out, ...details].join('\n') + '\n';
 mkdirSync('results', { recursive: true });
 writeFileSync('results/gold-check.md', text);

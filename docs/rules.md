@@ -116,6 +116,11 @@ told.
 info. Files in a test-support directory that only tests import were read as test code and left
 out. `--include-tests` reads them.
 
+#### `file-too-large`
+warning. A source file over 1 MB names a JWT library. It is not read; the verdict does not cover it
+and the gate lists it as not judged. Large files that name no JWT library are passed over without
+a finding.
+
 #### `jwt-outside-javascript`
 warning. Code in another language (Rust) depends on a JWT library. Only JavaScript and TypeScript
 are read; the verdict does not cover it.

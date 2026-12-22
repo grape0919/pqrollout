@@ -35,4 +35,10 @@ if (!target) {
 process.argv.splice(2, 1);
 // Same extension as this file: .ts when run from source, .js when built.
 const ext = import.meta.url.endsWith('.ts') ? '.ts' : '.js';
-await import(`${target}${ext}`);
+try {
+  await import(`${target}${ext}`);
+} catch (e) {
+  // Exit 1 means "conditions not met". A failure of the tool itself must not look like that.
+  console.error(`pqrollout ${command} failed: ${e instanceof Error ? e.stack : e}`);
+  process.exit(2);
+}

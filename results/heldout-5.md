@@ -6,6 +6,9 @@ for the JWT libraries underneath other packages and had the measurements of next
 and the other libraries added that day. Every reported site and every blind-spot warning was read in
 its source context, and a pattern search over non-test files was used to look for calls the
 detector did not report. One reviewer, no second opinion.
+The reviewer was Claude, the AI model that also wrote the detector; no person has checked its
+reading. Commit a6e4e18 is from the history before the first public commit, which is not published, so
+that exact version cannot be checked out.
 
 Four repositories were picked first. Unleash turned out to hold no JWT code at all, and AFFiNE
 does all of it in Rust, so two more (documenso, formbricks) were added to have enough sites.

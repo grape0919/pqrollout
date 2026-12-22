@@ -13,18 +13,20 @@ export interface External {
   basis: string;
 }
 
+// Tested, not extracted: no leading `[a-z0-9-]+`, which would make a long run of such characters
+// take quadratic time.
 const KNOWN: { name: string; pattern: RegExp }[] = [
   { name: 'Google', pattern: /accounts\.google\.com|googleapis\.com|securetoken\.google\.com|(^|[^a-z])google([^a-z]|$)/i },
   { name: 'Microsoft', pattern: /login\.microsoftonline\.com|sts\.windows\.net|botframework\.com|(^|[^a-z])(microsoft|teams|azure|entra|bot_?connector)([^a-z]|$)/i },
   { name: 'Apple', pattern: /appleid\.apple\.com|(^|[^a-z])apple([^a-z]|$)/i },
   { name: 'GitHub', pattern: /token\.actions\.githubusercontent\.com|(^|[^a-z])github([^a-z]|$)/i },
   // Also by name: the tenant domain usually comes from AUTH0_DOMAIN (redwood's auth0 decoder).
-  { name: 'Auth0', pattern: /[a-z0-9-]+\.auth0\.com|(^|[^a-z])auth0([^a-z]|$)/i },
-  { name: 'Okta', pattern: /[a-z0-9-]+\.okta(preview)?\.com/i },
+  { name: 'Auth0', pattern: /[a-z0-9-]\.auth0\.com|(^|[^a-z])auth0([^a-z]|$)/i },
+  { name: 'Okta', pattern: /[a-z0-9-]\.okta(preview)?\.com/i },
   { name: 'Amazon Cognito', pattern: /cognito-idp\.[a-z0-9-]+\.amazonaws\.com/i },
   { name: 'Facebook', pattern: /(^|[./])facebook\.com|(^|[^a-z])facebook([^a-z]|$)/i },
   { name: 'Slack', pattern: /slack\.com\/openid|(^|[^a-z])slack([^a-z]|$)/i },
-  { name: 'Salesforce', pattern: /[a-z0-9.-]*salesforce\.com/i },
+  { name: 'Salesforce', pattern: /salesforce\.com/i },
 ];
 
 const match = (text: string) => KNOWN.find((k) => k.pattern.test(text));

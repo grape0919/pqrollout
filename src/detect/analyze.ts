@@ -456,7 +456,7 @@ export function analyzeFile(
     const src = r.getText(sf);
     if (ts.isArrowFunction(r) || ts.isFunctionExpression(r)) return 'jwks';
     if (/jwks|JWKS|secretOrKeyProvider|passportJwtSecret|expressJwtSecret|getSigningKey|createRemoteJWKSet|createLocalJWKSet/.test(src)) return 'jwks';
-    if (/public|PUBLIC|\.pem|cert|BEGIN [A-Z ]*KEY|private|PRIVATE/.test(src)) return 'public-key';
+    if (/public|PUBLIC|\.pem|cert|BEGIN [A-Z ]{0,40}KEY|private|PRIVATE/.test(src)) return 'public-key';
     if (/secret|TextEncoder|Buffer\.from|encryption_?key|hmac_?key|signing_?secret/i.test(src)) return 'secret';
     return 'unknown';
   }

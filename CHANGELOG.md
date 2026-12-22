@@ -17,12 +17,20 @@ Not published yet. This is the first version with a stated interface.
 - Sites of JWTs written by hand with `node:crypto` or WebCrypto: `library` is `node:crypto`, `api` is
   `node:crypto (hand-written JWS)`.
 - Algorithm names held in members of exported constant objects and string enums are read.
+- `file-too-large`: a source file over 1 MB that names a JWT library is reported and listed as not
+  judged. Files of that size were passed over without a word.
 
 ### Changed
 - When no library or runtime is in the way but some of the project's own verifiers list only
   classical algorithms, the verdict says "not ready" and names them, instead of "no blocker found".
   (Verdict texts are not part of the stable interface; this is listed because it changes the
   answer.)
+
+### Fixed
+- Source files, Dockerfiles and lockfiles written to make a pattern match slowly no longer hold the
+  tool up: 100 KB could take 12 seconds, growing with the square of the size.
+- Code nested too deeply to parse, or a failure of the tool itself, exits with 2 instead of 1, which
+  means "conditions not met".
 
 ### Breaking
 - The stage gate fails on a site of the project's own whose algorithms could not be read, where it

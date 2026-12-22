@@ -5,6 +5,9 @@ as it stood at commit 791fa16, before any of the fixes below. Every reported sit
 source context, and a pattern search over non-test files (`jwtVerify`, `SignJWT`, `GeneralSign`,
 `createRemoteJWKSet`, `jwt.sign(`, `jwt.verify(`, imports of `jose` and `jsonwebtoken`, and so on)
 was used to look for calls the detector did not report. One reviewer, no second opinion.
+The reviewer was Claude, the AI model that also wrote the detector; no person has checked its
+reading. Commit 791fa16 is from the history before the first public commit, which is not published, so
+that exact version cannot be checked out.
 
 | repository | commit | reported | right | wrong class | test code | missed |
 |---|---|---|---|---|---|---|
@@ -44,7 +47,7 @@ Verdicts: 3 of 4 right (outline, payload, n8n), 1 wrong (backstage).
 ## Readings that were not wrong but could be better
 
 - n8n `jwt.service.ts:68`, `:112`, `:172` sign and verify with the instance's shared secret but
-  pass options spread from a parameter, so they are reported as unreadable. A person reads HMAC.
+  pass options spread from a parameter, so they are reported as unreadable. A reader sees HMAC.
 - backstage `cloudflare-access-provider/helpers.ts:120` and `DefaultIdentityClient.ts:118` verify
   against a `createRemoteJWKSet` result held in a class field; the key is reported as unknown
   instead of JWKS. The class (public-key) is right.

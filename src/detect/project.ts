@@ -16,10 +16,14 @@ export interface Walked {
   cargoTomls: string[];
   /** Svelte, Vue, Astro and MDX files: not read for JWT calls, but what they import is counted. */
   components: string[];
+  /** Source files over MAX_SOURCE_BYTES, which are not read. */
+  tooLarge: string[];
 }
 
+export const MAX_SOURCE_BYTES = 1_000_000;
+
 export function walk(root: string): Walked {
-  const out: Walked = { sources: [], packageJsons: [], dockerfiles: [], cargoTomls: [], components: [] };
+  const out: Walked = { sources: [], packageJsons: [], dockerfiles: [], cargoTomls: [], components: [], tooLarge: [] };
   const visit = (dir: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const full = join(dir, entry.name);
@@ -33,9 +37,9 @@ export function walk(root: string): Walked {
       } else if (/^Dockerfile/i.test(entry.name) || /\.dockerfile$/i.test(entry.name)) {
         out.dockerfiles.push(full);
       } else if (SOURCE_EXT.test(entry.name) && !entry.name.endsWith('.d.ts')) {
-        if (statSync(full).size < 1_000_000) out.sources.push(full);
+        (statSync(full).size < MAX_SOURCE_BYTES ? out.sources : out.tooLarge).push(full);
       } else if (/\.(svelte|vue|astro|mdx)$/.test(entry.name)) {
-        if (statSync(full).size < 1_000_000) out.components.push(full);
+        if (statSync(full).size < MAX_SOURCE_BYTES) out.components.push(full);
       }
     }
   };
@@ -127,7 +131,7 @@ function fromPnpmLock(text: string, name: string, importer: string): string | un
   const own = block && new RegExp(`^      '?${escapeRe(name)}'?:\\n\\s+specifier:[^\\n]*\\n\\s+version: '?(\\d+\\.\\d+\\.\\d+[^\\s('"]*)`, 'm').exec(block)?.[1];
   if (own) return own;
   // Not a scoped namesake: "@types/jsonwebtoken@9.0.10" is not jsonwebtoken 9.0.10.
-  const all = [...text.matchAll(new RegExp(`(?:^|[\\s'"]|(?<!@[\\w.-]+)\\/)${escapeRe(name)}@(\\d+\\.\\d+\\.\\d+[^\\s:'"()]*)`, 'gm'))].map((m) => m[1]!);
+  const all = [...text.matchAll(new RegExp(`(?:^|[\\s'"]|\\/(?<!@[\\w.-]+\\/))${escapeRe(name)}@(\\d+\\.\\d+\\.\\d+[^\\s:'"()]*)`, 'gm'))].map((m) => m[1]!);
   return distinctOnly(all);
 }
 
@@ -295,13 +299,13 @@ export function nodeRuntime(root: string, w: Walked): RuntimeHint[] {
     // ARG NODE_VERSION=26.13.1 ... FROM node:${NODE_VERSION}-alpine
     // An image built on node that never runs Node.js code (a database image that only uses the
     // base layer) does not run the services' JWT code: its pin is not theirs.
-    const body = text.replace(/^\s*FROM\s.*$/gim, '').replace(/^\s*#.*$/gm, '');
+    const body = text.replace(/^[ \t]*FROM\s.*$/gim, '').replace(/^[ \t]*#.*$/gm, '');
     // Installing a global tool (`npm install -g pm2`) is not running the project's code.
     const projectWork = /package\S*\.json|yarn\.lock|pnpm-lock|\.[cm]?[jt]sx?\b|\bnpm\s+(ci|run|start|install(?!\s+(-g|--global)\b))|\b(yarn|pnpm|npx)\b|\bnode\s+[^\s-]|"node"/i;
     if (!projectWork.test(body)) continue;
     const args = new Map([...text.matchAll(/^ARG\s+(\w+)=["']?([^\s"']+)/gim)].map((m) => [m[1]!, m[2]!]));
     for (const m of text.matchAll(/^FROM\s+(?:--\S+\s+)*(?:\S+\/)?node:(\S+)/gim)) {
-      const tag = m[1]!.replace(/\$\{(\w+)(?::-([^}]*))?\}|\$(\w+)/g, (whole, a, fallback, b) => args.get(a ?? b) ?? fallback ?? whole);
+      const tag = m[1]!.replace(/\$\{(\w+)(?::-([^}]{0,200}))?\}|\$(\w+)/g, (whole, a, fallback, b) => args.get(a ?? b) ?? fallback ?? whole);
       add(rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '', rel, tag);
     }
   }

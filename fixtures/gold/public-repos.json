@@ -1,5 +1,5 @@
 {
-  "note": "Hand-checked on 2026-12-15: every site below was read in its source context and the recorded algorithms, key kind and verdict agree with the code. A separate pattern search found no JWT call outside tests that is missing from this list. One reviewer, no second opinion.",
+  "note": "Checked on 2026-12-15 by Claude, the AI model that also wrote the detector; no person has checked it: every site below was read in its source context and the recorded algorithms, key kind and verdict agree with the code. A separate pattern search found no JWT call outside tests that is missing from this list. One reviewer, no second opinion.",
   "repositories": [
     {
       "repository": "brocoders/nestjs-boilerplate",

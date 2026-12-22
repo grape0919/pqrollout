@@ -1,4 +1,4 @@
-# Detector against the hand-made labels (Node 24.20.0)
+# Detector against the labels (Node 24.20.0)
 
 | repository | labelled sites | found | same | differ | missing | extra | counts | verdict |
 |---|---|---|---|---|---|---|---|---|
@@ -12,4 +12,4 @@
 
 49 of 49 labelled sites are reported exactly as labelled.
 
-The labels were made by one reviewer, and the detector was corrected against these repositories, so this is a regression check, not a measure of accuracy.
+The labels were made by one reviewer, Claude, the AI model that also wrote the detector; no person has checked them. The detector was corrected against these repositories, so this is a regression check, not a measure of accuracy.

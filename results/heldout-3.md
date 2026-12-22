@@ -4,6 +4,9 @@ Four public repositories, shallow clones, default settings, no configuration. Th
 as it stood at commit f644091, before any of the fixes below. Every reported site was read in its
 source context, and a pattern search over non-test files was used to look for calls the detector
 did not report. One reviewer, no second opinion.
+The reviewer was Claude, the AI model that also wrote the detector; no person has checked its
+reading. Commit f644091 is from the history before the first public commit, which is not published, so
+that exact version cannot be checked out.
 
 | repository | commit | reported | right | wrong class | not production | missed |
 |---|---|---|---|---|---|---|

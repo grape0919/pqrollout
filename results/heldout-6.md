@@ -2,7 +2,8 @@
 
 Six public repositories, shallow clones, default settings, no configuration. The detector was run
 as it stood at commit ae94764, before any of the fixes below, both without a stage and with
-`--stage accept-new`.
+`--stage accept-new`. Commit ae94764 is from the history before the first public commit,
+which is not published, so that exact version cannot be checked out.
 
 Two things are new in this check:
 
@@ -68,8 +69,8 @@ gate results; the two false passes are the first measured, not necessarily the f
 
 The first is a site the detector did not see. The second is a site it saw and could not read, and
 the gate let that through by design. Both kinds are fixed for these patterns below. The design
-question behind the second (should a gate pass while an own public-key verifier is not judged?) is
-open.
+question behind the second (should a gate pass while an own public-key verifier is not judged?) was
+settled after this check; see "The gate default" below.
 
 ### Other errors
 
@@ -151,6 +152,7 @@ novu); the new one stops all four, at the cost of two false alarms that a declar
 three projects whose algorithms are only known at run time.
 
 ## Still open
+
 - Library internals (openid-client, google-auth-library, passport-apple, firebase-admin, Clerk) are
   warned about, not judged.
 - The labels come from model reviewers, and the comparison and the call on each disagreement were

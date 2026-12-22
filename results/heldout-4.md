@@ -6,6 +6,9 @@ blind-spot warnings (`library-use-not-read`, `library-calls-not-read`); this che
 to measure whether they catch what the detector misses. Every reported site and every such
 warning was read in its source context, and a pattern search over non-test files was used to
 look for calls the detector did not report. One reviewer, no second opinion.
+The reviewer was Claude, the AI model that also wrote the detector; no person has checked its
+reading. Commit bc69649 is from the history before the first public commit, which is not published, so
+that exact version cannot be checked out.
 
 | repository | commit | reported | right | wrong class | not production | missed |
 |---|---|---|---|---|---|---|
