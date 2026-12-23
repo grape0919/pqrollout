@@ -26,6 +26,7 @@ const KNOWN: { name: string; pattern: RegExp }[] = [
   { name: 'Amazon Cognito', pattern: /cognito-idp\.[a-z0-9-]+\.amazonaws\.com/i },
   { name: 'Facebook', pattern: /(^|[./])facebook\.com|(^|[^a-z])facebook([^a-z]|$)/i },
   { name: 'Slack', pattern: /slack\.com\/openid|(^|[^a-z])slack([^a-z]|$)/i },
+  { name: 'Cloudflare Access', pattern: /\.cloudflareaccess\.com|\/cdn-cgi\/access\/certs/i },
   { name: 'Salesforce', pattern: /salesforce\.com/i },
 ];
 

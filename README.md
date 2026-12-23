@@ -89,12 +89,13 @@ Before writing the checker we ran the libraries. Measured on Node 22.24, 24.20 a
 
 ## How far to trust it
 
-It has been run seven times on public projects it had never seen, 35 in all, before being corrected for
-them. **The verdict was right the first time for 25 of the 35.** In the latest check
-([results/heldout-7.md](results/heldout-7.md), eight projects) it read 31 of 36 calls correctly, gave six
-right verdicts and two that were too cautious, and its gate let no unready project through, though in
-one case only by accident. In the check before, the gate passed two projects that were not ready. Those
-causes are fixed; the next unseen project may have another.
+It has been run eight times on public projects it had never seen, 43 in all, before being corrected for
+them. **The verdict was right the first time for 32 of the 43.** In the latest check
+([results/heldout-8.md](results/heldout-8.md), eight projects) version 0.1.0 read 73 of 85 calls correctly, gave seven
+right verdicts and one that was too cautious, and its gate let no unready project through. The calls it missed
+did show five ways to write a classical verifier that the gate of 0.1.0 passes over, and two checks earlier the
+gate passed two projects that were not ready. Those causes are fixed as of 0.1.1; the next unseen project
+may have another.
 
 **No person has checked the labels behind these numbers.** They were made by Claude, the AI model that also
 wrote the tool. Details in [docs/accuracy.md](docs/accuracy.md).

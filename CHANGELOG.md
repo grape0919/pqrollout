@@ -4,6 +4,20 @@ What changes in the stable interface (see "What is stable" in the README): comma
 exit codes, the keys of the project files, the fields of the JSON output and the rule ids. Before
 1.0, a change that breaks any of them raises the minor version and is listed under **Breaking**.
 
+## 0.1.1
+
+### Fixed
+- Verifiers that 0.1.0 did not see, so that `accept-new` could pass a project that accepts classical tokens only: one
+  written by hand that never looks at the header's `alg`, or looks at it through a function such as
+  `jwtHeaderAlg(token)`; jsonwebtoken or jose copied into `lib`, `libs`, `vendor` or `third_party`; and
+  `jwt.default.verify` after `await import('jsonwebtoken')`. **A gate that passed with 0.1.0 may fail now.**
+- Signers whose signature comes from a KMS or a function argument are read when the header is written out.
+- `algorithms: [alg]` is read from a condition above it that refuses every other name.
+- A hand-written signer that uses `createHmac` under a header with a variable `alg` is HMAC, not unreadable.
+- The `alg` member of a key, the header option of a library call and a look at the header before a
+  library call are no longer reported as calls of their own.
+- Cloudflare Access is recognised as another party when its address is written at the call.
+
 ## 0.1.0
 
 The first version on npm, and the first with a stated interface.

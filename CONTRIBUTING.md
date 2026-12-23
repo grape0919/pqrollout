@@ -5,7 +5,8 @@ pqrollout is experimental and small. Reports of wrong results are the most usefu
 ## Reporting a wrong result
 
 If `pqrollout check` misreads a project (a sign or verify call it missed, an algorithm list it read
-wrongly, a library version it got wrong, a verdict that does not match the code), open an issue with:
+wrongly, a library version it got wrong, a verdict that does not match the code), open an issue
+(the "Wrong result" form asks for these):
 
 - the command you ran and its output (`--json` if you can),
 - the smallest piece of source that shows the problem, or a link to a public repository and commit,
@@ -41,8 +42,8 @@ npm run test:install     # packs, installs into an empty project, runs it there 
 
 ### Where it has been run
 
-The 254 source tests pass on Windows 11 and on Linux (Ubuntu 26.04 under WSL2, x64) with Node 24.20. The
-12 smoke tests of the built package and the 7 install tests pass on Node 20.20, 22.24, 24.20 and 26.15 on
+The 269 source tests pass on Windows 11 and on Linux (Ubuntu 26.04 under WSL2, x64) with Node 24.20. The
+13 smoke tests of the built package and the 8 install tests pass on Node 20.20, 22.24, 24.20 and 26.15 on
 both. To run the built package's tests on another runtime: `npx -y node@20 --test test/dist.smoke.mjs`.
 The `matrix`, `signers` and `jose-versions` experiments write identical result files on Windows and Linux;
 they have not been run on macOS, and nothing has been tried on Linux or Windows on ARM.

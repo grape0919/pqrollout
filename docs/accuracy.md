@@ -1,7 +1,7 @@
 # How accurate is it
 
 **No person has checked the labels behind any number on this page.** They were made by Claude, the
-AI model that also wrote the detector, reading the source of each site; in the sixth and seventh checks by
+AI model that also wrote the detector, reading the source of each site; since the sixth check by
 separate Claude subagents that did not see the detector's output. Take the figures as the project's own
 testing, not as an independent evaluation. Labels made or checked by people are welcome
 (`CONTRIBUTING.md`).
@@ -19,8 +19,9 @@ Each row is the first run on a new set, before anything was fixed for it.
 | 5 (`results/heldout-5.md`) | 6 | 39 of 41 (95%) | 4 of 6 | not counted |
 | 6 (`results/heldout-6.md`) | 6 | 54 of 79 (68%) | 4 of 6 | 2 of 6 |
 | 7 (`results/heldout-7.md`) | 8 | 31 of 36 (86%) | 6 of 8 | 0 of 8 (one failed only by accident) |
+| 8 (`results/heldout-8.md`), version 0.1.0 | 8 | 73 of 85 (86%) | 7 of 8 | 0 of 8 (but see below) |
 
-Together: verdicts right the first time for 25 of 35 projects. The aim for 1.0 is two checks in a row
+Together: verdicts right the first time for 32 of 43 projects. The aim for 1.0 is two checks in a row
 with no false pass and at least 90% of verdicts right; it has not been met.
 
 ## The first seven repositories, and what each check changed
@@ -116,6 +117,15 @@ needs the clones, so it is not part of `npm test`.
   it could not read. Fixed since: such a switch or table is read, header schemas (`z.literal`) too,
   and a hand-written verifier whose list cannot be found is now reported as unreadable, which fails
   the gate, instead of being passed over.
+- An eighth check (suitenumerique/docs, liketrek/TREK, Termix-SSH/Termix, oblien/openship,
+  advplyr/audiobookshelf, emdash-cms/emdash, NangoHQ/nango, InsForge/InsForge; `results/heldout-8.md`)
+  was the first of a published version, 0.1.0. 73 of 85 production calls (86%) were right, seven of eight
+  verdicts right and one too cautious; the gate gave one false alarm (Termix, which uses HMAC only) and passed
+  no project that is not ready. Ten calls were missed without a warning. Put into projects of their
+  own, the patterns behind them, and one built from them, **make the gate of 0.1.0 pass a classical-only verifier
+  in five ways**, among them a hand-written verifier that never looks at the header's `alg` and jsonwebtoken
+  copied into the project. Fixed in 0.1.1, along with an allowlist written as a condition above the call and
+  signatures made by a KMS.
 - When the algorithms are not written at the call, the report says where they come from, if that
   can be told from the same file: the key in use (`alg: key.alg`), configuration, an argument of
   the enclosing function (also through a spread or a destructured local), or a field of the

@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npx --yes pqrollout@0.1.0 check .
+      - run: npx --yes pqrollout@0.1.1 check .
 ```
 
 The job fails when the code does not meet the declared stage, or when it moves backwards relative
@@ -71,7 +71,7 @@ In a repository that can see every service (a monorepo, or a job that checks the
 ```
 
 ```yaml
-      - run: npx --yes pqrollout@0.1.0 fleet --config pq-fleet.json --stage accept-new
+      - run: npx --yes pqrollout@0.1.1 fleet --config pq-fleet.json --stage accept-new
 ```
 
 Run this on the issuer's pull requests in particular: it fails a change that makes the issuer sign
@@ -81,7 +81,7 @@ not published the key.
 ## A running issuer
 
 ```yaml
-      - run: npx --yes pqrollout@0.1.0 probe https://auth.example.com --expect advertised
+      - run: npx --yes pqrollout@0.1.1 probe https://auth.example.com --expect advertised
 ```
 
 Sends two unauthenticated GET requests. Useful as a scheduled job, to notice when an identity

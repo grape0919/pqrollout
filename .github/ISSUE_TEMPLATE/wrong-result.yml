@@ -1,0 +1,40 @@
+name: Wrong result
+description: A call it missed or misread, a wrong library version, a blocker that is not one
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If the tool says a project is **ready**, or its gate **passes**, when it should not, please
+        [report it privately](https://github.com/grape0919/pqrollout/security/advisories/new) instead.
+
+        Issues are public. Leave out keys, tokens, internal host names and code you may not share.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `npx pqrollout --version`
+      placeholder: 0.1.1
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Command and output
+      description: The command you ran and the part of the output that is wrong
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source that shows it
+      description: The smallest piece of code that gives the wrong result, or a public repository, commit and line
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What is right, and how you know
+    validations:
+      required: true

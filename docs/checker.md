@@ -49,7 +49,11 @@ aws-jwt-verify, express-oauth2-jwt-bearer and oidc-provider, and so is the key t
 `node:crypto` or WebCrypto are read too: a header object such as `{ alg: 'RS256', typ: 'JWT' }` in
 a file that signs, and in a file that verifies a check such as `header.alg !== 'RS256'`, a `switch`
 or a table over algorithm names, or a header schema (`alg: z.literal('RS256')`). A file that takes a
-token apart, reads its `alg` and verifies without any of these is reported as unreadable.
+token apart, reads its `alg` and verifies without any of these is reported as unreadable, and so is
+one that takes it apart and never looks at `alg`, unless the digest names the algorithm (`RSA-SHA256`).
+A header written out for a signature made by a KMS or a function argument counts as a signer. A copy of
+jsonwebtoken or jose under `lib`, `libs`, `vendor` or `third_party` is read as the library; one kept elsewhere is not
+recognised.
 Algorithm names held in an exported constant, constant object or string enum anywhere in the
 project (`OAuthSigningAlgorithm.ES256`) are read. Other libraries that sign or verify
 tokens themselves (openid-client, google-auth-library, oauth4webapi, firebase-admin, better-auth,

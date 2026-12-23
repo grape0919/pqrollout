@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: It says "ready", or the gate passes, and it should not
+    url: https://github.com/grape0919/pqrollout/security/advisories/new
+    about: Report this one privately. Someone may be relying on that pass.

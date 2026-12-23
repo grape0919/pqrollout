@@ -156,6 +156,20 @@ export function forwardersIn(file: string, text: string): Map<string, string> {
   return out;
 }
 
+/** `sign(data)` given by the caller, `asymmetricSign(...)`, `new SignCommand(...)`; not `Object.assign(`. */
+const SIGNS_ELSEWHERE = /(?<!as|de)sign\w{0,40}\s?\(/i;
+const JWS_NAME = /^(?:(?:HS|RS|PS|ES)(?:256|384|512)|ES256K|EdDSA|Ed25519|Ed448|ML-DSA-(?:44|65|87))$/;
+/** A copy of a library kept in the project, `../libs/jsonwebtoken` (audiobookshelf). */
+const VENDORED = /^\.{1,2}\/(?:[^/]+\/)*(?:libs?|vendor|vendored|third[-_]party)\/(jsonwebtoken|jose)(?:\/index(?:\.[cm]?js)?)?$/;
+
+/** `/^(RS256|ES256)$/`: the algorithm names a pattern lets through, when it names them all. */
+function patternNames(e: ts.Expression): string[] | undefined {
+  if (!ts.isRegularExpressionLiteral(e)) return undefined;
+  const m = /^\/\^(?:\((?:\?:)?([\w|-]+)\)|([\w-]+))\$\/$/.exec(e.text);
+  const names = (m?.[1] ?? m?.[2])?.split('|');
+  return names?.every((v) => JWS_NAME.test(v)) ? names : undefined;
+}
+
 export function analyzeFile(
   file: string,
   text: string,
@@ -192,7 +206,7 @@ export function analyzeFile(
       : ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression) ? globals.get(`${n.expression.text}.${n.name.text}`)
         : undefined;
   // A subpath belongs to its package: 'jose/jwt/verify' is jose.
-  const known = (spec: string) => libraryOf(spec);
+  const known = (spec: string) => libraryOf(spec) ?? VENDORED.exec(spec)?.[1];
   // An import whose names occur only in types (`import { ClientMetadata } from 'openid-client'`
   // without `import type`) loads nothing that is used at run time. Any other occurrence of the
   // name, even an unrelated property of the same name, counts as a use, and so does a name that
@@ -234,7 +248,7 @@ export function analyzeFile(
         if (!typeOnly) valueImports.add(library);
         // The default or namespace import of a subpath ('jsonwebtoken/lib/timespan') is that
         // file's export, not the library's module object.
-        const whole = node.moduleSpecifier.text === library;
+        const whole = node.moduleSpecifier.text === library || VENDORED.test(node.moduleSpecifier.text);
         if (clause?.name) bindings.set(clause.name.text, { library, imported: whole ? 'default' : node.moduleSpecifier.text });
         const nb = clause?.namedBindings;
         if (nb && ts.isNamespaceImport(nb)) bindings.set(nb.name.text, { library, imported: whole ? '*' : node.moduleSpecifier.text });
@@ -400,6 +414,61 @@ export function analyzeFile(
     return { kind: 'unresolved', why, ...(source ? { source } : {}) };
   };
 
+  function enclosing(n: ts.Node): ts.Node {
+    let c = n;
+    while (c.parent && !ts.isFunctionLike(c)) c = c.parent;
+    return c;
+  }
+
+  // `if (!/^(RS256|ES256)$/.test(alg)) return ...;` or `if (!ALLOWED.includes(alg)) throw ...;`
+  // before `algorithms: [alg]` says what `alg` can be from there on (TREK).
+  type Guard = { name: string; values: string[]; from: number; to: number };
+  const guards = new Map<ts.Node, { list: Guard[]; written: Map<string, number[]> }>(); // and where each name is assigned
+  function guardOf(e: ts.Expression): string[] | undefined {
+    const u = unwrap(e);
+    if (!ts.isIdentifier(u) && !ts.isPropertyAccessExpression(u)) return undefined;
+    const fn = enclosing(u);
+    let known = guards.get(fn);
+    if (!known) {
+      const list: Guard[] = [];
+      const written = new Map<string, number[]>();
+      guards.set(fn, (known = { list, written }));
+      const look = (n: ts.Node): void => {
+        if (ts.isBinaryExpression(n) && n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && n.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
+          append(written, n.left.getText(sf), n.pos);
+        }
+        if (n !== fn && ts.isFunctionLike(n)) return;
+        if (ts.isIfStatement(n)) {
+          const last = ts.isBlock(n.thenStatement) ? n.thenStatement.statements.at(-1) : n.thenStatement;
+          if (last && (ts.isReturnStatement(last) || ts.isThrowStatement(last))) {
+            const terms: ts.Expression[] = [];
+            const todo = [n.expression];
+            for (let t = todo.pop(); t; t = todo.pop()) {
+              t = unwrap(t);
+              if (ts.isBinaryExpression(t) && t.operatorToken.kind === ts.SyntaxKind.BarBarToken) todo.push(t.left, t.right);
+              else terms.push(t);
+            }
+            for (const t of terms) {
+              if (!ts.isPrefixUnaryExpression(t) || t.operator !== ts.SyntaxKind.ExclamationToken) continue;
+              const c = unwrap(t.operand);
+              if (!ts.isCallExpression(c) || !ts.isPropertyAccessExpression(c.expression) || !c.arguments[0]) continue;
+              const allowed = c.expression.name.text === 'test' ? patternNames(unwrap(c.expression.expression))
+                : c.expression.name.text === 'includes' ? readAlgorithms(c.expression.expression) : undefined;
+              const values = Array.isArray(allowed) ? allowed : allowed?.kind === 'literal' ? allowed.values : [];
+              if (values.length && values.every((v) => JWS_NAME.test(v))) list.push({ name: unwrap(c.arguments[0]).getText(sf), values, from: n.end, to: n.parent.end });
+            }
+          }
+        }
+        n.forEachChild(look);
+      };
+      look(fn);
+    }
+    const name = u.getText(sf);
+    const root = name.split(/[.?]/)[0]!;
+    const set = [...(known.written.get(name) ?? []), ...(known.written.get(root) ?? [])];
+    return known.list.find((g) => g.name === name && g.from <= u.pos && u.end <= g.to && !set.some((at) => at >= g.from && at < u.pos))?.values;
+  }
+
   function readAlgorithms(e: ts.Expression | undefined, optionsNode?: ts.Expression): Algorithms {
     if (!e) {
       if (optionsNode && !asObject(optionsNode)) return unresolved('options are not an object literal in this file', resolve(optionsNode));
@@ -420,6 +489,7 @@ export function analyzeFile(
           values.push(...inner.map((x) => (x as ts.StringLiteral).text));
         } else if (v && (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v))) values.push(v.text);
         else if (v && globalOf(v)) values.push(...globalOf(v)!);
+        else if (guardOf(el)) values.push(...guardOf(el)!);
         else return unresolved(`algorithm list has an entry that is not a literal: ${el.getText(sf).slice(0, 40)}`, v);
       }
       return { kind: 'literal', values };
@@ -524,8 +594,10 @@ export function analyzeFile(
       const b = bindings.get(e.text);
       return b ? { binding: b } : undefined;
     }
-    if (ts.isPropertyAccessExpression(e) && ts.isIdentifier(e.expression)) {
-      const b = bindings.get(e.expression.text);
+    if (ts.isPropertyAccessExpression(e)) {
+      // const jwt = await import('jsonwebtoken'); jwt.default.sign(...)
+      const on = ts.isPropertyAccessExpression(e.expression) && e.expression.name.text === 'default' ? e.expression.expression : e.expression;
+      const b = ts.isIdentifier(on) ? bindings.get(on.text) : undefined;
       return b ? { binding: b, member: e.name.text } : undefined;
     }
     return undefined;
@@ -910,7 +982,8 @@ export function analyzeFile(
   // pangolin picks the digest in `switch (alg) { case 'RS256': ... }`; langfuse parses the header
   // with `z.object({ alg: z.literal('ES256') })`. No library is involved, so only the header object
   // and the alg check show what is used. A file that takes a token apart, reads its `alg` and
-  // verifies, without a check that can be read, is reported as unreadable, not passed over.
+  // verifies, without a check that can be read, is reported as unreadable, not passed over. So is one
+  // that never looks at `alg` (nango's Pub/Sub check), unless its digest names the algorithm.
   function handWritten() {
     const cryptoNames = new Map<string, string>(); // local name -> crypto export ('*' for the module)
     for (const st of sf.statements) {
@@ -928,10 +1001,18 @@ export function analyzeFile(
     let signs = false;
     let verifies = false;
     let hmacOnly = true;
-    let publicVerify = false;
+    const publicVerifies: ts.CallExpression[] = [];
+    const hmacDigests = new Set<string>(); // 'HS256' for createHmac('sha256', ...), '' when not a literal
+    const digestOf = (n: ts.CallExpression) => (n.arguments[0] && ts.isStringLiteralLike(n.arguments[0]) ? n.arguments[0].text : '');
+    const keyObjects = new Set<string>(); // expressions whose .kty or .crv is read: JWKs, whose `alg` is not a header's
+    let threeParts = false; // const [header, payload, signature] = token.split('.')
+    const signsElsewhere = SIGNS_ELSEWHERE.test(text); // the key may be in a KMS
     let splits: ts.Node | undefined; // token.split('.')
     let readsAlg = false; // header.alg, or const { alg } = header
     const algNames = new Set<string>(); // locals taken from it by destructuring
+    /** jwtHeaderAlg(token): a function of the project that hands back the header's alg. */
+    const isHeaderAlgCall = (n: ts.Node) =>
+      ts.isCallExpression(n) && ts.isIdentifier(n.expression) && /header/i.test(n.expression.text) && /alg/i.test(n.expression.text);
     const calls = (n: ts.Node): void => {
       if (ts.isCallExpression(n)) {
         const c = n.expression;
@@ -945,14 +1026,23 @@ export function analyzeFile(
         if (name && SIGN.test(name)) {
           signs = true;
           if (name !== 'createHmac') hmacOnly = false;
+          else hmacDigests.add(/^sha-?(256|384|512)$/i.exec(digestOf(n))?.[1] ?? '');
         }
         if (name && VERIFY.test(name)) {
           verifies = true;
-          if (name !== 'timingSafeEqual') publicVerify = true;
+          if (name !== 'timingSafeEqual') publicVerifies.push(n);
         }
-        if (ts.isPropertyAccessExpression(c) && c.name.text === 'split' && n.arguments[0] && ts.isStringLiteral(n.arguments[0]) && n.arguments[0].text === '.') splits ??= n;
+        if (ts.isPropertyAccessExpression(c) && c.name.text === 'split' && n.arguments[0] && ts.isStringLiteral(n.arguments[0]) && n.arguments[0].text === '.') {
+          splits ??= n;
+          let up = n.parent;
+          while (ts.isParenthesizedExpression(up) || ts.isAsExpression(up)) up = up.parent;
+          if (ts.isVariableDeclaration(up) && ts.isArrayBindingPattern(up.name) && up.name.elements.length === 3) threeParts = true;
+        }
+        if (isHeaderAlgCall(n)) readsAlg = true;
       }
       if (ts.isPropertyAccessExpression(n) && n.name.text === 'alg') readsAlg = true;
+      if (ts.isPropertyAccessExpression(n) && /^(kty|crv)$/.test(n.name.text)) keyObjects.add(n.expression.getText(sf));
+      if (ts.isElementAccessExpression(n) && ts.isStringLiteral(n.argumentExpression) && /^(kty|crv)$/.test(n.argumentExpression.text)) keyObjects.add(n.expression.getText(sf));
       if (ts.isBindingElement(n) && (n.propertyName ?? n.name).getText(sf) === 'alg') {
         readsAlg = true;
         algNames.add(n.name.getText(sf));
@@ -960,9 +1050,9 @@ export function analyzeFile(
       n.forEachChild(calls);
     };
     calls(sf);
-    if (!signs && !verifies) return;
+    if (!signs && !verifies && !signsElsewhere) return;
     const taken = new Set(sites.map((s) => s.line));
-    const JWS = new RegExp(`^(?:${/(?:HS|RS|PS|ES)(?:256|384|512)|ES256K|EdDSA|Ed25519|Ed448|ML-DSA-(?:44|65|87)/.source})$`);
+    const JWS = JWS_NAME;
     const HEADER_KEYS = /^(alg|typ|kid|cty|crit|jku|jwk|x5u|x5c|x5t|x5t#S256|b64)$/;
     const keyFor = (a: Algorithms): KeyKind =>
       a.kind === 'literal' && a.values.every((v) => v.startsWith('HS')) ? 'secret'
@@ -986,20 +1076,29 @@ export function analyzeFile(
       return signers.get(fn)!;
     };
     const checks = new Map<ts.Node, { first: ts.Node; values: string[] }>(); // enclosing function -> alg literals checked
-    const enclosing = (n: ts.Node) => {
-      let c: ts.Node = n;
-      while (c.parent && !ts.isFunctionLike(c)) c = c.parent;
-      return c;
+    // Beside a library's signer, only in a function that signs: Ghost writes the header it expects into an error text.
+    const librarySigns = sites.some((s) => s.role === 'sign');
+    const stringified = (n: ts.Node) => {
+      if (!ts.isCallExpression(n.parent) || n.parent.expression.getText(sf) !== 'JSON.stringify') return false;
+      const fn = enclosing(n);
+      return !librarySigns || (fn !== sf && SIGNS_ELSEWHERE.test(fn.getText(sf)));
     };
+    /** `{ algorithm: 'PS256', header: { alg: 'PS256' } }`: options of a library call, which is a site of its own. */
+    const inOptions = (n: ts.Node) =>
+      ts.isPropertyAssignment(n.parent) && propName(n.parent.name) === 'header' && !!prop(n.parent.parent, 'algorithm');
     const look = (n: ts.Node): void => {
       // A header object: has `alg`, and either says typ JWT or holds only header members with a JWS name.
-      if (signs && ts.isObjectLiteralExpression(n)) {
+      if (ts.isObjectLiteralExpression(n) && (signs || (signsElsewhere && stringified(n))) && !inOptions(n)) {
         const alg = n.properties.find((p) => (ts.isPropertyAssignment(p) || ts.isShorthandPropertyAssignment(p)) && p.name && propName(p.name as ts.PropertyName) === 'alg');
         if (alg && !taken.has(lineOf(n))) {
           const value = ts.isPropertyAssignment(alg) ? alg.initializer : (alg as ts.ShorthandPropertyAssignment).name;
           const typ = n.properties.find((p) => ts.isPropertyAssignment(p) && propName(p.name) === 'typ') as ts.PropertyAssignment | undefined;
           if (schemaValues(value)) return n.forEachChild(look); // a schema checks a header, it does not make one
-          const algorithms = readAlgorithms(value);
+          let algorithms = readAlgorithms(value);
+          // createHmac('sha256') makes an HMAC whatever name goes into the header.
+          if (algorithms.kind === 'unresolved' && hmacOnly && !signsElsewhere && !libraries.size && hmacDigests.size && !hmacDigests.has('')) {
+            algorithms = { kind: 'literal', values: [...hmacDigests].map((d) => `HS${d}`) };
+          }
           const jwtTyp = !!typ && /jwt/i.test(typ.initializer.getText(sf));
           const headerOnly = n.properties.every((p) => (ts.isPropertyAssignment(p) || ts.isShorthandPropertyAssignment(p)) && HEADER_KEYS.test(propName(p.name as ts.PropertyName) ?? ''));
           const jwsName = algorithms.kind === 'literal' && algorithms.values.every((v) => JWS.test(v));
@@ -1018,6 +1117,8 @@ export function analyzeFile(
           return ofAlg(u) || (ts.isIdentifier(u) && !!resolve(u) && ofAlg(resolve(u)!));
         };
         const ofAlg = (u: ts.Expression) => {
+          if (isHeaderAlgCall(u)) return true;
+          if (!splits && (ts.isPropertyAccessExpression(u) || ts.isElementAccessExpression(u)) && keyObjects.has(u.expression.getText(sf))) return false;
           return (ts.isPropertyAccessExpression(u) && u.name.text === 'alg') || (ts.isElementAccessExpression(u) && ts.isStringLiteral(u.argumentExpression) && u.argumentExpression.text === 'alg');
         };
         let found: string[] = [];
@@ -1030,6 +1131,9 @@ export function analyzeFile(
         if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === 'includes' && n.arguments[0] && isAlg(n.arguments[0])) {
           const list = readAlgorithms(n.expression.expression);
           if (list.kind === 'literal' && list.values.every((v) => JWS.test(v))) found = list.values;
+        }
+        if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === 'test' && n.arguments[0] && isAlg(n.arguments[0])) {
+          found = patternNames(unwrap(n.expression.expression)) ?? found;
         }
         if (ts.isPropertyAssignment(n) && propName(n.name) === 'alg') found = schemaValues(n.initializer) ?? found;
         // The digest picked by algorithm name: a switch over the names, or a table keyed by them.
@@ -1049,12 +1153,27 @@ export function analyzeFile(
       n.forEachChild(look);
     };
     look(sf);
-    for (const { first, values } of checks.values()) {
-      if (taken.has(lineOf(first))) continue;
+    // A check of `alg` in front of jwt.verify(..., { algorithms: ['RS256'] }) is not a second verifier.
+    const read = sites.filter((s) => s.role === 'verify' && s.library !== 'node:crypto');
+    const byLibrary = (fn: ts.Node, values: string[]) => {
+      const [from, to] = [lineOf(fn), sf.getLineAndCharacterOfPosition(fn.end).line + 1];
+      const listed = read.flatMap((s) => (s.line >= from && s.line <= to && s.algorithms.kind === 'literal' ? s.algorithms.values : []));
+      return values.every((v) => listed.includes(v)) && !publicVerifies.some((v) => v.pos >= fn.pos && v.end <= fn.end);
+    };
+    for (const [fn, { first, values }] of checks) {
+      if (taken.has(lineOf(first)) || byLibrary(fn, values)) continue;
       const algorithms: Algorithms = { kind: 'literal', values };
       push(first, 'node:crypto', 'verify', 'node:crypto (hand-written JWS)', algorithms, keyFor(algorithms));
     }
-    if (publicVerify && splits && readsAlg && !sites.some((s) => s.role === 'verify')) {
+    if (!publicVerifies.length || !splits || sites.some((s) => s.role === 'verify' && s.library === 'node:crypto')) return;
+    if (!readsAlg && threeParts && /JSON\.parse/.test(text)) {
+      const digests = publicVerifies.map((v) => /^RSA-SHA-?(256|384|512)$/i.exec(digestOf(v))?.[1]);
+      const algorithms: Algorithms = digests.every(Boolean)
+        ? { kind: 'literal', values: [...new Set(digests.map((d) => `RS${d}`))] }
+        : { kind: 'unresolved', why: "a token is taken apart and verified by hand, and its header's alg is not checked" };
+      push(publicVerifies[0]!, 'node:crypto', 'verify', 'node:crypto (hand-written JWS)', algorithms, algorithms.kind === 'literal' ? 'public-key' : 'unknown');
+    }
+    if (readsAlg && !read.length) {
       push(splits, 'node:crypto', 'verify', 'node:crypto (hand-written JWS)', { kind: 'unresolved', why: "the token header's alg is read, but no list of accepted algorithms could be found" }, 'unknown');
     }
   }
