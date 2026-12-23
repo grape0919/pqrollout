@@ -179,7 +179,7 @@ test('an unreadable site points to the project file, and the gate fails on it un
   }
   const before = spawnSync(process.execPath, ['src/detect/cli.ts', root, '--stage', 'accept-new'], { encoding: 'utf8' });
   assert.equal(before.status, 1);
-  assert.match(before.stdout, /STAGE GATE {2}accept-new, target ML-DSA-65: FAIL\n {2}No public-key JWT site was read, but some of the project's own sites could not be read, so it cannot pass\./);
+  assert.match(before.stdout, /STAGE GATE {2}accept-new, target ML-DSA-65: FAIL\n {2}No public-key JWT site of the project's own was read, but some sites could not be read, so it cannot pass\./);
   assert.match(before.stdout, /Not judged, failing the gate \(2\): sites of the project's own whose algorithms could not be read\n {4}src\/tokens\.ts:3 /);
   assert.match(before.stdout, /Declare the algorithms in use under "sites" in pq-migration\.json, or pass --allow-unjudged to let these through\./);
   // One of the two declared: the other still holds the gate back.

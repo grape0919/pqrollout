@@ -36,7 +36,19 @@ npm run test:install     # packs, installs into an empty project, runs it there 
   say which versions were run.
 - When the tool cannot tell, it says so ("not judged", "version not found") instead of guessing.
   A change that turns an "unknown" into an answer needs evidence that the answer is right.
-- Keep the README's limits section true. If a change adds a blind spot, write it down there.
+- Keep "What it does not see" in the README and the limits in `docs/checker.md` true. If a change adds
+  a blind spot, write it down there.
+
+### Where it has been run
+
+The 254 source tests pass on Windows 11 and on Linux (Ubuntu 26.04 under WSL2, x64) with Node 24.20. The
+12 smoke tests of the built package and the 7 install tests pass on Node 20.20, 22.24, 24.20 and 26.15 on
+both. To run the built package's tests on another runtime: `npx -y node@20 --test test/dist.smoke.mjs`.
+The `matrix`, `signers` and `jose-versions` experiments write identical result files on Windows and Linux;
+they have not been run on macOS, and nothing has been tried on Linux or Windows on ARM.
+
+CI (`.github/workflows/ci.yml`) runs the source tests on Node 24 and 26 and the built package on Node 20, 22,
+24 and 26, each on Linux (Ubuntu 26.04, x64), Windows (Server 2025, x64) and macOS (26, arm64).
 
 ## Scope
 

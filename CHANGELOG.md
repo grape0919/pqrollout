@@ -16,6 +16,12 @@ Not published yet. This is the first version with a stated interface.
 - `sites` in `pq-migration.json`: algorithms of sites the code does not state, with a reason.
 - Sites of JWTs written by hand with `node:crypto` or WebCrypto: `library` is `node:crypto`, `api` is
   `node:crypto (hand-written JWS)`.
+- Hand-written verifiers that pick the digest in a `switch` or a table over algorithm names, or check
+  the header with a schema (`z.literal`, `z.enum`), are read. One whose list cannot be found is
+  reported as unreadable and fails the gate; it was passed over before.
+- Hand-written tokens are read in files that contain none of the words the tool used to look for first
+  (`jwt`, `jose`, `oidc` and so on). Such a file was skipped, and the gate could pass over it.
+- jsonwebtoken options written as a condition are read when both branches agree on the algorithm.
 - Algorithm names held in members of exported constant objects and string enums are read.
 - `file-too-large`: a source file over 1 MB that names a JWT library is reported and listed as not
   judged. Files of that size were passed over without a word.
@@ -28,7 +34,8 @@ Not published yet. This is the first version with a stated interface.
 
 ### Fixed
 - Source files, Dockerfiles and lockfiles written to make a pattern match slowly no longer hold the
-  tool up: 100 KB could take 12 seconds, growing with the square of the size.
+  tool up: 100 KB could take 12 seconds, growing with the square of the size. So could files that repeat one
+  property name tens of thousands of times.
 - Code nested too deeply to parse, or a failure of the tool itself, exits with 2 instead of 1, which
   means "conditions not met".
 

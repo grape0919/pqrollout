@@ -5,7 +5,7 @@
 // Reports how ready a Node.js project's JWT handling is for a move to ML-DSA.
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { analyzeFile, forwardersIn, type Algorithms, type CookieUse, type Site, type UnreadUse } from './analyze.ts';
+import { append, analyzeFile, forwardersIn, type Algorithms, type CookieUse, type Site, type UnreadUse } from './analyze.ts';
 import { CAPABILITIES, classifyAlg, compareVersions } from './capabilities.ts';
 import { importedPackages, JWT_PRIMITIVES, jwtUnderneath, lockGraphFor, type Underneath } from './deps.ts';
 import { evaluate, notReadableAdvice, STAGES, toBaseline, type Baseline, type GateResult, type Stage } from './gate.ts';
@@ -109,7 +109,7 @@ for (const file of walked.sources) {
       : [body];
     const entries = parts.map((x) => (/^['"]/.test(x) ? x.slice(1, -1) : `@${x.replace(/^\.\.\./, '')}`));
     if (entries.length && entries.every((e) => (e.startsWith('@') ? /^@\w+(?:\.\w+)?$/.test(e) : ALG_ONLY.test(e)))) {
-      defs.set(m[1]!, [...(defs.get(m[1]!) ?? []), entries]);
+      append(defs, m[1]!, entries);
     }
   }
   // Members of a constant object or a string enum: `OAuthSigningAlgorithm.ES256` (medplum keeps
@@ -117,7 +117,7 @@ for (const file of walked.sources) {
   for (const m of text.matchAll(/export\s+(?:const\s+(\w+)\s*(?::[^=\n]{1,1000})?=\s*\{|(?:const\s+)?enum\s+(\w+)\s*\{)([^{}]*)\}/g)) {
     const name = m[1] ?? m[2]!;
     for (const e of m[3]!.matchAll(/(?:^|[,\s])['"]?(\w+)['"]?\s*[:=]\s*['"]([^'"\n]+)['"]/g)) {
-      if (ALG_ONLY.test(e[2]!)) defs.set(`${name}.${e[1]}`, [...(defs.get(`${name}.${e[1]}`) ?? []), [e[2]!]]);
+      if (ALG_ONLY.test(e[2]!)) append(defs, `${name}.${e[1]}`, [e[2]!]);
     }
   }
 }
@@ -170,13 +170,13 @@ if (!includeTests) {
           else if (seg !== '.' && seg !== '') parts.push(seg);
         }
         const key = stem(parts.join('/'));
-        byPath.set(key, [...(byPath.get(key) ?? []), importer]);
+        append(byPath, key, importer);
       } else {
         const alias = /^(?:[@~]\/|#\/?|src\/)(.+)$/.exec(spec);
         if (alias) {
           const rest = stem(alias[1]!);
           const last = rest.replace(/^.*\//, '');
-          aliased.set(last, [...(aliased.get(last) ?? []), { importer, rest }]);
+          append(aliased, last, { importer, rest });
         }
       }
     }
@@ -228,6 +228,9 @@ const forwarderNames = forwarders.size ? new RegExp(`\\b(?:${[...forwarders.keys
 // Cheap pre-filter: words that any file worth reading contains, including every library name.
 const PREFILTER = new RegExp(['jwt', 'jose', 'jwks', 'cookie', 'oidc', ...Object.keys(CAPABILITIES).map((l) => l.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'))].join('|'), 'i');
 
+// A JWS signed or checked by hand need not contain any of those words.
+const handWritten = (text: string) => /\balg\b/.test(text) && /\b(?:sign|verify|createSign|createVerify|createHmac)\s?\(/.test(text);
+
 const sites: Site[] = [];
 const cookies: CookieUse[] = [];
 const unread: UnreadUse[] = [];
@@ -241,7 +244,7 @@ for (const file of walked.sources) {
   if (skipped(rel(file))) continue;
   const text = texts.get(file)!;
   // Cheap pre-filter: skip files that cannot contain anything we look for.
-  if (!PREFILTER.test(text) && !forwarderNames?.test(text)) continue;
+  if (!PREFILTER.test(text) && !forwarderNames?.test(text) && !handWritten(text)) continue;
   const a = reading(file, () => analyzeFile(rel(file), text, globals, forwarders));
   if (a.libraries.size) filesWithJwt++;
   a.libraries.forEach((l) => {
@@ -892,8 +895,9 @@ if (gateResult && !asJson) {
   console.log('');
   console.log(`STAGE GATE  ${g.stage}, target ${g.target}${wanted.length ? `, package ${wanted.join(', ')}` : ''}: ${!g.passed ? 'FAIL' : g.applicable ? 'PASS' : 'NOT APPLICABLE'}`);
   const failing = g.unverified.filter((u) => u.fails);
-  if (!g.applicable && failing.length) console.log("  No public-key JWT site was read, but some of the project's own sites could not be read, so it cannot pass.");
-  else if (!g.applicable) console.log('  No public-key JWT site was read, so the stage conditions have nothing to check.');
+  if (!g.applicable && failing.length) console.log("  No public-key JWT site of the project's own was read, but some sites could not be read, so it cannot pass.");
+  else if (!g.applicable && !g.passed) console.log("  No public-key JWT site of the project's own was read; it fails on what its libraries or runtime cannot do.");
+  else if (!g.applicable) console.log("  No public-key JWT site of the project's own was read, so the stage conditions have nothing to check.");
   for (const v of g.violations) console.log(`  ${v.invariant} [${v.rule}] ${v.where}\n      ${v.message}`);
   if (g.external.length) {
     console.log(`  Waiting on another party (${g.external.length}), not held to this stage:`);

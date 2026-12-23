@@ -31,7 +31,7 @@ names (`sign`, `verify`) that collide with the libraries' own. More than half of
 their algorithm from something outside the code, which no amount of call following reaches.
 
 For those, the project file says what the deployment uses: `"sites"` in `pq-migration.json`, with a
-reason (README, "Project file"). The report's "algorithms-not-readable" warning and the gate's
+reason (`docs/checker.md`, "Project file"). The report's "algorithms-not-readable" warning and the gate's
 "Not judged" list now point there.
 
 Reading schema enums (zod, TypeScript unions, type guards) would bound five of the twelve, but a

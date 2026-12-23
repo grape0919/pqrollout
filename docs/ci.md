@@ -38,7 +38,7 @@ npx pqrollout check . --write-baseline pq-baseline.json
 
 A site of the project's own whose algorithms cannot be read from the code fails the job. Where the
 algorithms come from configuration or a caller and you know the value, declare it under `sites` in
-`pq-migration.json` with the reason (see the README, "Project file"). The gate then judges those
+`pq-migration.json` with the reason (see `checker.md`, "Project file"). The gate then judges those
 sites on the declared algorithms and lists them separately, and a declaration that no longer
 matches a site shows up as a warning. While you work through them, `"allowUnjudged": true` (or
 `--allow-unjudged`) lets them through; the output says it did.

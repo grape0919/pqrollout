@@ -111,15 +111,15 @@ test('a written baseline fits its schema, and an older one without schemaVersion
 });
 
 // ---- project files ----
-test('the README examples of both project files fit their schemas', () => {
-  const readme = readFileSync('README.md', 'utf8');
+test('the documented examples of both project files fit their schemas', () => {
+  const readme = readFileSync('docs/checker.md', 'utf8');
   const block = (after: string) => {
     const at = readme.indexOf(after);
     assert.ok(at >= 0, after);
     return JSON.parse(/```json\n([\s\S]*?)```/.exec(readme.slice(at))![1]!) as unknown;
   };
-  ok(block('#### Project file'), 'pq-migration.schema.json', 'README pq-migration.json');
-  ok(block('### Several services together'), 'pq-fleet.schema.json', 'README pq-fleet.json');
+  ok(block('### Project file'), 'pq-migration.schema.json', 'docs/checker.md pq-migration.json');
+  ok(block('## Several services together'), 'pq-fleet.schema.json', 'docs/checker.md pq-fleet.json');
 });
 
 test('a misspelt or mistyped setting stops check and fleet with exit code 2', () => {
