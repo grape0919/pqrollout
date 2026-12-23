@@ -32,18 +32,9 @@ That is `fixtures/sample-app` in this repository.
 
 ## Try it
 
-Not on npm yet, so build it once:
+In the project to check:
 
 ```
-git clone https://github.com/grape0919/pqrollout.git && cd pqrollout
-npm ci
-npm pack                                             # builds, then writes pqrollout-0.0.1.tgz
-```
-
-Then, in the project to check:
-
-```
-npm install --no-save <path>/pqrollout-0.0.1.tgz
 npx pqrollout check .                                # what is in the way
 npx pqrollout check . --stage accept-new             # gate: exit 1 when the stage is not met
 npx pqrollout fleet --issuer services/auth --verifier services/orders

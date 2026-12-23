@@ -9,7 +9,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -117,4 +117,10 @@ test('check: the project file is checked against the schema shipped in the packa
 test('probe: an unreachable issuer is a read error (exit 2), not a crash', () => {
   const r = cli('probe', 'http://127.0.0.1:9/');
   assert.equal(r.code, 2, r.out + r.err);
+});
+
+test('the installed command knows its own version', () => {
+  const r = cli('--version');
+  assert.equal(r.code, 0);
+  assert.equal(r.out.trim(), JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')).version);
 });

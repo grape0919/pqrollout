@@ -4,11 +4,12 @@ What changes in the stable interface (see "What is stable" in the README): comma
 exit codes, the keys of the project files, the fields of the JSON output and the rule ids. Before
 1.0, a change that breaks any of them raises the minor version and is listed under **Breaking**.
 
-## Unreleased
+## 0.1.0
 
-Not published yet. This is the first version with a stated interface.
+The first version on npm, and the first with a stated interface.
 
 ### Added
+- `pqrollout --version`.
 - `schema/`: JSON Schemas for `pq-migration.json`, `pq-fleet.json`, the baseline file and the
   JSON output of `check`, `fleet` and `probe`, shipped in the package.
 - `schemaVersion: 1` in the JSON output of all three commands and in baselines written from now on.

@@ -3,6 +3,8 @@
 //   check <dir>     read a project; with --stage, gate it (exit 1 when not met)
 //   fleet ...       judge an issuer and the services that verify its tokens
 //   probe <url>     read what a running issuer publishes
+import { readFileSync } from 'node:fs';
+
 const COMMANDS: Record<string, string> = {
   check: './detect/cli',
   detect: './detect/cli',
@@ -18,6 +20,7 @@ const HELP = `pqrollout: check how ready JWT handling is for a move to ML-DSA (R
                          [--stage <stage>] [--strict | --allow-unjudged] [--json] [--config pq-fleet.json]
   pqrollout probe <issuer URL> [--expect classical|published|advertised|target-only] [--json]
   pqrollout probe <JWKS URL> --jwks
+  pqrollout --version
 
 Exit codes: 0 ok, 1 conditions not met, 2 usage or read error.`;
 
@@ -25,6 +28,11 @@ const command = process.argv[2];
 if (!command || command === '--help' || command === '-h' || command === 'help') {
   console.log(HELP);
   process.exit(command ? 0 : 2);
+}
+if (command === '--version' || command === '-v') {
+  // package.json is one level up from both src/ and dist/.
+  console.log(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
+  process.exit(0);
 }
 const target = COMMANDS[command];
 if (!target) {

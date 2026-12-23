@@ -3,8 +3,8 @@
 The tool needs Node.js 20 or later and nothing else. It does not need the project's dependencies
 installed, and it runs no project code.
 
-The package is not published yet, so these examples install it from a
-checkout or a packed tarball. Replace that line once it is on a registry.
+Name the version, as below: before 1.0 a new version can change verdicts, and a gate should not change
+its answer on its own. The shorter `npx pqrollout` in the later examples stands for the same command.
 
 ## A single service
 
@@ -25,8 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm install --no-save ./tools/pqrollout-0.0.1.tgz
-      - run: npx pqrollout check .
+      - run: npx --yes pqrollout@0.1.0 check .
 ```
 
 The job fails when the code does not meet the declared stage, or when it moves backwards relative
@@ -72,7 +71,7 @@ In a repository that can see every service (a monorepo, or a job that checks the
 ```
 
 ```yaml
-      - run: npx pqrollout fleet --config pq-fleet.json --stage accept-new
+      - run: npx --yes pqrollout@0.1.0 fleet --config pq-fleet.json --stage accept-new
 ```
 
 Run this on the issuer's pull requests in particular: it fails a change that makes the issuer sign
@@ -82,7 +81,7 @@ not published the key.
 ## A running issuer
 
 ```yaml
-      - run: npx pqrollout probe https://auth.example.com --expect advertised
+      - run: npx --yes pqrollout@0.1.0 probe https://auth.example.com --expect advertised
 ```
 
 Sends two unauthenticated GET requests. Useful as a scheduled job, to notice when an identity

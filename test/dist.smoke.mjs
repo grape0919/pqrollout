@@ -136,3 +136,9 @@ test('fleet: a running issuer that still publishes only classical keys holds the
   const j = JSON.parse(r.out);
   assert.notEqual(j.reached, 'emit-new');
 });
+
+test('--version prints the version in package.json', () => {
+  const r = run('--version');
+  assert.equal(r.code, 0);
+  assert.equal(r.out.trim(), JSON.parse(readFileSync('package.json', 'utf8')).version);
+});

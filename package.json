@@ -1,7 +1,6 @@
 {
   "name": "pqrollout",
-  "version": "0.0.1",
-  "private": true,
+  "version": "0.1.0",
   "description": "Checks how ready JWT handling is for a move to ML-DSA, stage by stage. Experimental.",
   "license": "Apache-2.0",
   "author": "grape0919 <red.bridge.kim.dev@gmail.com>",
