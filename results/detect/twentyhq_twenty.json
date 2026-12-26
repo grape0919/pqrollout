@@ -4,10 +4,10 @@
     "root": "twentyhq_twenty",
     "filesScanned": 33862,
     "filesWithJwt": 19,
-    "sites": 11,
+    "sites": 13,
     "byClass": {
       "hmac": 1,
-      "asymmetric": 8,
+      "asymmetric": 10,
       "pqReady": 0,
       "noAllowlist": 0,
       "unresolved": 1,
@@ -16,7 +16,7 @@
     },
     "declared": 0,
     "cookies": 2,
-    "verdict": "Not ready to accept ML-DSA tokens. Resolve the blockers before the issuer changes its signing algorithm. openid-client also signs or verifies tokens in calls that are not read; this verdict does not cover it."
+    "verdict": "Not ready to accept ML-DSA tokens. Resolve the blockers before the issuer changes its signing algorithm. openid-client also signs or verifies tokens in calls that are not read; this verdict does not cover it. One source file over 1 MB (packages/twenty-server/src/engine/metadata-modules/front-component/constants/seed-project/show-notification/index.mjs) was not read; this verdict does not cover it."
   },
   "packages": [
     {
@@ -45,9 +45,9 @@
     },
     {
       "package": "packages/twenty-server",
-      "sites": 7,
+      "sites": 9,
       "byClass": {
-        "asymmetric": 4,
+        "asymmetric": 6,
         "inherited": 1,
         "unresolved": 1,
         "hmac": 1
@@ -748,6 +748,15 @@
       ]
     },
     {
+      "level": "warning",
+      "rule": "file-too-large",
+      "where": "packages/twenty-server/src/engine/metadata-modules/front-component/constants/seed-project/show-notification/index.mjs",
+      "message": "Not judged: the file is over 1 MB and was not read; it names a JWT library. Check it by hand.",
+      "packages": [
+        "packages/twenty-server"
+      ]
+    },
+    {
       "level": "info",
       "rule": "classical-signer",
       "where": "packages/twenty-apps/public/google-chat/src/logic-functions/utils/get-google-chat-access-token-or-throw.ts:26",
@@ -786,6 +795,12 @@
     {
       "level": "info",
       "rule": "classical-verifier",
+      "where": "packages/twenty-server/src/engine/core-modules/enterprise/utils/verify-enterprise-jwt.util.ts:43",
+      "message": "node:crypto (hand-written JWS) uses RS256. This is a consumer that the migration has to move."
+    },
+    {
+      "level": "info",
+      "rule": "classical-verifier",
       "where": "packages/twenty-server/src/engine/core-modules/jwt/jwt.module.ts:21",
       "message": "JwtModule.registerAsync uses HS256, ES256. This is a consumer that the migration has to move."
     },
@@ -800,6 +815,12 @@
       "rule": "algorithms-not-readable",
       "where": "packages/twenty-server/src/engine/core-modules/jwt/services/jwt-wrapper.service.ts:147",
       "message": "jsonwebtoken.verify: algorithm list has an entry that is not a literal: algorithm. The algorithms could not be read from the code. If you know the value in use, declare it under \"sites\" in pq-migration.json."
+    },
+    {
+      "level": "info",
+      "rule": "classical-verifier",
+      "where": "packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/verify-egress-proxy-token.util.ts:43",
+      "message": "node:crypto (hand-written JWS) uses EdDSA. This is a consumer that the migration has to move."
     },
     {
       "level": "warning",
@@ -900,6 +921,20 @@
       "key": "jwks"
     },
     {
+      "file": "packages/twenty-server/src/engine/core-modules/enterprise/utils/verify-enterprise-jwt.util.ts",
+      "line": 43,
+      "library": "node:crypto",
+      "role": "verify",
+      "api": "node:crypto (hand-written JWS)",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "RS256"
+        ]
+      },
+      "key": "public-key"
+    },
+    {
       "file": "packages/twenty-server/src/engine/core-modules/jwt/jwt.module.ts",
       "line": 21,
       "library": "@nestjs/jwt",
@@ -965,6 +1000,20 @@
         ]
       },
       "key": "secret"
+    },
+    {
+      "file": "packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/verify-egress-proxy-token.util.ts",
+      "line": 43,
+      "library": "node:crypto",
+      "role": "verify",
+      "api": "node:crypto (hand-written JWS)",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "EdDSA"
+        ]
+      },
+      "key": "public-key"
     }
   ],
   "cookies": [

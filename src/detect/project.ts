@@ -1,11 +1,46 @@
 // Project-level facts: source files, library versions, Node.js runtime.
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { JWT_LIBRARIES } from './capabilities.ts';
 
 const SKIP_DIRS = new Set([
   'node_modules', '.git', 'dist', 'build', 'coverage', '.next', 'out', 'vendor', '.turbo', '.cache',
 ]);
+/** Svelte, Vue and Astro files: the code in them, with every other character blanked so that lines keep their numbers. */
+export function scriptOf(file: string, text: string): string {
+  const blank = (s: string) => s.replace(/[^\r\n]/g, ' ');
+  let out = '';
+  let at = 0;
+  const keep = (from: number, to: number) => {
+    out += blank(text.slice(at, from)) + text.slice(from, to);
+    at = to;
+  };
+  if (file.endsWith('.astro')) {
+    const open = /^\s*---\r?\n/.exec(text);
+    const close = open ? text.indexOf('\n---', open[0].length - 1) : -1;
+    if (open && close > 0) keep(open[0].length, close + 1);
+  }
+  // indexOf, not one pattern over the file: an unclosed tag repeated many times would take quadratic time.
+  const lower = text.toLowerCase();
+  for (let i = lower.indexOf('<script', at); i >= 0; i = lower.indexOf('<script', at)) {
+    const from = lower.indexOf('>', i) + 1;
+    const to = from ? lower.indexOf('</script', from) : -1;
+    if (to < 0) break;
+    keep(from, to);
+  }
+  return out + blank(text.slice(at));
+}
+
+/** A command without an extension, `bin/verify`, that starts with `#!/usr/bin/env node`. */
+const isNodeScript = (file: string): boolean => {
+  const fd = openSync(file, 'r');
+  try {
+    const head = Buffer.alloc(80);
+    return /^#![^\n]*\b(node|bun|deno|tsx|ts-node)\b/.test(head.toString('latin1', 0, readSync(fd, head, 0, 80, 0)));
+  } finally {
+    closeSync(fd);
+  }
+};
 const SOURCE_EXT = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 
 export interface Walked {
@@ -14,7 +49,7 @@ export interface Walked {
   dockerfiles: string[];
   /** Rust manifests: the code is not read, but a JWT crate among the dependencies can be named. */
   cargoTomls: string[];
-  /** Svelte, Vue, Astro and MDX files: not read for JWT calls, but what they import is counted. */
+  /** Svelte, Vue, Astro and MDX files: their scripts are read (not those of MDX), and what they import is counted. */
   components: string[];
   /** Source files over MAX_SOURCE_BYTES, which are not read. */
   tooLarge: string[];
@@ -40,6 +75,8 @@ export function walk(root: string): Walked {
         (statSync(full).size < MAX_SOURCE_BYTES ? out.sources : out.tooLarge).push(full);
       } else if (/\.(svelte|vue|astro|mdx)$/.test(entry.name)) {
         if (statSync(full).size < MAX_SOURCE_BYTES) out.components.push(full);
+      } else if (!entry.name.includes('.') && entry.isFile() && statSync(full).size < MAX_SOURCE_BYTES && isNodeScript(full)) {
+        out.sources.push(full);
       }
     }
   };

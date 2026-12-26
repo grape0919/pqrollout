@@ -3,6 +3,7 @@
 // Syntax-only: no type checker, no cross-file resolution.
 import ts from 'typescript';
 import { libraryOf } from './capabilities.ts';
+import { SIGNIFICANT, bareSpecifier, lookup, type Linker, type ModuleExports } from './modules.ts';
 
 export type Algorithms =
   /** `declared`: the reason given in the project file, when the values come from there and not from the code. */
@@ -67,16 +68,12 @@ export interface FileAnalysis {
   libraries: Set<string>;
   /** Libraries imported for a value, not only for types: `import type { JWK } from 'jose'` is not a use. */
   valueImports: Set<string>;
+  /** Packages on no list whose name says that they handle JWTs. */
+  unlisted: Set<string>;
   sites: Site[];
   cookies: CookieUse[];
   unread: UnreadUse[];
 }
-
-// The exports whose use decides what a token is signed or verified with.
-const SIGNIFICANT: Record<string, RegExp> = {
-  jsonwebtoken: /^(sign|verify)$/,
-  jose: /^(jwtVerify|compactVerify|flattenedVerify|generalVerify|SignJWT|CompactSign|FlattenedSign|GeneralSign)$/,
-};
 
 interface Binding {
   library: string;
@@ -156,6 +153,11 @@ export function forwardersIn(file: string, text: string): Map<string, string> {
   return out;
 }
 
+// A package on no list: `some-jwt-verifier`, `@acme/jose`. Not the ones that only decode or convert keys.
+const JWT_NAME = /(^|[^a-z])(jwts?|jws|jose|oidc|jsonwebtoken|json-?web-?tokens?)([^a-z]|$)/i;
+const NOT_A_SIGNER = /^@types\/|decode|jwk-to-pem|eslint|(^|[^a-z])(client|react|vue|browser)([^a-z]|$)/i;
+const SIGNATURE_PACKAGE = /['"](?:npm:)?(?:@noble\/(?:curves|ed25519|secp256k1|ed448)|tweetnacl|node-forge|elliptic|libsodium-wrappers(?:-sumo)?|sodium-native|@oslojs\/crypto|@stablelib\/ed25519)(?:[\/@][^'"\n]*)?['"]/;
+const TOKENISH = /jwt|jws|token|assertion/i;
 /** `sign(data)` given by the caller, `asymmetricSign(...)`, `new SignCommand(...)`; not `Object.assign(`. */
 const SIGNS_ELSEWHERE = /(?<!as|de)sign\w{0,40}\s?\(/i;
 const JWS_NAME = /^(?:(?:HS|RS|PS|ES)(?:256|384|512)|ES256K|EdDSA|Ed25519|Ed448|ML-DSA-(?:44|65|87))$/;
@@ -175,6 +177,7 @@ export function analyzeFile(
   text: string,
   globals: ReadonlyMap<string, string[]> = new Map(),
   forwarders: ReadonlyMap<string, string> = new Map(),
+  link: Linker = { bare: bareSpecifier, exportsOf: () => undefined },
 ): FileAnalysis {
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const bindings = new Map<string, Binding>();
@@ -206,7 +209,40 @@ export function analyzeFile(
       : ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression) ? globals.get(`${n.expression.text}.${n.name.text}`)
         : undefined;
   // A subpath belongs to its package: 'jose/jwt/verify' is jose.
-  const known = (spec: string) => libraryOf(spec) ?? VENDORED.exec(spec)?.[1];
+  const known = (spec: string) => libraryOf(link.bare(spec)) ?? VENDORED.exec(spec)?.[1];
+  const unlisted = new Set<string>();
+  const noteUnlisted = (spec: string) => {
+    const name = /^(@[\w.-]+\/)?[\w][\w.-]*/.exec(link.bare(spec))?.[0];
+    if (name && JWT_NAME.test(name) && !NOT_A_SIGNER.test(name)) unlisted.add(name);
+  };
+  // Modules of the project that hand a library on, under the name they were imported by.
+  const namespaces = new Map<string, ModuleExports>();
+  // require('jose') and import('jose'), and those of them whose result was followed.
+  const loads: { call: ts.CallExpression; library: string }[] = [];
+  const accounted = new Set<ts.Node>();
+  const bind = (name: string, b: Binding) => {
+    bindings.set(name, b);
+    libraries.add(b.library);
+    valueImports.add(b.library);
+  };
+  const bindPattern = (pattern: ts.ObjectBindingPattern, library: string) => {
+    for (const el of pattern.elements) {
+      if (!ts.isIdentifier(el.name)) continue;
+      const imported = el.propertyName && (ts.isIdentifier(el.propertyName) || ts.isStringLiteral(el.propertyName)) ? el.propertyName.text : el.name.text;
+      bind(el.name.text, { library, imported });
+    }
+  };
+  /** `require('jose')`, `await import('jose')`, and one member of either. */
+  const loadOf = (e: ts.Expression): { call: ts.Node; library: string; member?: string } | undefined => {
+    const u = unwrap(e);
+    if (ts.isPropertyAccessExpression(u)) {
+      const on = loadOf(u.expression);
+      return on && !on.member ? (u.name.text === 'default' ? on : { ...on, member: u.name.text }) : undefined;
+    }
+    const spec = requireTarget(u);
+    const library = spec && known(spec);
+    return library ? { call: ts.isAwaitExpression(u) ? unwrap(u.expression) : u, library } : undefined;
+  };
   // An import whose names occur only in types (`import { ClientMetadata } from 'openid-client'`
   // without `import type`) loads nothing that is used at run time. Any other occurrence of the
   // name, even an unrelated property of the same name, counts as a use, and so does a name that
@@ -238,6 +274,24 @@ export function analyzeFile(
   const collect = (node: ts.Node) => {
     if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
       const library = known(node.moduleSpecifier.text);
+      if (!library && node.importClause && !node.importClause.isTypeOnly) {
+        const c = node.importClause;
+        const nb = c.namedBindings;
+        const names = [...(c.name ? [c.name.text] : []), ...(nb && ts.isNamespaceImport(nb) ? [nb.name.text] : nb ? nb.elements.filter((e) => !e.isTypeOnly).map((e) => e.name.text) : [])];
+        if (names.some(usedAsValue)) noteUnlisted(node.moduleSpecifier.text);
+        const ex = link.exportsOf(node.moduleSpecifier.text);
+        if (ex) {
+          const whole = c.name && lookup(ex, 'default');
+          if (whole) bind(c.name!.text, whole);
+          if (nb && ts.isNamespaceImport(nb)) namespaces.set(nb.name.text, ex);
+          if (nb && ts.isNamedImports(nb)) {
+            for (const el of nb.elements) {
+              const b = el.isTypeOnly ? undefined : lookup(ex, (el.propertyName ?? el.name).text);
+              if (b && usedAsValue(el.name.text)) bind(el.name.text, b);
+            }
+          }
+        }
+      }
       if (library) {
         libraries.add(library);
         const clause = node.importClause;
@@ -259,24 +313,68 @@ export function analyzeFile(
         }
       }
     }
+    // import jwt = require('jsonwebtoken')
+    if (ts.isImportEqualsDeclaration(node) && !node.isTypeOnly && ts.isExternalModuleReference(node.moduleReference) && ts.isStringLiteral(node.moduleReference.expression)) {
+      const library = known(node.moduleReference.expression.text);
+      if (library) bind(node.name.text, { library, imported: 'default' });
+    }
+    // jose ??= await import('jose');  ({ jwtVerify } = await import('jose'));
+    if (ts.isBinaryExpression(node) && /^(=|\?\?=|\|\|=)$/.test(node.operatorToken.getText(sf))) {
+      const load = loadOf(node.right);
+      const left = unwrap(node.left);
+      if (load && ts.isIdentifier(left)) {
+        bind(left.text, { library: load.library, imported: load.member ?? 'default' });
+        accounted.add(load.call);
+      } else if (load && !load.member && ts.isObjectLiteralExpression(left) && left.properties.every((p) => ts.isShorthandPropertyAssignment(p))) {
+        for (const p of left.properties) if (ts.isShorthandPropertyAssignment(p)) bind(p.name.text, { library: load.library, imported: p.name.text });
+        accounted.add(load.call);
+      }
+    }
+    // import('jose').then(({ jwtVerify }) => ...)
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'then' && node.arguments[0]) {
+      const load = loadOf(node.expression.expression);
+      const then = unwrap(node.arguments[0]);
+      const param = ts.isArrowFunction(then) || ts.isFunctionExpression(then) ? then.parameters[0]?.name : undefined;
+      if (load && !load.member && param && !ts.isArrayBindingPattern(param)) {
+        if (ts.isIdentifier(param)) bind(param.text, { library: load.library, imported: '*' });
+        else bindPattern(param, load.library);
+        accounted.add(load.call);
+      }
+    }
     if (ts.isVariableDeclaration(node) && !node.initializer && ts.isIdentifier(node.name)) uninitialised.add(node.name.text);
     if (ts.isVariableDeclaration(node) && node.initializer) {
       const init = node.initializer;
       // require('x') as typeof import('x') is still require('x').
-      const req = requireTarget(unwrap(init));
-      const library = req && known(req);
-      if (library) {
-        libraries.add(library);
-        valueImports.add(library);
-        if (ts.isIdentifier(node.name)) bindings.set(node.name.text, { library, imported: 'default' });
-        if (ts.isObjectBindingPattern(node.name)) {
+      const load = loadOf(init);
+      const own = load ? undefined : requireTarget(unwrap(init));
+      const ex = own ? link.exportsOf(own) : undefined;
+      const from = unwrap(init);
+      const module = ts.isIdentifier(from) ? bindings.get(from.text) : undefined;
+      if (load) {
+        libraries.add(load.library);
+        valueImports.add(load.library);
+        if (ts.isIdentifier(node.name)) {
+          bind(node.name.text, { library: load.library, imported: load.member ?? 'default' });
+          accounted.add(load.call);
+        }
+        if (ts.isObjectBindingPattern(node.name) && !load.member) {
+          bindPattern(node.name, load.library);
+          accounted.add(load.call);
+        }
+      } else if (ex) {
+        // const { jwt } = require('./tokens'), where ./tokens hands the library on
+        const whole = ex.named.get('=');
+        if (ts.isIdentifier(node.name)) {
+          if (whole) bind(node.name.text, whole);
+          else namespaces.set(node.name.text, ex);
+        } else if (ts.isObjectBindingPattern(node.name)) {
           for (const el of node.name.elements) {
-            if (ts.isIdentifier(el.name)) {
-              const imported = el.propertyName && ts.isIdentifier(el.propertyName) ? el.propertyName.text : el.name.text;
-              bindings.set(el.name.text, { library, imported });
-            }
+            const b = lookup(ex, (el.propertyName ?? el.name).getText(sf));
+            if (b && ts.isIdentifier(el.name)) bind(el.name.text, b);
           }
         }
+      } else if (module && ts.isObjectBindingPattern(node.name) && (module.imported === 'default' || module.imported === '*')) {
+        bindPattern(node.name, module.library); // const { verify } = jwt
       } else if (ts.isIdentifier(node.name)) {
         // const verifyJwt = promisify(jwt.verify)  /  jwt.verify.bind(jwt)  /  jwt.verify
         let target = unwrap(init);
@@ -298,10 +396,12 @@ export function analyzeFile(
     }
     // A library loaded anywhere, e.g. `oauth ??= require('oauth4webapi') as OAuth`, is used
     // even when no binding can be followed.
-    if (ts.isCallExpression(node) && node.arguments[0] && ts.isStringLiteral(node.arguments[0]) &&
-      ((ts.isIdentifier(node.expression) && node.expression.text === 'require') || node.expression.kind === ts.SyntaxKind.ImportKeyword)) {
-      const loaded = known(node.arguments[0].text);
+    const spec = ts.isCallExpression(node) ? requireTarget(node) : undefined;
+    if (spec) {
+      const loaded = known(spec);
+      if (!loaded) noteUnlisted(spec);
       if (loaded) {
+        loads.push({ call: node as ts.CallExpression, library: loaded });
         libraries.add(loaded);
         valueImports.add(loaded);
       }
@@ -328,19 +428,19 @@ export function analyzeFile(
   function requireTarget(e: ts.Expression): string | undefined {
     // const { jwtVerify } = await import('jose')
     if (ts.isAwaitExpression(e)) return requireTarget(e.expression);
-    if (ts.isCallExpression(e) && e.expression.kind === ts.SyntaxKind.ImportKeyword && e.arguments[0] && ts.isStringLiteral(e.arguments[0])) {
-      return e.arguments[0].text;
-    }
-    if (
-      ts.isCallExpression(e) &&
-      ts.isIdentifier(e.expression) &&
-      e.expression.text === 'require' &&
-      e.arguments[0] &&
-      ts.isStringLiteral(e.arguments[0])
-    ) {
-      return e.arguments[0].text;
-    }
-    return undefined;
+    if (!ts.isCallExpression(e) || !e.arguments[0]) return undefined;
+    const by = e.expression;
+    const loads = by.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(by) && (by.text === 'require' || requires(by.text)));
+    if (!loads) return undefined;
+    // const name = 'jose'; await import(name)
+    const spec = ts.isIdentifier(e.arguments[0]) ? constants.get(e.arguments[0].text) : e.arguments[0];
+    return spec && ts.isStringLiteralLike(unwrap(spec)) ? (unwrap(spec) as ts.StringLiteralLike).text : undefined;
+  }
+
+  /** const req = createRequire(import.meta.url) */
+  function requires(name: string): boolean {
+    const made = constants.get(name);
+    return !!made && ts.isCallExpression(made) && /(^|\.)createRequire$/.test(made.expression.getText(sf));
   }
 
   function unwrap(e: ts.Expression): ts.Expression {
@@ -551,6 +651,12 @@ export function analyzeFile(
     return 'unknown';
   }
 
+  /** `x.verify` and `x['verify']`: "verify". */
+  function memberOf(e: ts.Expression): string | undefined {
+    if (ts.isPropertyAccessExpression(e)) return e.name.text;
+    return ts.isElementAccessExpression(e) && ts.isStringLiteralLike(e.argumentExpression) ? e.argumentExpression.text : undefined;
+  }
+
   const push = (
     node: ts.Node,
     library: string,
@@ -589,18 +695,38 @@ export function analyzeFile(
     });
   };
 
-  const bindingOf = (e: ts.Expression): { binding: Binding; member?: string } | undefined => {
+  const bindingOf = (callee: ts.Expression): { binding: Binding; member?: string } | undefined => {
+    const e = unwrap(callee);
     if (ts.isIdentifier(e)) {
       const b = bindings.get(e.text);
       return b ? { binding: b } : undefined;
     }
-    if (ts.isPropertyAccessExpression(e)) {
-      // const jwt = await import('jsonwebtoken'); jwt.default.sign(...)
-      const on = ts.isPropertyAccessExpression(e.expression) && e.expression.name.text === 'default' ? e.expression.expression : e.expression;
-      const b = ts.isIdentifier(on) ? bindings.get(on.text) : undefined;
-      return b ? { binding: b, member: e.name.text } : undefined;
+    const member = memberOf(e);
+    if (!member) return undefined;
+    // const jwt = await import('jsonwebtoken'); jwt.default.sign(...)
+    let on = unwrap((e as ts.PropertyAccessExpression | ts.ElementAccessExpression).expression);
+    if (ts.isPropertyAccessExpression(on) && on.name.text === 'default') on = unwrap(on.expression);
+    if (ts.isIdentifier(on)) {
+      const b = bindings.get(on.text);
+      if (b) return { binding: b, member };
+      const ex = namespaces.get(on.text);
+      const x = ex && lookup(ex, member);
+      if (x) {
+        libraries.add(x.library);
+        valueImports.add(x.library);
+        return { binding: x };
+      }
+      return undefined;
     }
-    return undefined;
+    // require('jsonwebtoken').verify(...), (await import('jose')).jwtVerify(...)
+    const load = loadOf(on);
+    if (load && !load.member) {
+      accounted.add(load.call);
+      return { binding: { library: load.library, imported: '*' }, member };
+    }
+    // tokens.jose.jwtVerify(...), where `tokens` is a module of the project that hands jose on
+    const within = ts.isPropertyAccessExpression(on) ? bindingOf(on) : undefined;
+    return within && !within.member && /^(default|\*)$/.test(within.binding.imported) ? { binding: within.binding, member } : undefined;
   };
 
   const importsAny = (...libs: string[]) => libs.some((l) => libraries.has(l));
@@ -942,18 +1068,24 @@ export function analyzeFile(
         let ref: ts.Expression = n;
         let fn = b.imported;
         if (fn === 'default' || fn === '*') {
-          if (ts.isPropertyAccessExpression(p) && p.expression === n) {
-            ref = p;
-            fn = p.name.text;
+          let up: ts.Node = p;
+          let at: ts.Node = n;
+          while (ts.isParenthesizedExpression(up) || ts.isAsExpression(up) || ts.isNonNullExpression(up) || (ts.isPropertyAccessExpression(up) && up.expression === at && up.name.text === 'default')) [at, up] = [up, up.parent];
+          const member = (ts.isPropertyAccessExpression(up) || ts.isElementAccessExpression(up)) && up.expression === at ? memberOf(up) : undefined;
+          if (member) {
+            ref = up as ts.Expression;
+            fn = member;
+          } else if (ts.isVariableDeclaration(up) && ts.isObjectBindingPattern(up.name)) {
+            fn = ''; // const { verify } = jwt: the names are followed
           } else if (
             (ts.isCallExpression(p) || ts.isNewExpression(p)) && p.expression !== n &&
             ts.isPropertyAccessExpression(p.expression) && /^(bind|call|apply)$/.test(p.expression.name.text)
           ) {
             fn = ''; // jwt.sign.bind(jwt): the receiver, not a use of its own
-          } else if (ts.isCallExpression(p) || ts.isNewExpression(p) || ts.isShorthandPropertyAssignment(p) || ts.isPropertyAssignment(p) || ts.isArrayLiteralExpression(p) || ts.isExportAssignment(p) || (ts.isBinaryExpression(p) && p.right === n)) {
-            fn = '*'; // the module object itself goes somewhere else
+          } else if (ts.isTypeOfExpression(p) || ts.isExpressionStatement(p) || ts.isIfStatement(p) || ts.isPrefixUnaryExpression(p) || (ts.isBinaryExpression(p) && (p.left === n || /^[!=]==?$/.test(p.operatorToken.getText(sf))))) {
+            fn = ''; // a test for the library, or an assignment to the name
           } else {
-            fn = '';
+            fn = '*'; // the module object itself goes somewhere else
           }
         }
         let at: ts.Node = ref;
@@ -964,7 +1096,7 @@ export function analyzeFile(
           const how: UnreadUse['how'] =
             ts.isPropertyAssignment(q) || ts.isShorthandPropertyAssignment(q) || ts.isArrayLiteralExpression(q) || ts.isExportAssignment(q) ? 'handed-out'
               : (ts.isCallExpression(q) || ts.isNewExpression(q)) && q.expression !== at ? 'passed'
-                : ts.isVariableDeclaration(q) || (ts.isBinaryExpression(q) && q.right === at) ? 'stored'
+                : ts.isVariableDeclaration(q) || ts.isPropertyDeclaration(q) || ts.isParameter(q) || (ts.isBinaryExpression(q) && q.right === at) ? 'stored'
                   : 'other';
           unread.push({ file, line: lineOf(at), library: b.library, fn, how, text: q.getText(sf).replace(/\s+/g, ' ').slice(0, 100) });
         }
@@ -973,8 +1105,19 @@ export function analyzeFile(
     ts.forEachChild(n, scan);
   };
   scan(sf);
+  // A library that is loaded in a way none of the above follows.
+  for (const { call, library } of loads) {
+    const significant = SIGNIFICANT[library];
+    if (!significant || accounted.has(call)) continue;
+    let at: ts.Node = call;
+    let fn = '*';
+    while (ts.isParenthesizedExpression(at.parent) || ts.isAsExpression(at.parent) || ts.isAwaitExpression(at.parent) || ts.isNonNullExpression(at.parent)) at = at.parent;
+    if (ts.isPropertyAccessExpression(at.parent) && at.parent.expression === at && !/^(default|then|catch|finally)$/.test(at.parent.name.text)) fn = at.parent.name.text;
+    if (ts.isExpressionStatement(at.parent) || (fn !== '*' && !significant.test(fn))) continue;
+    unread.push({ file, line: lineOf(call), library, fn, how: 'other', text: at.parent.getText(sf).replace(/\s+/g, ' ').slice(0, 100) });
+  }
   handWritten();
-  return { libraries, valueImports, sites, cookies, unread };
+  return { libraries, valueImports, unlisted, sites, cookies, unread };
 
   // ---- JWS written by hand with node:crypto or WebCrypto ----
   // Wiki.js signs `{ alg: 'RS256', typ: 'JWT' }` with crypto.sign and checks `header.alg !== 'RS256'`
@@ -996,6 +1139,17 @@ export function analyzeFile(
         }
       }
     }
+    // const crypto = require('crypto'); const { createVerify } = require('node:crypto')
+    const required = (n: ts.Node): void => {
+      if (ts.isVariableDeclaration(n) && n.initializer && /^(node:)?crypto$/.test(requireTarget(unwrap(n.initializer)) ?? '')) {
+        if (ts.isIdentifier(n.name)) cryptoNames.set(n.name.text, '*');
+        else if (ts.isObjectBindingPattern(n.name)) for (const e of n.name.elements) if (ts.isIdentifier(e.name)) cryptoNames.set(e.name.text, (e.propertyName ?? e.name).getText(sf));
+      }
+      n.forEachChild(required);
+    };
+    if (/\b(?:require|import)\s?\(\s?['"](?:node:)?crypto['"]/.test(text)) required(sf);
+    // Signature code outside node:crypto: p256.verify, nacl.sign.detached.verify, publicKey.verify.
+    const otherCrypto = SIGNATURE_PACKAGE.test(text);
     const SIGN = /^(sign|createSign|createHmac)$/;
     const VERIFY = /^(verify|createVerify|timingSafeEqual)$/;
     let signs = false;
@@ -1005,7 +1159,7 @@ export function analyzeFile(
     const hmacDigests = new Set<string>(); // 'HS256' for createHmac('sha256', ...), '' when not a literal
     const digestOf = (n: ts.CallExpression) => (n.arguments[0] && ts.isStringLiteralLike(n.arguments[0]) ? n.arguments[0].text : '');
     const keyObjects = new Set<string>(); // expressions whose .kty or .crv is read: JWKs, whose `alg` is not a header's
-    let threeParts = false; // const [header, payload, signature] = token.split('.')
+    const takesApart: ts.Node[] = []; // functions with `const [header, payload, signature] = token.split('.')` or the like
     const signsElsewhere = SIGNS_ELSEWHERE.test(text); // the key may be in a KMS
     let splits: ts.Node | undefined; // token.split('.')
     let readsAlg = false; // header.alg, or const { alg } = header
@@ -1023,6 +1177,11 @@ export function analyzeFile(
           // crypto.sign, nodeCrypto.createSign, crypto.subtle.sign, (await import('crypto')).sign
           if (cryptoNames.get(on) === '*' || /(^|\.)crypto$|subtle$|import\(['"](node:)?crypto['"]\)/i.test(on)) name = c.name.text;
         }
+        const called = ts.isIdentifier(c) ? c.text : ts.isPropertyAccessExpression(c) ? c.name.text : '';
+        if (!name && otherCrypto && /^verify/.test(called) && !bindings.has(called)) {
+          verifies = true;
+          publicVerifies.push(n);
+        }
         if (name && SIGN.test(name)) {
           signs = true;
           if (name !== 'createHmac') hmacOnly = false;
@@ -1030,13 +1189,26 @@ export function analyzeFile(
         }
         if (name && VERIFY.test(name)) {
           verifies = true;
-          if (name !== 'timingSafeEqual') publicVerifies.push(n);
+          // subtle.verify('HMAC', ...) checks a shared secret, a webhook's as a rule.
+          const hmac = /subtle$/.test((c as ts.PropertyAccessExpression).expression?.getText(sf) ?? '') && !!n.arguments[0] && /^(?:['"`]HMAC['"`]$|\{[^}]*['"`]HMAC['"`])/i.test((resolve(n.arguments[0]) ?? n.arguments[0]).getText(sf));
+          if (name !== 'timingSafeEqual' && !hmac) publicVerifies.push(n);
         }
-        if (ts.isPropertyAccessExpression(c) && c.name.text === 'split' && n.arguments[0] && ts.isStringLiteral(n.arguments[0]) && n.arguments[0].text === '.') {
+        if (ts.isPropertyAccessExpression(c) && c.name.text === 'split' && n.arguments[0] && ((ts.isStringLiteralLike(n.arguments[0]) && n.arguments[0].text === '.') || n.arguments[0].getText(sf) === '/\\./')) {
           splits ??= n;
           let up = n.parent;
           while (ts.isParenthesizedExpression(up) || ts.isAsExpression(up)) up = up.parent;
-          if (ts.isVariableDeclaration(up) && ts.isArrayBindingPattern(up.name) && up.name.elements.length === 3) threeParts = true;
+          const into = ts.isVariableDeclaration(up) ? up.name : undefined;
+          const three =
+            (into && ts.isArrayBindingPattern(into) && into.elements.length === 3) ||
+            (into && ts.isIdentifier(into) && new RegExp(`\\b${into.text}(?:!|\\?\\.)?\\[2\\]`).test(enclosing(n).getText(sf)));
+          if (three || TOKENISH.test(c.expression.getText(sf))) takesApart.push(enclosing(n));
+        }
+        if (ts.isPropertyAccessExpression(c) && c.name.text === 'lastIndexOf' && n.arguments[0] && ts.isStringLiteralLike(n.arguments[0]) && n.arguments[0].text === '.' && TOKENISH.test(c.expression.getText(sf))) takesApart.push(enclosing(n));
+        // /^(.+)\.([\w-]+)$/.exec(token), token.match(/^(.+)\.(.+)$/)
+        if (ts.isPropertyAccessExpression(c) && /^(exec|match)$/.test(c.name.text) && n.arguments[0]) {
+          const [pattern, on] = c.name.text === 'exec' ? [c.expression, n.arguments[0]] : [n.arguments[0], c.expression];
+          const p = resolve(pattern) ?? pattern;
+          if (ts.isRegularExpressionLiteral(p) && p.text.includes('\\.') && TOKENISH.test(on.getText(sf))) takesApart.push(enclosing(n));
         }
         if (isHeaderAlgCall(n)) readsAlg = true;
       }
@@ -1165,16 +1337,31 @@ export function analyzeFile(
       const algorithms: Algorithms = { kind: 'literal', values };
       push(first, 'node:crypto', 'verify', 'node:crypto (hand-written JWS)', algorithms, keyFor(algorithms));
     }
-    if (!publicVerifies.length || !splits || sites.some((s) => s.role === 'verify' && s.library === 'node:crypto')) return;
-    if (!readsAlg && threeParts && /JSON\.parse/.test(text)) {
-      const digests = publicVerifies.map((v) => /^RSA-SHA-?(256|384|512)$/i.exec(digestOf(v))?.[1]);
-      const algorithms: Algorithms = digests.every(Boolean)
-        ? { kind: 'literal', values: [...new Set(digests.map((d) => `RS${d}`))] }
+    if (!publicVerifies.length || sites.some((s) => s.role === 'verify' && s.library === 'node:crypto')) return;
+    // The token is taken apart where the signature is checked, or the file speaks of JWTs.
+    const aToken =
+      takesApart.some((fn) => publicVerifies.some((v) => v.pos >= fn.pos && v.end <= fn.end)) ||
+      (takesApart.length > 0 && /\bjw[ts]\b/i.test(text)) || /\bsigning_?input\b/i.test(text);
+    if (!readsAlg && aToken) {
+      const named = publicVerifies.map((v) => {
+        const digest = /^(RSA-)?SHA-?(256|384|512)$/i.exec(digestOf(v));
+        if (digest?.[1]) return `RS${digest[2]}`;
+        // crypto.verify('sha256', data, { key, padding: RSA_PKCS1_PADDING }, signature)
+        const padding = digest && /\bRSA_PKCS1_(PSS_)?PADDING\b/.exec(v.getText(sf));
+        if (padding) return `${padding[1] ? 'PS' : 'RS'}${digest[2]}`;
+        // crypto.subtle.verify('Ed25519', key, signature, data)
+        const first = v.arguments[0] && (resolve(v.arguments[0]) ?? v.arguments[0]).getText(sf);
+        if (first && /^(?:['"`]|\{\s*name:\s*['"`])Ed25519['"`]/.test(first)) return 'EdDSA';
+        const curve = first && /^\{(?=[^}]*['"`]ECDSA['"`])[^}]*['"`]SHA-(256|384|512)['"`]/.exec(first);
+        return curve ? `ES${curve[1]}` : undefined;
+      });
+      const algorithms: Algorithms = named.every((x) => x !== undefined)
+        ? { kind: 'literal', values: [...new Set(named)] }
         : { kind: 'unresolved', why: "a token is taken apart and verified by hand, and its header's alg is not checked" };
       push(publicVerifies[0]!, 'node:crypto', 'verify', 'node:crypto (hand-written JWS)', algorithms, algorithms.kind === 'literal' ? 'public-key' : 'unknown');
     }
-    if (readsAlg && !read.length) {
-      push(splits, 'node:crypto', 'verify', 'node:crypto (hand-written JWS)', { kind: 'unresolved', why: "the token header's alg is read, but no list of accepted algorithms could be found" }, 'unknown');
+    if (readsAlg && !read.length && (splits || aToken)) {
+      push(splits ?? publicVerifies[0]!, 'node:crypto', 'verify', 'node:crypto (hand-written JWS)', { kind: 'unresolved', why: "the token header's alg is read, but no list of accepted algorithms could be found" }, 'unknown');
     }
   }
 }

@@ -4,6 +4,31 @@ What changes in the stable interface (see "What is stable" in the README): comma
 exit codes, the keys of the project files, the fields of the JSON output and the rule ids. Before
 1.0, a change that breaks any of them raises the minor version and is listed under **Breaking**.
 
+## 0.2.0
+
+### Breaking
+- The gate fails on a use of jsonwebtoken or jose that it cannot follow (`library-use-not-read`: `jwt.verify` passed to
+  another function, handed out in an object, stored), where it used to list it and pass unless `--strict` was given.
+  Declare the algorithms under `sites` for that file and line, or pass `--allow-unjudged`.
+
+### Fixed
+- Many ways of writing a verifier that the gate passed without a word (63 of 81 small projects written to try it; see
+  `docs/accuracy.md`). **A gate that passed with 0.1.1 may fail now.** Read from now on:
+  - jose and jsonwebtoken reached through an inline `require`, `createRequire`, `import().then`, `(await import()).x`,
+    `import x = require()`, `x ??= await import()`, destructuring from the module object, `jwt['verify']`, a cast, an
+    alias in package.json, `npm:`, `jsr:` and `https:` specifiers, and modules of the project that re-export them;
+  - verifiers written by hand that take the token apart in other ways than `split('.')` into three names, use
+    `require('crypto')`, or check the signature with @noble/curves, tweetnacl, node-forge and similar;
+  - scripts in Vue, Svelte and Astro components, and Node.js commands without a file extension.
+- Hand-written verifiers whose call names the algorithm (`Ed25519`, ECDSA with its hash, `RSA_PKCS1_PADDING`) are read
+  as such, not as unreadable.
+
+### Added
+- hono/jwt, hono/jwk, @elysiajs/jwt, djwt, oslo/jwt, @oslojs/jwt, jwa, passport-azure-ad, express-openid-connect,
+  @auth0/nextjs-auth0, @auth/core and @workos-inc/node are named as libraries whose calls are not read, and so is a
+  dependency on no list whose name says that it handles JWTs.
+- A declaration under `sites` also covers a library use that could not be followed.
+
 ## 0.1.1
 
 ### Fixed

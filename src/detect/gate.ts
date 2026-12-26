@@ -26,7 +26,7 @@ export interface GateInput {
   blockers: { rule: string; where: string; message: string }[];
   baseline?: Baseline;
   /** Library functions referred to but not read as a call: what goes through them is not judged. */
-  unread?: { where: string; reason: string }[];
+  unread?: { where: string; reason: string; fails?: boolean }[];
 }
 
 export interface Baseline {

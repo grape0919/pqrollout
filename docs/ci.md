@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npx --yes pqrollout@0.1.1 check .
+      - run: npx --yes pqrollout@0.2.0 check .
 ```
 
 The job fails when the code does not meet the declared stage, or when it moves backwards relative
@@ -35,7 +35,8 @@ to `pq-baseline.json`. Record a new baseline after a deliberate step forward:
 npx pqrollout check . --write-baseline pq-baseline.json
 ```
 
-A site of the project's own whose algorithms cannot be read from the code fails the job. Where the
+A site of the project's own whose algorithms cannot be read from the code fails the job, and so does a
+`jwt.verify` or `jwtVerify` handed on to where it cannot be followed. Where the
 algorithms come from configuration or a caller and you know the value, declare it under `sites` in
 `pq-migration.json` with the reason (see `checker.md`, "Project file"). The gate then judges those
 sites on the declared algorithms and lists them separately, and a declaration that no longer
@@ -43,7 +44,7 @@ matches a site shows up as a warning. While you work through them, `"allowUnjudg
 `--allow-unjudged`) lets them through; the output says it did.
 
 `--strict` (or `"strict": true`) goes further and fails the job on anything not judged, including
-library calls the tool does not read.
+libraries whose calls the tool does not read.
 
 In a repository with several packages, gate them one at a time so that a service that is behind
 does not fail the job of one that is ready. Run from the repository root and name the package:
@@ -71,7 +72,7 @@ In a repository that can see every service (a monorepo, or a job that checks the
 ```
 
 ```yaml
-      - run: npx --yes pqrollout@0.1.1 fleet --config pq-fleet.json --stage accept-new
+      - run: npx --yes pqrollout@0.2.0 fleet --config pq-fleet.json --stage accept-new
 ```
 
 Run this on the issuer's pull requests in particular: it fails a change that makes the issuer sign
@@ -81,7 +82,7 @@ not published the key.
 ## A running issuer
 
 ```yaml
-      - run: npx --yes pqrollout@0.1.1 probe https://auth.example.com --expect advertised
+      - run: npx --yes pqrollout@0.2.0 probe https://auth.example.com --expect advertised
 ```
 
 Sends two unauthenticated GET requests. Useful as a scheduled job, to notice when an identity

@@ -113,10 +113,17 @@ test('end to end: a warning, and a "not judged" line in the gate', () => {
   assert.deepEqual(out.findings.filter((f) => f.rule === 'library-use-not-read').map((f) => [f.where, f.level]), [['src/tokens.ts:3', 'warning']]);
   assert.deepEqual(out.gate!.unverified.map((u) => u.where), ['src/tokens.ts:3']);
   assert.match(out.gate!.unverified[0]!.reason, /jsonwebtoken verify is passed to another function here/);
-  // Not a failure by itself; --strict counts it.
-  assert.equal(out.gate!.passed, true);
-  const strict = check(root, '--stage', 'accept-new', '--strict');
-  assert.equal(strict.out.gate!.passed, false);
+  // What such a call accepts is unknown, so the gate does not pass it.
+  assert.equal(out.gate!.passed, false);
+  assert.equal(check(root, '--stage', 'accept-new', '--allow-unjudged').out.gate!.passed, true);
+  // Declared in the project file, it is judged like a call that was read.
+  const declared = (algorithms: string[]) => {
+    writeFileSync(join(root, 'pq-migration.json'), JSON.stringify({ sites: [{ file: 'src/tokens.ts', line: 3, algorithms, reason: 'registry.ts passes the list' }] }));
+    return check(root, '--stage', 'accept-new').out;
+  };
+  assert.deepEqual(declared(['HS256']).gate!.unverified, []);
+  assert.equal(declared(['HS256']).gate!.passed, true);
+  assert.equal(declared(['RS256']).gate!.passed, false);
 });
 
 test('a recognised forwarder is not reported: its callers are read instead', () => {

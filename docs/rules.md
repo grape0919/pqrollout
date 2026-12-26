@@ -81,13 +81,14 @@ detector does not read.
 
 #### `library-calls-not-read`
 warning. A library that signs or verifies tokens itself is used, and its calls are not read (for
-example openid-client, google-auth-library, firebase-admin). Check those uses by hand. The gate
-lists them as not judged.
+example openid-client, google-auth-library, firebase-admin), or a dependency on no list has a name that
+says it handles JWTs. Check those uses by hand. The gate lists them as not judged and fails on them only with `--strict`.
 
 #### `library-use-not-read`
 warning. A signing or verifying function of a recognised library is referred to without being
 called in a way the detector reads: handed out in an object, passed to another function, stored.
-The calls made through it are not judged.
+The calls made through it are not judged, so the gate fails until the algorithms are declared
+under `sites` for that file and line, or `--allow-unjudged` is given.
 
 #### `library-declared-unused`
 info. A JWT library is declared as a dependency but no import of it was found.

@@ -58,8 +58,8 @@ only go once nothing signs with it. pqrollout checks one step at a time:
 
 - A service that uses only shared secrets (HS256) is not affected and is reported as not applicable.
 - Tokens of another party (Google, Microsoft, a partner) wait on that party and are listed apart.
-- A site of your own whose algorithms the code does not state fails the gate until you declare them or
-  pass `--allow-unjudged`.
+- Code of your own that signs or verifies in a way the tool cannot read fails the gate until you declare
+  the algorithms or pass `--allow-unjudged`.
 - With `--baseline` a project may not slip back.
 
 Settings go in `pq-migration.json`; the smallest useful one is
@@ -94,8 +94,14 @@ them. **The verdict was right the first time for 32 of the 43.** In the latest c
 ([results/heldout-8.md](results/heldout-8.md), eight projects) version 0.1.0 read 73 of 85 calls correctly, gave seven
 right verdicts and one that was too cautious, and its gate let no unready project through. The calls it missed
 did show five ways to write a classical verifier that the gate of 0.1.0 passes over, and two checks earlier the
-gate passed two projects that were not ready. Those causes are fixed as of 0.1.1; the next unseen project
-may have another.
+gate passed two projects that were not ready. Those causes are fixed as of 0.1.1.
+
+We then wrote 81 small projects that accept classical tokens only, each in a different way, to find what else
+gets past. **Version 0.1.1 passed 63 of the 81 without a word.** Version 0.2.0 fails 60, passes 18 with a
+warning that names the file (libraries it does not read, such as hono/jwt) and stays silent on 3 (directories
+it skips). On 29 more written after those corrections it failed 24, warned on 2 and missed 3, since fixed.
+Real projects seldom use the odd ones among these, but the next unseen project may have another
+([docs/accuracy.md](docs/accuracy.md)).
 
 **No person has checked the labels behind these numbers.** They were made by Claude, the AI model that also
 wrote the tool. Details in [docs/accuracy.md](docs/accuracy.md).
@@ -103,10 +109,12 @@ wrote the tool. Details in [docs/accuracy.md](docs/accuracy.md).
 ## What it does not see
 
 - Languages other than JavaScript and TypeScript (a Rust crate that names a JWT library gets a warning).
-- What openid-client, google-auth-library, firebase-admin and similar libraries verify inside
-  themselves: it names them and does not judge them.
+- What openid-client, google-auth-library, firebase-admin, hono/jwt, @fastify/jwt and similar libraries verify
+  inside themselves: it names them, **passes them** and does not judge them. `--strict` fails on them.
 - Algorithms set in the environment or a database, unless you declare them.
-- Libraries on neither of its lists, and other repositories that verify your tokens.
+- Code in directories named `dist`, `build`, `out`, `coverage` or `vendor`, and in test directories (`test`,
+  `spec`, `e2e` and the like), which it takes for build output, copies and tests.
+- Libraries on neither of its lists whose name does not say JWT, and other repositories that verify your tokens.
 - What is deployed: it reads code.
 
 A pass means that no problem was found in what it could read.

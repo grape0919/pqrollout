@@ -72,7 +72,7 @@
       "required": ["file", "algorithms", "reason"],
       "properties": {
         "file": { "type": "string", "minLength": 1, "description": "the path relative to the project directory, as the report prints it" },
-        "line": { "type": "integer", "minimum": 1, "description": "the line of the site; without it the entry covers every unreadable site in the file" },
+        "line": { "type": "integer", "minimum": 1, "description": "the line of the site; without it the entry covers every unreadable site in the file, or, if there is none, every library use that could not be followed" },
         "api": { "type": "string", "minLength": 1, "description": "the API as the report names it, such as jsonwebtoken.verify" },
         "algorithms": {
           "type": "array",

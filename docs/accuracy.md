@@ -24,13 +24,36 @@ Each row is the first run on a new set, before anything was fixed for it.
 Together: verdicts right the first time for 32 of 43 projects. The aim for 1.0 is two checks in a row
 with no false pass and at least 90% of verdicts right; it has not been met.
 
+## Ways past the gate, tried on purpose
+
+The checks above count what real projects happen to contain. On 2026-12-26 we wrote small projects that accept
+classical public-key tokens only, each in a different way, and asked whether `accept-new` lets them through
+(`test/ways.cases.ts`; `npm test` runs them). These are not rates for real projects: many of the ways are rare.
+
+| set | projects | version | gate fails | passes, names the file | passes in silence |
+|---|---|---|---|---|---|
+| first | 81 | 0.1.1 | 10 | 8 | 63 |
+| first | 81 | 0.2.0 | 60 | 18 | 3 |
+| second, written after the corrections | 29 | 0.1.1 | 4 | 9 | 16 |
+| second | 29 | 0.2.0 before the last fixes | 24 | 2 | 3 |
+| second | 29 | 0.2.0 | 27 | 2 | 0 |
+
+The ones that pass by name use a library whose calls are not read. The three that stay silent keep the verifier in
+`dist`, `vendor` or `spec`. Eighteen projects that should not fail (shared secrets, webhook signatures, decoding only,
+a verifier that is ready) did not. Both sets were written by Claude, which also wrote the detector, so they show the
+ways it thought of. On the 50 public repositories used so far the corrections changed no gate result and no verdict's
+meaning; they added four verifiers that had been missed (two in twenty, one each in openwork and audiobookshelf) and no
+false one. A first version did report two things wrongly, a webhook check in emdash and a path alias in ToolJet;
+both are fixed and tested.
+
 ## The first seven repositories, and what each check changed
 
 Every site in the trial on seven repositories (`docs/checker.md`) was read in its source context (`fixtures/gold/public-repos.json`).
 `npm run gold -- <directory of clones>` runs the current detector on those repositories, at the
 commits the labels were made on, and lists every difference (`results/gold-check.md`). After all
-the changes since the labels were made, the detector still reports all 49 sites, the counts and the
-seven verdicts as labelled (2026-12-18), and `results/detect/` holds its current output. The check
+the changes since the labels were made, the detector still reports all 49 sites labelled at first and the
+seven verdicts (2026-12-26). It also found two the labelling had missed, both hand-written verifiers in
+twenty; they were read in their source and added, which makes 51. And `results/detect/` holds its current output. The check
 needs the clones, so it is not part of `npm test`.
 
 - The first version of the detector got 9 of 47 labels wrong, missed 3 production sites, counted an

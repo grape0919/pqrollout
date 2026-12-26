@@ -1,5 +1,5 @@
 {
-  "note": "Checked on 2026-12-15 by Claude, the AI model that also wrote the detector; no person has checked it: every site below was read in its source context and the recorded algorithms, key kind and verdict agree with the code. A separate pattern search found no JWT call outside tests that is missing from this list. One reviewer, no second opinion.",
+  "note": "Checked on 2026-12-15 by Claude, the AI model that also wrote the detector; no person has checked it: every site below was read in its source context and the recorded algorithms, key kind and verdict agree with the code. A separate pattern search found no JWT call outside tests that is missing from this list; on 2026-12-26 the detector found two it had missed, hand-written verifiers in twentyhq/twenty, and they were read and added. One reviewer, no second opinion.",
   "repositories": [
     {
       "repository": "brocoders/nestjs-boilerplate",
@@ -389,7 +389,7 @@
       "verdict": "Not ready to accept ML-DSA tokens",
       "byClass": {
         "hmac": 1,
-        "asymmetric": 8,
+        "asymmetric": 10,
         "pqReady": 0,
         "noAllowlist": 0,
         "unresolved": 1,
@@ -504,6 +504,26 @@
           "key": "secret",
           "algorithms": [
             "HS256"
+          ]
+        },
+        {
+          "file": "packages/twenty-server/src/engine/core-modules/enterprise/utils/verify-enterprise-jwt.util.ts",
+          "line": 43,
+          "api": "node:crypto (hand-written JWS)",
+          "role": "verify",
+          "key": "public-key",
+          "algorithms": [
+            "RS256"
+          ]
+        },
+        {
+          "file": "packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/verify-egress-proxy-token.util.ts",
+          "line": 43,
+          "api": "node:crypto (hand-written JWS)",
+          "role": "verify",
+          "key": "public-key",
+          "algorithms": [
+            "EdDSA"
           ]
         }
       ]

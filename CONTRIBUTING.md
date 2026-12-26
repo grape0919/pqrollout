@@ -42,7 +42,7 @@ npm run test:install     # packs, installs into an empty project, runs it there 
 
 ### Where it has been run
 
-The 269 source tests pass on Windows 11 and on Linux (Ubuntu 26.04 under WSL2, x64) with Node 24.20. The
+The 277 source tests pass on Windows 11 and on Linux (Ubuntu 26.04 under WSL2, x64) with Node 24.20. The
 13 smoke tests of the built package and the 8 install tests pass on Node 20.20, 22.24, 24.20 and 26.15 on
 both. To run the built package's tests on another runtime: `npx -y node@20 --test test/dist.smoke.mjs`.
 The `matrix`, `signers` and `jose-versions` experiments write identical result files on Windows and Linux;

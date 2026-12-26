@@ -34,12 +34,20 @@ does not touch.
 The detector also says where it went blind. When the code refers to a signing or verifying
 function of jsonwebtoken or jose without calling it in a way it can read (passing `jwt.verify` to
 another function, handing it out in an object, storing it, or passing the whole module on), the
-report warns `library-use-not-read` at that line, and the gate lists it under "not judged", which
-`--strict` counts as a failure. Of the misses found in the checks on unseen repositories, this
+report warns `library-use-not-read` at that line, and the gate fails until the algorithms are declared
+under `sites` for that line or `--allow-unjudged` is given (up to 0.1.1 only `--strict` failed on it). Of the misses found in the checks on unseen repositories, this
 would have flagged the two largest kinds before they were fixed (infisical's wrapper object and
 medusa's `promisify(jwt.verify)`), but not the others: an import the detector did not recognise
 at all (`jose/jwt/verify`, `await import('jose')`) or a file it skipped. It covers a library
-that was recognised and then used in a way that was not read, nothing more. Calls the detector does follow are not reported: `promisify`, `bind`,
+that was recognised and then used in a way that was not read, nothing more.
+
+A library is recognised through `import`, `require` (also one made with `createRequire`), `import()` with or without
+`.then`, `import x = require()`, a name in package.json or deno.json that stands for it
+(`"tokens": "npm:jsonwebtoken@9"`), an address (`npm:jose@5`, `https://esm.sh/jose@5`), and a module of the project
+that passes it on (`export * from 'jose'`, `module.exports = require('jsonwebtoken')`), found by its relative
+path, by the name of a workspace package, or for paths such as `@/lib/jwt` by the end of the path when only one file
+fits. The scripts in Vue, Svelte and Astro components are read, and so are commands without an extension that start with
+`#!/usr/bin/env node`. Calls the detector does follow are not reported: `promisify`, `bind`,
 a plain rename, and a project function or object that only hands out the library's own
 `sign`/`verify`, whose callers are read instead.
 
@@ -50,20 +58,29 @@ aws-jwt-verify, express-oauth2-jwt-bearer and oidc-provider, and so is the key t
 a file that signs, and in a file that verifies a check such as `header.alg !== 'RS256'`, a `switch`
 or a table over algorithm names, or a header schema (`alg: z.literal('RS256')`). A file that takes a
 token apart, reads its `alg` and verifies without any of these is reported as unreadable, and so is
-one that takes it apart and never looks at `alg`, unless the digest names the algorithm (`RSA-SHA256`).
+one that takes it apart and never looks at `alg`, unless the call names the algorithm (`RSA-SHA256`, `sha256` with
+`RSA_PKCS1_PADDING`, WebCrypto's `Ed25519` or ECDSA with its hash). The signature may also be checked with @noble/curves,
+tweetnacl, node-forge, elliptic, libsodium or @oslojs/crypto. "Takes a token apart" means a split at the dots into three
+parts, or a split, `lastIndexOf('.')` or pattern on something called a token, JWT, JWS or assertion; a verifier that
+gets the parts from another file is seen only if it speaks of a signing input or takes something apart itself.
 A header written out for a signature made by a KMS or a function argument counts as a signer. A copy of
-jsonwebtoken or jose under `lib`, `libs`, `vendor` or `third_party` is read as the library; one kept elsewhere is not
+jsonwebtoken or jose under `lib`, `libs`, `vendor` or `third_party` that a file imports is read as the library; one kept elsewhere is not
 recognised.
 Algorithm names held in an exported constant, constant object or string enum anywhere in the
 project (`OAuthSigningAlgorithm.ES256`) are read. Other libraries that sign or verify
 tokens themselves (openid-client, google-auth-library, oauth4webapi, firebase-admin, better-auth,
-@azure/msal-node, koa-jwt, @fastify/jwt and others listed in `src/detect/capabilities.ts`) are
+@azure/msal-node, koa-jwt, @fastify/jwt, hono/jwt and others listed in `src/detect/capabilities.ts`) are
 recognised by their import only: the report warns `library-calls-not-read` with the files that
 import them, the gate lists them under "not judged", and the verdict says it does not cover them.
 Before this, such a library went unnoticed: brocoders/nestjs-boilerplate, which verifies Google ID
 tokens with google-auth-library, was reported as "only HMAC" with nothing more. An import of types
 only is not counted, whether written `import type` or as names used only in types. A library on
-neither list is not seen at all.
+neither list gets the same warning if package.json asks for it and its name contains jwt, jws, jose, oidc or
+json-web-token; any other is not seen at all.
+
+Directories named `dist`, `build`, `out`, `coverage`, `vendor`, `node_modules`, `.next`, `.turbo` and `.cache` are skipped
+without a word, and so are test files and test directories (`test`, `spec`, `e2e` and the like) unless
+`--include-tests` is given.
 
 Only JavaScript and TypeScript are read. A Rust crate in the repository (often a native addon of a
 Node.js service) whose dependencies name a JWT crate such as jsonwebtoken or josekit gets a warning
@@ -83,7 +100,7 @@ steps is listed in one informational finding (`packages-with-jwt-underneath`), l
 project's own workspace packages. That list is long for projects with many integrations (n8n
 imports 16 such packages: cloud SDKs that sign service-account assertions, Microsoft Teams and
 MCP clients) and is not counted by the gate. A package that implements JWTs itself on WebCrypto,
-such as @tsndr/cloudflare-worker-jwt, depends on none of these and is still not seen this way.
+such as @tsndr/cloudflare-worker-jwt, depends on none of these and is noticed only by its name.
 
 When more than one package in the directory handles JWTs, the report adds a BY PACKAGE section with
 one verdict each (public-key, HMAC only, or could not be read), and `--json` carries the same list
@@ -176,14 +193,14 @@ right: logto derives it from the tenant's key.
   records the current state only when the gate passes.
 
 What the gate cannot judge is listed as "not judged". A site of the project's own whose algorithms
-could not be read fails the gate: it may be a verifier that rejects the target, and two projects
+could not be read fails the gate, and so does a use of jsonwebtoken or jose that could not be followed: it may be a verifier that rejects the target, and two projects
 in the sixth check passed that way before this was the rule (`results/heldout-6.md`). On the 34 repositories of the first six checks this
 turned seven passes into failures: two projects that are not ready (backstage, novu), two that use
 HMAC only and need a declaration (nocodb, formbricks), and three whose algorithms are chosen at run
 time. Declare the algorithms in use under `sites` in the project file, or pass `--allow-unjudged` (`"allowUnjudged":
 true`) to let such sites through while adopting the gate. The rest of what is not judged (another
 party's sites, a file over 1 MB, a verifier with no allowlist before `reject-old`, module settings judged at the
-registration, library calls that are not read, Rust) fails only with `--strict`, which counts
+registration, libraries whose calls are not read, Rust) fails only with `--strict`, which counts
 everything not judged. HMAC-only projects are reported as not applicable. `fixtures/stages/` holds one small
 project per stage and `test/gate.test.ts` checks each against every stage.
 
