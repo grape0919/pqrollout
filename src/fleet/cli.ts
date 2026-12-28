@@ -66,6 +66,7 @@ const detectCli = fileURLToPath(new URL(`../detect/cli${import.meta.url.endsWith
 interface Report {
   gate: GateResult;
   sites: Site[];
+  summary: { filesScanned: number };
 }
 function read(dir: string): Report {
   // reject-old applies every rule, so one run yields all the facts needed.
@@ -97,10 +98,27 @@ interface Member {
   unverified: number;
   /** Of those, sites of its own whose algorithms could not be read: they keep it from counting as ready. */
   unjudgedFailing: number;
+  /**
+   * Set for a service named as a verifier in which no verifier of the issuer's tokens was found:
+   * nothing is known about it, which is not the same as being ready.
+   */
+  verifierNotFound?: string;
+}
+
+/** Why no verifier was found, as far as it can be told. */
+function whyNotFound(gate: GateResult, sites: Site[], filesScanned: number): string {
+  const failing = gate.unverified.find((u) => u.fails);
+  if (failing?.where === '(project)' || (filesScanned === 0 && !gate.unverified.length)) return 'it has no JavaScript or TypeScript file, and nothing else is read';
+  if (failing) return `its code could not be read (${failing.where}: ${failing.reason})`;
+  if (gate.unverified.length) return `what it uses is not read (${gate.unverified[0]!.where}: ${gate.unverified[0]!.reason})`;
+  const others = gate.external.filter((x) => x.role !== 'sign');
+  if (others.length) return `the verifiers read in it take tokens of another party (${[...new Set(others.map((x) => x.issuer))].join(', ')})`;
+  if (sites.some((s) => s.role !== 'sign' && s.role !== 'issue')) return 'only shared-secret (HMAC) verification was read in it';
+  return 'no code that verifies a JWT was read in it';
 }
 
 function member(dir: string, role: Member['role']): Member {
-  const { gate, sites } = read(dir);
+  const { gate, sites, summary } = read(dir);
   const own = (s: Site) => !gate.external.some((x) => x.where === `${s.file}:${s.line}`);
   const literal = (s: Site) => (s.algorithms.kind === 'literal' ? s.algorithms.values : undefined);
   const signers = sites.filter((s) => s.role === 'sign' && own(s) && literal(s)?.some((a) => classifyAlg(a) !== 'hmac'));
@@ -119,6 +137,7 @@ function member(dir: string, role: Member['role']): Member {
     reasons,
     unverified: gate.unverified.length,
     unjudgedFailing: gate.unverified.filter((u) => u.fails).length,
+    ...(role === 'verifier' && gate.publicKeyVerifiers === 0 ? { verifierNotFound: whyNotFound(gate, sites, summary.filesScanned) } : {}),
   };
 }
 
@@ -172,7 +191,7 @@ if (issuer.signsOld) {
 
 // ---- stage reached by the group as a whole ----
 // What was not judged: with --strict all of it counts, by default the member's own unreadable sites.
-const unjudged = (m: Member) => (strict ? m.unverified : m.unjudgedFailing) > 0;
+const unjudged = (m: Member) => (strict ? m.unverified : m.unjudgedFailing) > 0 || (m.verifierNotFound !== undefined && !allowUnjudged);
 const notReady = (m: Member) => !m.acceptsNew || unjudged(m);
 const allAccept = consumers.every((m) => !notReady(m));
 // What is deployed bounds the stage: code that signs with the target does not count until the key is out.
@@ -189,7 +208,10 @@ else if (drift.length) next = 'Resolve the difference between code and the runni
 else if (reached === 'not started') next = `Blocked before accept-new by: ${consumers.filter(notReady).map((m) => m.name).join(', ')}. The issuer must keep signing with the classical algorithm.`;
 else if (reached === 'accept-new') {
   const wait = live?.jwksMaxAge !== undefined ? `${live.jwksMaxAge} s (the JWKS cache lifetime)` : 'as long as verifiers cache the JWKS';
-  next = `Every verifier accepts ${target}. `;
+  const unknown = verifiers.filter((m) => m.verifierNotFound !== undefined).map((m) => m.name);
+  next = unknown.length
+    ? `Every verifier that was read accepts ${target}; nothing is known about ${unknown.join(', ')}. Check ${unknown.length > 1 ? 'them' : 'it'} by hand first. `
+    : `Every verifier accepts ${target}. `;
   if (!live) next += `The issuer (${issuer.name}) can switch its signing algorithm once its ${target} key has been published for ${wait}.`;
   else if (!live.publishesTarget) next += `The running issuer does not publish a ${target} key yet: publish it, wait ${wait}, then switch the signing algorithm.`;
   else next += `The running issuer already publishes a ${target} key; once it has been out for ${wait}, the signing algorithm can be switched.`;
@@ -215,8 +237,9 @@ if (asJson) {
       continue;
     }
     const na = !m.applicable && m.reasons.length === 0;
+    const cell = (b: boolean) => (m.verifierNotFound !== undefined && b ? 'not found' : na ? 'n/a' : yn(b));
     console.log(
-      m.name.slice(0, 27).padEnd(28) + m.role.padEnd(10) + (na ? 'n/a' : yn(m.acceptsNew)).padEnd(13) + signs.padEnd(12) + (na ? 'n/a' : yn(m.rejectsOld)).padEnd(13) + m.unverified,
+      m.name.slice(0, 27).padEnd(28) + m.role.padEnd(10) + cell(m.acceptsNew).padEnd(13) + signs.padEnd(12) + cell(m.rejectsOld).padEnd(13) + m.unverified,
     );
   }
   console.log('');
@@ -229,6 +252,13 @@ if (asJson) {
     console.log('');
     console.log(`${m.name} cannot accept ${target}:`);
     for (const r of m.reasons.filter((x) => CANNOT_ACCEPT.has(x.rule))) console.log(`  [${r.rule}] ${r.where}`);
+  }
+  const notFound = verifiers.filter((m) => m.verifierNotFound !== undefined);
+  if (notFound.length) {
+    console.log('');
+    console.log(`No verifier of public-key tokens found (${notFound.length})${allowUnjudged ? ', let through by --allow-unjudged' : ''}:`);
+    for (const m of notFound) console.log(`  ${m.name}: ${m.verifierNotFound}`);
+    if (!allowUnjudged) console.log("  Check these by hand. Take a service out of the group if it does not verify this issuer's tokens, or pass --allow-unjudged.");
   }
   if (wanted) console.log(`\nREQUIRED STAGE ${wanted}: ${passed ? 'PASS' : 'FAIL'}`);
 }

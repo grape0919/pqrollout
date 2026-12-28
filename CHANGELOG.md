@@ -4,6 +4,28 @@ What changes in the stable interface (see "What is stable" in the README): comma
 exit codes, the keys of the project files, the fields of the JSON output and the rule ids. Before
 1.0, a change that breaks any of them raises the minor version and is listed under **Breaking**.
 
+## 0.3.0
+
+### Breaking
+- `fleet` no longer counts a service as ready when no verifier of public-key tokens was found in it. **Up to 0.2.0 it
+  did**, for services in another language, without JWT code, with a library whose calls are not read, with HMAC
+  only or with verifiers of another party's tokens only, and said that the issuer could switch. The group now stays before
+  `accept-new` and the service is listed with the reason (`members[].verifierNotFound`), unless `--allow-unjudged` is given.
+- `check --stage` fails on a directory with no JavaScript or TypeScript, where it used to say "not applicable".
+- The gate fails on general JWT libraries whose calls are not read (hono/jwt, hono/jwk, @fastify/jwt, @elysiajs/jwt, koa-jwt,
+  jwt-simple, jws, jwa, node-jose, jsrsasign, njwt, djwt, oslo and others) and on code in another language that depends on a JWT
+  library, until the algorithms are declared or the path is listed under `external`. Both used to need `--strict`.
+
+### Fixed
+- The key of a record parsed from a setting (`JSON.parse(process.env.JWT_SECRET).key`) was taken for a shared secret by its name.
+- An exported constant that hands on a constant of its own file (`export const SIGNING_ALG = ALG`) is followed.
+- Code under `examples/` next to a product no longer decides the verdict and the gate. It is named (`example-code-left-out`).
+
+### Added
+- Go, Python, Java and Kotlin manifests that ask for a JWT library are named, as Rust ones were (`jwt-outside-javascript`).
+- A declaration under `sites` without a `line` covers a file that uses a library whose calls are not read, and a manifest of another language.
+- `gate.publicKeyVerifiers` in the JSON output of `check`: how many verifiers of the project's own public-key tokens were read.
+
 ## 0.2.0
 
 ### Breaking

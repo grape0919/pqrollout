@@ -73,7 +73,7 @@ test('check: a directory that does not exist is a usage error (exit 2)', () => {
 });
 
 test('fleet: the built command finds and runs the built check command', () => {
-  const r = run('fleet', '--json', '--issuer', `${F}/emit-new`, '--verifier', `${F}/accept-new`, '--verifier', `${F}/hmac-only`);
+  const r = run('fleet', '--json', '--issuer', `${F}/emit-new`, '--verifier', `${F}/accept-new`, '--verifier', `${F}/reject-old`);
   assert.equal(r.code, 0, r.err);
   const j = JSON.parse(r.out);
   assert.equal(j.reached, 'emit-new');

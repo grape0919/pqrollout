@@ -89,28 +89,28 @@ Before writing the checker we ran the libraries. Measured on Node 22.24, 24.20 a
 
 ## How far to trust it
 
-It has been run eight times on public projects it had never seen, 43 in all, before being corrected for
-them. **The verdict was right the first time for 32 of the 43.** In the latest check
-([results/heldout-8.md](results/heldout-8.md), eight projects) version 0.1.0 read 73 of 85 calls correctly, gave seven
-right verdicts and one that was too cautious, and its gate let no unready project through. The calls it missed
-did show five ways to write a classical verifier that the gate of 0.1.0 passes over, and two checks earlier the
-gate passed two projects that were not ready. Those causes are fixed as of 0.1.1.
+It has been run nine times on public projects it had never seen, 51 in all, before being corrected for
+them. **The verdict was right the first time for 39 of the 51.** In the latest check
+([results/heldout-9.md](results/heldout-9.md), eight projects) version 0.2.0 read 26 of 30 calls correctly and gave seven
+right verdicts, one of them by accident. Its gate gave one false alarm and **let one unready project through**: that
+project signs its tokens in Rust, which 0.2.0 named and did not hold against it. Trying unusual inputs next to that check showed that `fleet`
+called services ready that it knew nothing about. Both are fixed in 0.3.0; do not use `fleet` of an older version.
 
-We then wrote 81 small projects that accept classical tokens only, each in a different way, to find what else
-gets past. **Version 0.1.1 passed 63 of the 81 without a word.** Version 0.2.0 fails 60, passes 18 with a
-warning that names the file (libraries it does not read, such as hono/jwt) and stays silent on 3 (directories
-it skips). On 29 more written after those corrections it failed 24, warned on 2 and missed 3, since fixed.
-Real projects seldom use the odd ones among these, but the next unseen project may have another
-([docs/accuracy.md](docs/accuracy.md)).
+We also wrote 110 small projects that accept classical tokens only, each in a different way, to find what gets
+past the gate. **Version 0.1.1 passed 79 of them without a word.** Version 0.3.0 fails 102, passes 5 with a
+warning (libraries that check another party's tokens) and stays silent on 3 (directories it skips). The tool has been corrected against these
+110, so this is no forecast: the next unseen project may have another way ([docs/accuracy.md](docs/accuracy.md)).
 
 **No person has checked the labels behind these numbers.** They were made by Claude, the AI model that also
 wrote the tool. Details in [docs/accuracy.md](docs/accuracy.md).
 
 ## What it does not see
 
-- Languages other than JavaScript and TypeScript (a Rust crate that names a JWT library gets a warning).
-- What openid-client, google-auth-library, firebase-admin, hono/jwt, @fastify/jwt and similar libraries verify
-  inside themselves: it names them, **passes them** and does not judge them. `--strict` fails on them.
+- Languages other than JavaScript and TypeScript. Rust, Go, Python, Java and Kotlin manifests that ask for a known JWT library
+  fail the gate until you declare what that code uses; other languages are passed over without a word.
+- What openid-client, google-auth-library, firebase-admin and other libraries that check somebody else's tokens
+  verify inside themselves: it names them, **passes them** and does not judge them. `--strict` fails on them.
+  General JWT libraries it does not read (hono/jwt, @fastify/jwt) fail the gate until you declare them.
 - Algorithms set in the environment or a database, unless you declare them.
 - Code in directories named `dist`, `build`, `out`, `coverage` or `vendor`, and in test directories (`test`,
   `spec`, `e2e` and the like), which it takes for build output, copies and tests.

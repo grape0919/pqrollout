@@ -23,7 +23,8 @@ async function run(cases: Cases) {
   const worker = async () => {
     for (let job; (job = jobs.shift()); ) {
       const { name, files, dir } = job;
-      for (const [path, body] of Object.entries({ 'package.json': { name: 'x' }, '.nvmrc': '24.11\n', ...files })) {
+      // other.js: a project whose only code is in a directory that is skipped would fail for having nothing to read.
+      for (const [path, body] of Object.entries({ 'package.json': { name: 'x' }, '.nvmrc': '24.11\n', 'other.js': 'console.log(1);\n', ...files })) {
         mkdirSync(dirname(join(dir, path)), { recursive: true });
         writeFileSync(join(dir, path), typeof body === 'string' ? body : JSON.stringify(body));
       }
@@ -49,13 +50,13 @@ test('ways of accepting classical tokens only: the gate fails, or at least names
     t.test('the first collection', async () => {
       const got = await run(FIRST);
       assert.deepEqual(got('silent'), [...NOT_SEEN].sort());
-      // Libraries whose calls are not read, and nothing else.
-      assert.deepEqual(got('named').filter((n) => !/^(lib |jsr djwt$)/.test(n)), []);
+      // Libraries that check another party's tokens, and nothing else.
+      assert.deepEqual(got('named'), ['lib @auth/core', 'lib @auth0/nextjs-auth0', 'lib @workos-inc/node', 'lib express-openid-connect', 'lib passport-azure-ad']);
     }),
     t.test('the second collection, written after the corrections', async () => {
       const got = await run(SECOND);
       assert.deepEqual(got('silent'), []);
-      assert.deepEqual(got('named'), ['hand: jsrsasign', 'jwks via koa-jwt']);
+      assert.deepEqual(got('named'), []);
     }),
     t.test('projects that do not accept classical tokens only pass', async () => {
       const got = await run({ ...FIRST_QUIET, ...SECOND_QUIET });

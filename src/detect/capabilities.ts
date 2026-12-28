@@ -20,6 +20,11 @@ export interface Capability {
    * verifies tokens itself in calls the detector does not read.
    */
   calls?: 'read' | 'key-source';
+  /**
+   * A general JWT library whose calls are not read: what goes through it is the project's own, so it
+   * fails the gate until it is declared. Without this, the library checks tokens that another party issues.
+   */
+  own?: boolean;
   /** What the library does with tokens, for a library whose calls are not read. */
   role?: string;
   /**
@@ -201,6 +206,10 @@ const CLIENT = /(^|\/)(client|react|vue|svelte|solid)(\/|$)/;
 CAPABILITIES['better-auth']!.subpaths = { except: CLIENT };
 CAPABILITIES['@better-auth/oauth-provider']!.subpaths = { except: CLIENT };
 CAPABILITIES['next-auth']!.subpaths = { except: CLIENT };
+
+for (const name of ['koa-jwt', '@fastify/jwt', 'jwt-simple', 'jws', 'jwa', 'node-jose', 'jsrsasign', 'njwt', '@tsndr/cloudflare-worker-jwt', 'hono/jwt', 'hono/jwk', '@elysiajs/jwt', '@zaubrik/djwt', 'oslo/jwt', '@oslojs/jwt']) {
+  CAPABILITIES[name]!.own = true;
+}
 
 /** The listed library an import specifier belongs to, if any: 'jose/jwt/verify' is jose. */
 export function libraryOf(spec: string): string | undefined {

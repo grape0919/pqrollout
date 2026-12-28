@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npx --yes pqrollout@0.2.0 check .
+      - run: npx --yes pqrollout@0.3.0 check .
 ```
 
 The job fails when the code does not meet the declared stage, or when it moves backwards relative
@@ -72,7 +72,7 @@ In a repository that can see every service (a monorepo, or a job that checks the
 ```
 
 ```yaml
-      - run: npx --yes pqrollout@0.2.0 fleet --config pq-fleet.json --stage accept-new
+      - run: npx --yes pqrollout@0.3.0 fleet --config pq-fleet.json --stage accept-new
 ```
 
 Run this on the issuer's pull requests in particular: it fails a change that makes the issuer sign
@@ -82,7 +82,7 @@ not published the key.
 ## A running issuer
 
 ```yaml
-      - run: npx --yes pqrollout@0.2.0 probe https://auth.example.com --expect advertised
+      - run: npx --yes pqrollout@0.3.0 probe https://auth.example.com --expect advertised
 ```
 
 Sends two unauthenticated GET requests. Useful as a scheduled job, to notice when an identity
@@ -93,5 +93,5 @@ provider you depend on starts publishing an ML-DSA key.
 | code | meaning |
 |---|---|
 | 0 | conditions met, or not applicable (HMAC only) |
-| 1 | conditions not met, broken state, or mismatch |
+| 1 | conditions not met, broken state, mismatch, code of your own that could not be read, or nothing to read at that path |
 | 2 | usage error, a directory or file that cannot be read, an unreachable issuer, or a failure of the tool |

@@ -51,7 +51,7 @@ test('BROKEN: a verifier dropped the classical algorithm before the issuer switc
 });
 
 test('issuer switched, verifiers still accept both: group is at emit-new', () => {
-  const r = fleet(`${F}/emit-new`, [`${F}/accept-new`, `${F}/hmac-only`]);
+  const r = fleet(`${F}/emit-new`, [`${F}/accept-new`, `${F}/accept-new`]);
   assert.equal(r.reached, 'emit-new');
   assert.deepEqual(r.broken, []);
 });
@@ -80,6 +80,37 @@ test('a verifier with an unreadable site of its own is not counted as ready, unl
   const lenient = fleet(`${F}/accept-new`, [`${F}/accept-new`, dir], '--allow-unjudged');
   assert.equal(lenient.reached, 'accept-new');
 });
+
+// A service named as a verifier in which no verifier was found used to count as ready.
+const service = (files: Record<string, string>, dependencies: Record<string, string> = {}) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pqr-notfound-'));
+  if (Object.keys(dependencies).length) writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'orders', engines: { node: '>=24.7' }, dependencies }));
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+  return dir;
+};
+const SIGNER = "import { SignJWT } from 'jose';\nexport const s = (k: CryptoKey) => new SignJWT({}).setProtectedHeader({ alg: 'ES256' }).sign(k);\n";
+const NOT_FOUND: [string, () => string, RegExp][] = [
+  ['a service in another language', () => service({ 'a.py': "import jwt\njwt.decode(t, k, algorithms=['RS256'])\n" }), /no JavaScript or TypeScript file/],
+  ['a service with no JWT code', () => service({ 'a.ts': 'export const a = 1;\n' }, { express: '5' }), /no code that verifies a JWT/],
+  ['a service that only signs', () => service({ 'a.ts': SIGNER }, { jose: '^6.1.0' }), /no code that verifies a JWT/],
+  ['a library whose calls are not read', () => service({ 'a.ts': "import { jwk } from 'hono/jwk';\nexport const m = jwk({ jwks_uri: 'https://a.example/jwks', alg: ['RS256'] });\n" }, { hono: '^4.0.0' }), /could not be read .*hono\/jwk/],
+  ['a verifier of another party only', () => service({ 'a.ts': "import { jwtVerify, createRemoteJWKSet } from 'jose';\nconst J = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));\nexport const v = (t: string) => jwtVerify(t, J, { issuer: 'https://accounts.google.com', algorithms: ['RS256'] });\n" }, { jose: '^6.1.0' }), /another party \(Google\)/],
+  ['an HMAC-only service', () => `${F}/hmac-only`, /only shared-secret/],
+];
+for (const [name, make, why] of NOT_FOUND) {
+  test(`${name}, named as a verifier, does not count as ready`, () => {
+    const dir = make();
+    const r = fleet(`${F}/accept-new`, [`${F}/accept-new`, dir], '--stage', 'accept-new') as ReturnType<typeof fleet> & { members: { dir: string; verifierNotFound?: string }[] };
+    assert.equal(r.reached, 'not started');
+    assert.equal(r.code, 1);
+    assert.match(r.members.find((m) => m.dir === dir)!.verifierNotFound!, why);
+    assert.equal(r.members.filter((m) => m.verifierNotFound).length, 1);
+    const lenient = fleet(`${F}/accept-new`, [`${F}/accept-new`, dir], '--stage', 'accept-new', '--allow-unjudged');
+    assert.equal(lenient.code, 0);
+    assert.doesNotMatch(lenient.next, /^Every verifier accepts/);
+    assert.match(lenient.next, /nothing is known about/);
+  });
+}
 
 test('missing arguments are a usage error', () => {
   const r = spawnSync(process.execPath, ['src/fleet/cli.ts', '--issuer', `${F}/emit-new`], { encoding: 'utf8' });

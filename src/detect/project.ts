@@ -47,8 +47,8 @@ export interface Walked {
   sources: string[];
   packageJsons: string[];
   dockerfiles: string[];
-  /** Rust manifests: the code is not read, but a JWT crate among the dependencies can be named. */
-  cargoTomls: string[];
+  /** Manifests of other languages: the code is not read, but a JWT library among the dependencies can be named. */
+  otherManifests: string[];
   /** Svelte, Vue, Astro and MDX files: their scripts are read (not those of MDX), and what they import is counted. */
   components: string[];
   /** Source files over MAX_SOURCE_BYTES, which are not read. */
@@ -57,8 +57,65 @@ export interface Walked {
 
 export const MAX_SOURCE_BYTES = 1_000_000;
 
+const OTHER_MANIFEST = /^(Cargo\.toml|go\.mod|pyproject\.toml|Pipfile|requirements[\w.-]*\.txt|pom\.xml|build\.gradle(\.kts)?)$/;
+export type OtherLanguage = 'Rust' | 'Go' | 'Python' | 'Java or Kotlin';
+
+const RUST_JWT = /^(jsonwebtoken|josekit|jwt-simple|jwt-compact|biscuit|frank_jwt|jwt|jws|jose-jwt)$/;
+const GO_JWT = /^\s*(?:require\s+)?((?:github\.com\/(?:golang-jwt\/jwt|dgrijalva\/jwt-go|lestrrat-go\/jwx|go-jose\/go-jose|coreos\/go-oidc|MicahParks\/keyfunc|cristalhq\/jwt)|gopkg\.in\/(?:square|go-jose)\/go-jose)[\w./-]*)\s+v[^\n]*$/;
+const PYTHON_JWT = /^(pyjwt|python-jose|jwcrypto|authlib|joserfc|josepy|djangorestframework-simplejwt|flask-jwt-extended|python-jwt)$/;
+const JAVA_JWT = /\b(io\.jsonwebtoken|java-jwt|nimbus-jose-jwt|jose4j|spring-security-oauth2-jose|spring-security-oauth2-resource-server|spring-boot-starter-oauth2-resource-server|quarkus-smallrye-jwt|smallrye-jwt)\b/g;
+
+/** JWT libraries that a manifest of another language asks for. Only the manifest is read, not the code. */
+export function jwtLibrariesIn(file: string, text: string): { language: OtherLanguage; libraries: string[] } {
+  const found = new Set<string>();
+  const lines = text.split(/\r?\n/);
+  const name = file.replace(/^.*\//, '');
+  if (name === 'Cargo.toml') {
+    let section = '';
+    for (const line of lines) {
+      const header = /^\s*\[([^\]]+)\]/.exec(line);
+      if (header) {
+        section = header[1]!.trim();
+        // [dependencies.jsonwebtoken]
+        const table = /^(?:target\..+\.)?(?:build-)?dependencies\.([\w-]+)$/.exec(section);
+        if (table && RUST_JWT.test(table[1]!) && !section.includes('build-')) found.add(table[1]!);
+        continue;
+      }
+      // Dependencies of this crate, not those of the workspace table or of tests and build scripts.
+      if (!/^(?:target\..+\.)?dependencies$/.test(section)) continue;
+      const dep = /^\s*([\w-]+)\s*=/.exec(line);
+      if (dep && RUST_JWT.test(dep[1]!)) found.add(dep[1]!);
+    }
+    return { language: 'Rust', libraries: [...found].sort() };
+  }
+  if (name === 'go.mod') {
+    for (const line of lines) {
+      const m = line.length < 500 && !line.includes('// indirect') ? GO_JWT.exec(line) : null;
+      if (m) found.add(m[1]!);
+    }
+    return { language: 'Go', libraries: [...found].sort() };
+  }
+  if (name === 'pom.xml' || name.startsWith('build.gradle')) {
+    for (const m of text.matchAll(JAVA_JWT)) found.add(m[1]!);
+    return { language: 'Java or Kotlin', libraries: [...found].sort() };
+  }
+  // Python: `PyJWT[crypto]==2.15.1` on a line of its own, quoted in a list, or `pyjwt = "^2"`.
+  if (!/^requirements.*(dev|test|lint|docs)/i.test(name)) {
+    for (const line of lines) {
+      const m = /^\s*["']?([A-Za-z][\w.-]{0,60})(?:\[[\w, -]{0,60}\])?["']?\s*(?:$|[=<>~!;@,#"'])/.exec(line.slice(0, 200));
+      const lib = m?.[1]!.toLowerCase().replaceAll('_', '-');
+      if (lib && PYTHON_JWT.test(lib)) found.add(m![1]!);
+      // dependencies = ["fastapi", "pyjwt>=2"] on one line
+      if (name === 'pyproject.toml' && /^\s*[\w-]+\s*=\s*\[/.test(line)) {
+        for (const q of line.slice(0, 5000).matchAll(/["']([A-Za-z][\w.-]{0,60})/g)) if (PYTHON_JWT.test(q[1]!.toLowerCase().replaceAll('_', '-'))) found.add(q[1]!);
+      }
+    }
+  }
+  return { language: 'Python', libraries: [...found].sort() };
+}
+
 export function walk(root: string): Walked {
-  const out: Walked = { sources: [], packageJsons: [], dockerfiles: [], cargoTomls: [], components: [], tooLarge: [] };
+  const out: Walked = { sources: [], packageJsons: [], dockerfiles: [], otherManifests: [], components: [], tooLarge: [] };
   const visit = (dir: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const full = join(dir, entry.name);
@@ -67,8 +124,8 @@ export function walk(root: string): Walked {
         if (!SKIP_DIRS.has(entry.name)) visit(full);
       } else if (entry.name === 'package.json') {
         out.packageJsons.push(full);
-      } else if (entry.name === 'Cargo.toml') {
-        out.cargoTomls.push(full);
+      } else if (OTHER_MANIFEST.test(entry.name)) {
+        out.otherManifests.push(full);
       } else if (/^Dockerfile/i.test(entry.name) || /\.dockerfile$/i.test(entry.name)) {
         out.dockerfiles.push(full);
       } else if (SOURCE_EXT.test(entry.name) && !entry.name.endsWith('.d.ts')) {

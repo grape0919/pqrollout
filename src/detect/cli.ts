@@ -12,7 +12,7 @@ import { evaluate, notReadableAdvice, STAGES, toBaseline, type Baseline, type Ga
 import { externalIssuerOf, type IssuerConfig } from './issuers.ts';
 import { aliasesIn, ProjectModules } from './modules.ts';
 import { loadSchema, validate } from '../schema.ts';
-import { declaredLibraries, isTestFile, MAX_SOURCE_BYTES, nodeRuntime, pinApplies, resolveVersion, runtimeHasMlDsa, scriptOf, walk, workspaceAbove, type LibraryVersion } from './project.ts';
+import { declaredLibraries, isTestFile, jwtLibrariesIn, MAX_SOURCE_BYTES, nodeRuntime, pinApplies, resolveVersion, runtimeHasMlDsa, scriptOf, walk, workspaceAbove, type LibraryVersion, type OtherLanguage } from './project.ts';
 
 type Level = 'blocker' | 'warning' | 'info';
 interface Finding {
@@ -95,6 +95,14 @@ const rel = (f: string) => relative(root, f).replaceAll('\\', '/');
 // names defined exactly once are kept, so a lookup cannot pick the wrong one.
 const ALG_TOKEN = /(?:HS|RS|PS|ES)(?:256|384|512)|ES256K|EdDSA|Ed25519|Ed448|ML-DSA-\d\d/;
 const ALG_ONLY = new RegExp(`^(?:${ALG_TOKEN.source}|none)$`);
+/** Names declared once in a file and set to a string there: name -> the literal with its quotes. */
+function stringConstants(text: string): Map<string, string | undefined> {
+  const out = new Map<string, string | undefined>();
+  for (const m of text.matchAll(/^[ \t]*(?:export[ \t]+)?(?:const|let|var)[ \t]+(\w+)\b[^=\n]{0,200}=[ \t]*(['"][^'"\n]+['"])?/gm)) {
+    out.set(m[1]!, out.has(m[1]!) ? undefined : m[2]);
+  }
+  return out;
+}
 // name -> every definition found; each definition is a list of literals and/or
 // references to other constants (resolved below).
 const defs = new Map<string, string[][]>();
@@ -106,8 +114,16 @@ for (const [i, file] of readable.entries()) {
   const text = i < walked.sources.length ? whole : scriptOf(file, whole);
   texts.set(file, text);
   if (!/export\s+(?:const|enum)/.test(text)) continue;
-  for (const m of text.matchAll(/export\s+const\s+(\w+)\s*(?::[^=\n]{1,1000})?=\s*(\[[^\]]{0,2000}\]|['"][^'"\n]+['"]|[A-Za-z_]\w*\.\w+(?=\s*[;\n]))/g)) {
-    const body = m[2]!;
+  let own: Map<string, string | undefined> | undefined;
+  for (const m of text.matchAll(/export\s+const\s+(\w+)\s*(?::[^=\n]{1,1000})?=\s*(\[[^\]]{0,2000}\]|['"][^'"\n]+['"]|[A-Za-z_]\w*(?:\.\w+)?(?=\s*(?:[;\n]|$)))/g)) {
+    let body = m[2]!;
+    // `const ALGORITHM = 'ES256'; export const SIGNING_ALGORITHM = ALGORITHM` (open-pencil)
+    if (/^\w+$/.test(body)) {
+      own ??= stringConstants(text);
+      const literal = own.get(body);
+      if (!literal) continue;
+      body = literal;
+    }
     const parts = body.startsWith('[')
       ? body.slice(1, -1).split(',').map((x) => x.trim()).filter(Boolean)
       : [body];
@@ -205,6 +221,15 @@ if (!includeTests) {
 }
 const skipped = (f: string) => !includeTests && (isTestFile(f) || testSupport.has(f));
 
+// Example projects next to the product (`examples/custom-session-jwt` in keystone) do not say what the
+// product does. They are read, named and left out of the verdict and the gate, unless they are all
+// there is or were asked for with --package.
+const EXAMPLE = /(^|\/)examples?\//;
+const askedFor = flagAll('--package').map((d) => `${d.replaceAll('\\', '/').replace(/^\.\//, '').replace(/\/+$/, '')}/`);
+const besideProduct = !includeTests && readable.some((f) => !skipped(rel(f)) && !EXAMPLE.test(rel(f)));
+const isExample = (f: string) => besideProduct && EXAMPLE.test(f) && !askedFor.some((d) => EXAMPLE.test(d) && f.startsWith(d));
+const exampleFiles: string[] = [];
+
 // The parser and the walk over the tree recurse. Code nested thousands of levels deep ends in a stack
 // overflow; that is input the tool cannot read (exit 2), not a stage that is not met (exit 1).
 function reading<T>(file: string, read: () => T): T {
@@ -274,6 +299,10 @@ for (const file of readable) {
   // Cheap pre-filter: skip files that cannot contain anything we look for.
   if (!PREFILTER.test(text) && !forwarderNames?.test(text) && !handWritten(text) && !linked.test(text) && !aliased?.test(text)) continue;
   const a = reading(file, () => analyzeFile(rel(file), text, globals, forwarders, modules.linker(rel(file))));
+  if (isExample(rel(file))) {
+    if (a.sites.length || a.unread.length || [...a.valueImports].some((l) => CAPABILITIES[l] && !CAPABILITIES[l].calls)) exampleFiles.push(rel(file));
+    continue;
+  }
   // '@entities/oidc.entity' is a path of the project, not a package: no package.json asks for it.
   for (const name of a.unlisted) if (!dependencies.size || dependencies.has(name) || /['"](?:npm:|jsr:|https?:)/.test(text)) append(unlisted, name, rel(file));
   if (a.libraries.size) filesWithJwt++;
@@ -301,7 +330,7 @@ for (let i = unread.length - 1; i >= 0; i--) if (unread[i]!.how === 'handed-out'
 // Large files are mostly bundles and generated code; warning about every one would bury the rest.
 const NAMES_LIBRARY = new RegExp(`['"\`](?:${Object.keys(CAPABILITIES).map((l) => l.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|')})(?:/[\\w./-]{0,100})?['"\`]`);
 const tooLarge = walked.tooLarge
-  .filter((f) => !skipped(rel(f)) && (statSync(f).size > 50 * MAX_SOURCE_BYTES || NAMES_LIBRARY.test(readFileSync(f, 'utf8'))))
+  .filter((f) => !skipped(rel(f)) && !isExample(rel(f)) && (statSync(f).size > 50 * MAX_SOURCE_BYTES || NAMES_LIBRARY.test(readFileSync(f, 'utf8'))))
   .map(rel)
   .sort();
 const tooLargeReason = 'the file is over 1 MB and was not read; it names a JWT library';
@@ -335,6 +364,28 @@ for (const [dir, libs] of declared) {
 const runtime = nodeRuntime(root, walked);
 const findings: Finding[] = [];
 
+// ---- JWT code in other languages ----
+// Only JavaScript and TypeScript are read. A Rust addon of the Node.js service, or a Go or Python
+// service next to it, that depends on a JWT library does its token work out of sight.
+const otherJwt: { file: string; language: OtherLanguage; libraries: string[] }[] = [];
+for (const manifest of walked.otherManifests) {
+  const file = rel(manifest);
+  if (skipped(file) || isExample(file)) continue;
+  const found = jwtLibrariesIn(file, readFileSync(manifest, 'utf8'));
+  if (found.libraries.length) otherJwt.push({ file, ...found });
+}
+const otherLanguages = () => [...new Set(otherJwt.map((x) => x.language))].join(' and ');
+
+/**
+ * Whether what the library handles is the project's own tokens, as far as its purpose tells: a general
+ * JWT library, or a package that is only known by its name. The others check tokens that somebody else issues.
+ */
+const isOwn = (name: string) => CAPABILITIES[name]?.own ?? !CAPABILITIES[name];
+
+/** Whether the project file lists the path as handling another party's tokens. */
+const isForeign = (file: string, name: string) =>
+  externalIssuerOf({ file, line: 1, library: name, role: 'config', api: name, algorithms: { kind: 'not-applicable' }, key: 'unknown' }, config) !== undefined;
+
 // ---- algorithms declared in the project file ----
 // For a site whose algorithms the code does not state (they come from a caller, configuration
 // or the environment), the project file may say what they are and why. The code wins where it
@@ -365,7 +416,21 @@ declarations.forEach((d, i) => {
     declaredSites.push({ site, reason: d.reason.trim() });
     unread.splice(unread.indexOf(u), 1);
   }
-  if (!hits.length && !uses.length) {
+  // A library whose calls are not read, or a manifest of another language: the declaration speaks for the whole file.
+  const whole = d.line === undefined ? [
+    ...[...callsNotRead].filter(([name, files]) => isOwn(name) && files.includes(file)).map(([name]) => name),
+    ...otherJwt.filter((x) => x.file === file).flatMap((x) => x.libraries),
+  ].filter((name) => d.api === undefined || d.api === name) : [];
+  for (const name of whole) {
+    const site: Site = { file, line: 1, library: name, role: 'config', api: name, algorithms: { kind: 'literal', values: [...new Set(d.algorithms)], declared: d.reason.trim() }, key: 'unknown' };
+    sites.push(site);
+    declaredSites.push({ site, reason: d.reason.trim() });
+    const files = callsNotRead.get(name)?.filter((f) => f !== file);
+    if (files?.length) callsNotRead.set(name, files);
+    else callsNotRead.delete(name);
+  }
+  if (whole.length) for (let k = otherJwt.length - 1; k >= 0; k--) if (otherJwt[k]!.file === file) otherJwt.splice(k, 1);
+  if (!hits.length && !uses.length && !whole.length) {
     findings.push({
       level: 'warning',
       rule: 'declaration-unused',
@@ -615,7 +680,7 @@ for (const { pins: group, packages: applies } of badByPackages.values()) {
 if (lowRanges.length) {
   findings.push({ level: 'info', rule: 'runtime-range-allows-old-node', where: list(lowRanges), message: 'The declared range allows Node.js versions without ML-DSA. This is a lower bound, not what actually runs.' });
 }
-if (pins.length === 0 || (unknownPins.length === pins.length && !badPins.length)) {
+if (walked.sources.length > 0 && (pins.length === 0 || (unknownPins.length === pins.length && !badPins.length))) {
   findings.push({ level: onlyHmac ? 'info' : 'warning', rule: 'runtime-unknown', where: unknownPins.length ? list(unknownPins) : '(project)', message: 'Could not tell which Node.js version runs in production. ML-DSA needs 24.7 or later.' });
 }
 
@@ -640,39 +705,21 @@ for (const [name, files] of [...callsNotRead].sort((a, b) => a[0].localeCompare(
     packages: [...new Set(files.map((f) => packageOf(f) || '.'))],
   });
 }
-// ---- rule: JWT code in Rust ----
-// Only JavaScript and TypeScript are read. A Rust crate (often a native addon of the
-// Node.js service) that depends on a JWT library does its token work out of sight.
-const RUST_JWT = /^(jsonwebtoken|josekit|jwt-simple|jwt-compact|biscuit|frank_jwt|jwt|jws|jose-jwt)$/;
-const rustJwt: { file: string; crates: string[] }[] = [];
-for (const manifest of walked.cargoTomls) {
-  const file = rel(manifest);
-  if (skipped(file)) continue;
-  const crates = new Set<string>();
-  let section = '';
-  for (const line of readFileSync(manifest, 'utf8').split(/\r?\n/)) {
-    const header = /^\s*\[([^\]]+)\]/.exec(line);
-    if (header) {
-      section = header[1]!.trim();
-      // [dependencies.jsonwebtoken]
-      const table = /^(?:target\..+\.)?(?:build-)?dependencies\.([\w-]+)$/.exec(section);
-      if (table && RUST_JWT.test(table[1]!) && !section.includes('build-')) crates.add(table[1]!);
-      continue;
-    }
-    // Dependencies of this crate, not those of the workspace table or of tests and build scripts.
-    if (!/^(?:target\..+\.)?dependencies$/.test(section)) continue;
-    const dep = /^\s*([\w-]+)\s*=/.exec(line);
-    if (dep && RUST_JWT.test(dep[1]!)) crates.add(dep[1]!);
-  }
-  if (crates.size) rustJwt.push({ file, crates: [...crates].sort() });
-}
-for (const r of rustJwt) {
+for (const r of otherJwt) {
   findings.push({
     level: 'warning',
     rule: 'jwt-outside-javascript',
     where: r.file,
-    message: `This Rust crate depends on ${r.crates.join(', ')}, a JWT library. Only JavaScript and TypeScript are read, so what the Rust code signs or verifies with is not judged. Check it by hand.`,
+    message: `${r.language} code here depends on ${r.libraries.join(', ')}, a JWT library. Only JavaScript and TypeScript are read, so what the ${r.language} code signs or verifies with is not judged. Check it by hand.`,
     packages: [packageOf(r.file) || '.'],
+  });
+}
+if (exampleFiles.length) {
+  findings.push({
+    level: 'info',
+    rule: 'example-code-left-out',
+    where: `${exampleFiles[0]}${exampleFiles.length > 1 ? ` (+${exampleFiles.length - 1} more)` : ''}`,
+    message: `Example code that handles JWTs is not counted in the verdict or the gate. Run pqrollout on its directory to check it, or use --include-tests to count it.`,
   });
 }
 if (testSupport.size) {
@@ -742,11 +789,15 @@ const classicalOnly = classified.filter(
   (x) => !x.external && x.cls === 'asymmetric' && (x.site.role === 'verify' || x.site.role === 'config') &&
     x.site.algorithms.kind === 'literal' && !x.site.algorithms.values.some((v) => classifyAlg(v) === 'pq'),
 );
+/** A wrong path, or a project in another language that names no JWT library this tool knows. */
+const nothingToRead = walked.sources.length === 0 && !otherJwt.length && !declaredSites.length;
 let verdict: string;
-if (sites.length === 0 && usedLibraries.size === 0 && rustJwt.length) {
-  verdict = 'No JWT handling found in the JavaScript or TypeScript sources, but Rust code here depends on a JWT library and is not read. Readiness is not established.';
+if (sites.length === 0 && usedLibraries.size === 0 && otherJwt.length) {
+  verdict = `No JWT handling found in the JavaScript or TypeScript sources, but ${otherLanguages()} code here depends on a JWT library and is not read. Readiness is not established.`;
 } else if (sites.length === 0 && usedLibraries.size === 0 && !callsNotRead.size) {
-  verdict = 'No JWT handling found in the scanned sources.';
+  verdict = nothingToRead
+    ? 'No JavaScript or TypeScript file was found here, and nothing else is read. This says nothing about the project.'
+    : 'No JWT handling found in the JavaScript and TypeScript files here. Code in other languages is not read.';
 } else if (sites.length === 0 && callsNotRead.size) {
   const names = [...callsNotRead.keys()].sort();
   verdict = `No call site the detector reads was found, but ${names.join(', ')} ${names.length > 1 ? 'sign or verify' : 'signs or verifies'} tokens in calls that are not read. Readiness is not established.`;
@@ -774,8 +825,8 @@ if (callsNotRead.size && sites.length > 0) {
   verdict += ` ${names.join(', ')} also ${names.length > 1 ? 'sign or verify' : 'signs or verifies'} tokens in calls that are not read; this verdict does not cover ${names.length > 1 ? 'them' : 'it'}.`;
 }
 
-if (rustJwt.length && (sites.length > 0 || usedLibraries.size > 0)) {
-  verdict += ` Rust code (${rustJwt.map((r) => r.file).join(', ')}) also depends on a JWT library and is not read; this verdict does not cover it.`;
+if (otherJwt.length && (sites.length > 0 || usedLibraries.size > 0)) {
+  verdict += ` ${otherLanguages()} code (${otherJwt.slice(0, 5).map((r) => r.file).join(', ')}${otherJwt.length > 5 ? ', ...' : ''}) also depends on a JWT library and is not read; this verdict does not cover it.`;
 }
 
 if (tooLarge.length) {
@@ -872,14 +923,20 @@ if (stage) {
         target,
         sites: only ? classified.filter((x) => only.has(packageOf(x.site.file) || '.')) : classified,
         unread: [
+          // A gate that read nothing must not look like one that found nothing wrong.
+          ...(nothingToRead ? [{ where: '(project)', reason: 'no JavaScript or TypeScript file was found under this directory', ...(allowUnjudged ? {} : { fails: true }) }] : []),
           ...[...callsNotRead].flatMap(([name, files]) => {
             const kept = only ? files.filter((f) => only.has(packageOf(f) || '.')) : files;
-            return kept.length ? [{ where: `${kept[0]}${kept.length > 1 ? ` (+${kept.length - 1} more)` : ''}`, reason: notReadReason(name) }] : [];
+            const entry = (list: string[], fails: boolean) => (list.length ? [{ where: `${list[0]}${list.length > 1 ? ` (+${list.length - 1} more)` : ''}`, reason: notReadReason(name), ...(fails ? { fails: true } : {}) }] : []);
+            if (!isOwn(name) || allowUnjudged) return entry(kept, false);
+            const foreign = kept.filter((f) => isForeign(f, name));
+            // One entry per file: each needs its own declaration.
+            return [...kept.filter((f) => !foreign.includes(f)).flatMap((f) => entry([f], true)), ...entry(foreign, false)];
           }),
           ...(only ? unread.filter((u) => only.has(packageOf(u.file) || '.')) : unread).map((u) => ({ where: `${u.file}:${u.line}`, reason: unreadReason(u), ...(allowUnjudged ? {} : { fails: true }) })),
-          ...rustJwt
+          ...otherJwt
             .filter((r) => !only || only.has(packageOf(r.file) || '.'))
-            .map((r) => ({ where: r.file, reason: `Rust code depends on ${r.crates.join(', ')}; it is not read` })),
+            .map((r) => ({ where: r.file, reason: `${r.language} code depends on ${r.libraries.join(', ')}; it is not read`, ...(allowUnjudged || isForeign(r.file, r.libraries[0]!) ? {} : { fails: true }) })),
           ...tooLarge.filter((f) => !only || only.has(packageOf(f) || '.')).map((f) => ({ where: f, reason: tooLargeReason })),
         ],
         blockers: findings.filter(
@@ -944,7 +1001,8 @@ if (gateResult && !asJson) {
   console.log('');
   console.log(`STAGE GATE  ${g.stage}, target ${g.target}${wanted.length ? `, package ${wanted.join(', ')}` : ''}: ${!g.passed ? 'FAIL' : g.applicable ? 'PASS' : 'NOT APPLICABLE'}`);
   const failing = g.unverified.filter((u) => u.fails);
-  if (!g.applicable && failing.length) console.log("  No public-key JWT site of the project's own was read, but some sites could not be read, so it cannot pass.");
+  if (nothingToRead) console.log('  Nothing was read, so there is nothing to judge. Check the path; only JavaScript and TypeScript are read.');
+  else if (!g.applicable && failing.length) console.log("  No public-key JWT site of the project's own was read, but some sites could not be read, so it cannot pass.");
   else if (!g.applicable && !g.passed) console.log("  No public-key JWT site of the project's own was read; it fails on what its libraries or runtime cannot do.");
   else if (!g.applicable) console.log("  No public-key JWT site of the project's own was read, so the stage conditions have nothing to check.");
   for (const v of g.violations) console.log(`  ${v.invariant} [${v.rule}] ${v.where}\n      ${v.message}`);
@@ -956,7 +1014,7 @@ if (gateResult && !asJson) {
     console.log(`  Judged on algorithms from the project file, not the code (${g.declared.length}):`);
     for (const d of g.declared) console.log(`    ${d.where}  ${d.api} ${d.algorithms.join(', ')}  [${d.reason}]`);
   }
-  if (failing.length) {
+  if (failing.length && !nothingToRead) {
     console.log(`  Not judged, failing the gate (${failing.length}): the project's own code that could not be read`);
     for (const u of failing) console.log(`    ${u.where}  ${u.reason}`);
     console.log('    Declare the algorithms in use under "sites" in pq-migration.json, or pass --allow-unjudged to let these through.');
@@ -966,7 +1024,7 @@ if (gateResult && !asJson) {
     console.log(`  Not judged (${rest.length})${strict ? ', counted as failures by --strict' : ''}:`);
     for (const u of rest) console.log(`    ${u.where}  ${u.reason}`);
   }
-  if (allowUnjudged && count('unresolved') + unread.length > 0) console.log("  --allow-unjudged: the project's own unreadable sites are not counted against the gate.");
+  if (allowUnjudged && count('unresolved') + unread.length + otherJwt.length + [...callsNotRead.keys()].filter(isOwn).length > 0) console.log("  --allow-unjudged: the project's own unreadable sites are not counted against the gate.");
   if (gateByPackage) {
     console.log(`  By package (${gateByPackage.length}):`);
     for (const p of gateByPackage) {

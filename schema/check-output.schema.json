@@ -195,11 +195,12 @@
     "gate": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["stage", "target", "applicable", "violations", "unverified", "external", "declared", "passed"],
+      "required": ["stage", "target", "applicable", "publicKeyVerifiers", "violations", "unverified", "external", "declared", "passed"],
       "properties": {
         "stage": { "enum": ["accept-new", "emit-new", "reject-old"] },
         "target": { "enum": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"] },
         "applicable": { "type": "boolean", "description": "Whether any public-key site of the project's own was read." },
+        "publicKeyVerifiers": { "type": "integer", "minimum": 0, "description": "Verifiers of public-key tokens of the project's own that were read." },
         "violations": {
           "type": "array",
           "items": {

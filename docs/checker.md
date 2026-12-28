@@ -82,9 +82,19 @@ Directories named `dist`, `build`, `out`, `coverage`, `vendor`, `node_modules`, 
 without a word, and so are test files and test directories (`test`, `spec`, `e2e` and the like) unless
 `--include-tests` is given.
 
-Only JavaScript and TypeScript are read. A Rust crate in the repository (often a native addon of a
-Node.js service) whose dependencies name a JWT crate such as jsonwebtoken or josekit gets a warning
-(`jwt-outside-javascript`), and the verdict says it does not cover it.
+Only JavaScript and TypeScript are read. A Rust, Go, Python, Java or Kotlin manifest in the repository that
+asks for a JWT library such as jsonwebtoken, golang-jwt, PyJWT or java-jwt gets a warning (`jwt-outside-javascript`), the verdict says it
+does not cover it, and the gate fails until you say what that code uses:
+
+```json
+{ "sites": [{ "file": "services/api/go.mod", "algorithms": ["ES256"], "reason": "internal/auth/token.go" }] }
+```
+
+The same declaration, without a `line`, speaks for a file that uses a library whose calls are not read, such as
+hono/jwt. It counts as a list of what is accepted; what such code signs with is not checked at `emit-new`.
+
+Code under `examples/` next to a product is named (`example-code-left-out`) but not counted. A directory
+with no JavaScript or TypeScript at all fails the gate, so that a wrong path does not look like a pass.
 
 The lockfile is also read for what packages depend on (`package-lock.json`, `pnpm-lock.yaml` v9,
 `yarn.lock` v1 and berry). For a listed library that was not measured, the report says which JWT
@@ -200,7 +210,7 @@ HMAC only and need a declaration (nocodb, formbricks), and three whose algorithm
 time. Declare the algorithms in use under `sites` in the project file, or pass `--allow-unjudged` (`"allowUnjudged":
 true`) to let such sites through while adopting the gate. The rest of what is not judged (another
 party's sites, a file over 1 MB, a verifier with no allowlist before `reject-old`, module settings judged at the
-registration, libraries whose calls are not read, Rust) fails only with `--strict`, which counts
+registration, libraries that check another party's tokens) fails only with `--strict`, which counts
 everything not judged. HMAC-only projects are reported as not applicable. `fixtures/stages/` holds one small
 project per stage and `test/gate.test.ts` checks each against every stage.
 
@@ -287,6 +297,11 @@ group has reached, what blocks the next step, and whether it is already broken:
 
 - the issuer signs with the target while some verifier cannot accept it, or
 - a verifier accepts only the target while the issuer still signs with a classical algorithm.
+
+A service named as a verifier in which no verifier of public-key tokens was found (another language, a
+library whose calls are not read, HMAC only, only another party's tokens) is shown as "not found" with the
+reason, and the group does not reach `accept-new`: nothing is known about it. Check it by hand, declare what it uses in its
+own `pq-migration.json`, take it out of the group if it does not verify this issuer's tokens, or pass `--allow-unjudged`.
 
 A broken state exits 1 even when no stage is required. `test/fleet.test.ts` covers both broken
 states and each stage.

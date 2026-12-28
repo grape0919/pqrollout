@@ -20,8 +20,9 @@ Each row is the first run on a new set, before anything was fixed for it.
 | 6 (`results/heldout-6.md`) | 6 | 54 of 79 (68%) | 4 of 6 | 2 of 6 |
 | 7 (`results/heldout-7.md`) | 8 | 31 of 36 (86%) | 6 of 8 | 0 of 8 (one failed only by accident) |
 | 8 (`results/heldout-8.md`), version 0.1.0 | 8 | 73 of 85 (86%) | 7 of 8 | 0 of 8 (but see below) |
+| 9 (`results/heldout-9.md`), version 0.2.0 | 8 | 26 of 30 (87%) | 7 of 8 (one by accident) | 1 of 8 |
 
-Together: verdicts right the first time for 32 of 43 projects. The aim for 1.0 is two checks in a row
+Together: verdicts right the first time for 39 of 51 projects. The aim for 1.0 is two checks in a row
 with no false pass and at least 90% of verdicts right; it has not been met.
 
 ## Ways past the gate, tried on purpose
@@ -34,12 +35,14 @@ classical public-key tokens only, each in a different way, and asked whether `ac
 |---|---|---|---|---|---|
 | first | 81 | 0.1.1 | 10 | 8 | 63 |
 | first | 81 | 0.2.0 | 60 | 18 | 3 |
+| first | 81 | 0.3.0 | 73 | 5 | 3 |
 | second, written after the corrections | 29 | 0.1.1 | 4 | 9 | 16 |
 | second | 29 | 0.2.0 before the last fixes | 24 | 2 | 3 |
 | second | 29 | 0.2.0 | 27 | 2 | 0 |
+| second | 29 | 0.3.0 | 29 | 0 | 0 |
 
-The ones that pass by name use a library whose calls are not read. The three that stay silent keep the verifier in
-`dist`, `vendor` or `spec`. Eighteen projects that should not fail (shared secrets, webhook signatures, decoding only,
+The ones that pass by name use a library whose calls are not read; since 0.3.0 only those that check another party's
+tokens do. The three that stay silent keep the verifier in `dist`, `vendor` or `spec`. Eighteen projects that should not fail (shared secrets, webhook signatures, decoding only,
 a verifier that is ready) did not. Both sets were written by Claude, which also wrote the detector, so they show the
 ways it thought of. On the 50 public repositories used so far the corrections changed no gate result and no verdict's
 meaning; they added four verifiers that had been missed (two in twenty, one each in openwork and audiobookshelf) and no

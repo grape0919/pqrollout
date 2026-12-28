@@ -47,6 +47,8 @@ export interface GateResult {
   stage: Stage;
   target: string;
   applicable: boolean;
+  /** Verifiers of public-key tokens of the project's own that were read. */
+  publicKeyVerifiers: number;
   violations: Violation[];
   /**
    * What the gate could not judge. Entries with `fails` hold the gate back by default: a site of
@@ -106,6 +108,7 @@ export function evaluate(input: GateInput, strict = false, allowUnjudged = false
 
   const publicKey = sites.filter((x) => !x.external).filter((x) => x.cls === 'asymmetric' || x.cls === 'pq-ready' || x.cls === 'no-allowlist');
   const applicable = publicKey.length > 0;
+  const publicKeyVerifiers = publicKey.filter((x) => x.site.role === 'verify' || x.site.role === 'config').length;
 
   if (applicable || sites.some((x) => x.external)) {
     // I1: a consumer that cannot handle the algorithm at all.
@@ -263,5 +266,5 @@ export function evaluate(input: GateInput, strict = false, allowUnjudged = false
   }
 
   const passed = violations.length === 0 && !unverified.some((u) => u.fails) && (!strict || unverified.length === 0);
-  return { stage, target, applicable, violations, unverified, external, declared, passed };
+  return { stage, target, applicable, publicKeyVerifiers, violations, unverified, external, declared, passed };
 }

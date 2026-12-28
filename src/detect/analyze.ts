@@ -619,6 +619,9 @@ export function analyzeFile(
     // The name the code gives the key says more than what it is read from:
     // `const secretKey = process.env.CALENDSO_ENCRYPTION_KEY`.
     const own = unwrap(e);
+    // `const jwtSecret = JSON.parse(process.env.JWT_SECRET); verify(t, jwtSecret.key)`: a record that says
+    // elsewhere what kind of key it holds, often an RSA public key (nhost). Its name proves nothing.
+    if (ts.isPropertyAccessExpression(own) && !/secret/i.test(own.name.text) && keyKindByText(own) === 'secret' && /^JSON\.parse\(/.test(resolve(own.expression)?.getText(sf) ?? '')) return 'unknown';
     if (ts.isIdentifier(own) || ts.isPropertyAccessExpression(own)) {
       const named = keyKindByText(own);
       if (named !== 'unknown') return named;

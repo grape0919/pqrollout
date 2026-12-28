@@ -41,7 +41,8 @@
             }
           },
           "unverified": { "type": "integer", "minimum": 0 },
-          "unjudgedFailing": { "type": "integer", "minimum": 0, "description": "Sites of its own whose algorithms could not be read; they keep it from counting as ready unless --allow-unjudged." }
+          "unjudgedFailing": { "type": "integer", "minimum": 0, "description": "Sites of its own whose algorithms could not be read; they keep it from counting as ready unless --allow-unjudged." },
+          "verifierNotFound": { "type": "string", "description": "Set when no verifier of public-key tokens was found in a service named as a verifier, with the reason. It does not count as ready unless --allow-unjudged." }
         }
       }
     }

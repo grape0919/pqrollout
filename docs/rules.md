@@ -82,7 +82,10 @@ detector does not read.
 #### `library-calls-not-read`
 warning. A library that signs or verifies tokens itself is used, and its calls are not read (for
 example openid-client, google-auth-library, firebase-admin), or a dependency on no list has a name that
-says it handles JWTs. Check those uses by hand. The gate lists them as not judged and fails on them only with `--strict`.
+says it handles JWTs. Check those uses by hand. A general JWT library (hono/jwt, @fastify/jwt, jws and the like, or
+one known only by its name) fails the gate until the algorithms are declared under `sites` for the file. A library that
+checks tokens of another party (google-auth-library, @clerk/backend, openid-client) is listed as not judged
+and fails it only with `--strict`.
 
 #### `library-use-not-read`
 warning. A signing or verifying function of a recognised library is referred to without being
@@ -117,14 +120,21 @@ told.
 info. Files in a test-support directory that only tests import were read as test code and left
 out. `--include-tests` reads them.
 
+#### `example-code-left-out`
+info. Code under `examples/` or `example/` handles JWTs. When there is other code next to it, it is left out of the
+verdict and the gate. Run pqrollout on its directory to check it, name it with `--package`, or count it with
+`--include-tests`.
+
 #### `file-too-large`
 warning. A source file over 1 MB names a JWT library. It is not read; the verdict does not cover it
 and the gate lists it as not judged. Large files that name no JWT library are passed over without
 a finding.
 
 #### `jwt-outside-javascript`
-warning. Code in another language (Rust) depends on a JWT library. Only JavaScript and TypeScript
-are read; the verdict does not cover it.
+warning. A Rust, Go, Python, Java or Kotlin manifest (`Cargo.toml`, `go.mod`, `pyproject.toml`, `requirements*.txt`,
+`Pipfile`, `pom.xml`, `build.gradle`) asks for a JWT library. Only JavaScript and TypeScript are read; the verdict does
+not cover that code. The gate fails until the algorithms are declared under `sites` with the manifest as `file`, or
+its path is listed under `external`.
 
 ## check: gate violations
 
