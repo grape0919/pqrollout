@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "summary": {
     "root": "twentyhq_twenty",
-    "filesScanned": 33862,
-    "filesWithJwt": 19,
-    "sites": 13,
+    "filesScanned": 44127,
+    "filesWithJwt": 22,
+    "sites": 15,
     "byClass": {
       "hmac": 1,
-      "asymmetric": 10,
+      "asymmetric": 12,
       "pqReady": 0,
       "noAllowlist": 0,
       "unresolved": 1,
@@ -16,7 +16,7 @@
     },
     "declared": 0,
     "cookies": 2,
-    "verdict": "Not ready to accept ML-DSA tokens. Resolve the blockers before the issuer changes its signing algorithm. openid-client also signs or verifies tokens in calls that are not read; this verdict does not cover it. One source file over 1 MB (packages/twenty-server/src/engine/metadata-modules/front-component/constants/seed-project/show-notification/index.mjs) was not read; this verdict does not cover it."
+    "verdict": "Not ready to accept ML-DSA tokens. Resolve the blockers before the issuer changes its signing algorithm. @azure/msal-node, google-auth-library, openid-client also sign or verify tokens in calls that are not read; this verdict does not cover them. One source file over 1 MB (packages/twenty-server/src/engine/metadata-modules/front-component/constants/seed-project/show-notification/index.mjs) was not read; this verdict does not cover it."
   },
   "packages": [
     {
@@ -53,6 +53,14 @@
         "hmac": 1
       },
       "verdict": "public-key"
+    },
+    {
+      "package": "packages/twenty-website",
+      "sites": 2,
+      "byClass": {
+        "asymmetric": 2
+      },
+      "verdict": "public-key"
     }
   ],
   "versions": [
@@ -86,7 +94,7 @@
     {
       "name": "jsonwebtoken",
       "version": "9.0.2",
-      "source": "declared range",
+      "source": "lockfile",
       "major": 9,
       "packages": [
         "packages/twenty-server"
@@ -95,7 +103,7 @@
     {
       "name": "passport-jwt",
       "version": "4.0.1",
-      "source": "declared range",
+      "source": "lockfile",
       "major": 4,
       "packages": [
         "packages/twenty-server"
@@ -104,7 +112,7 @@
     {
       "name": "openid-client",
       "version": "5.7.0",
-      "source": "declared range",
+      "source": "lockfile",
       "major": 5,
       "packages": [
         "packages/twenty-server"
@@ -113,8 +121,26 @@
     {
       "name": "@nestjs/jwt",
       "version": "12.0.3",
-      "source": "declared range",
+      "source": "lockfile",
       "major": 12,
+      "packages": [
+        "packages/twenty-server"
+      ]
+    },
+    {
+      "name": "@azure/msal-node",
+      "version": "7.1.1",
+      "source": "lockfile",
+      "major": 7,
+      "packages": [
+        "packages/twenty-server"
+      ]
+    },
+    {
+      "name": "google-auth-library",
+      "version": "11.3.1",
+      "source": "lockfile",
+      "major": 11,
       "packages": [
         "packages/twenty-server"
       ]
@@ -650,6 +676,22 @@
       "dir": "packages/twenty-server"
     },
     {
+      "kind": "range",
+      "source": "packages/twenty-shared/package.json engines.node",
+      "raw": "^26.5.1",
+      "major": 26,
+      "minor": 5,
+      "dir": "packages/twenty-shared"
+    },
+    {
+      "kind": "range",
+      "source": "packages/twenty-zapier/package.json engines.node",
+      "raw": "^24.5.0",
+      "major": 24,
+      "minor": 5,
+      "dir": "packages/twenty-zapier"
+    },
+    {
       "kind": "pin",
       "source": ".github/oss-scanner/Dockerfile",
       "raw": "26-bookworm",
@@ -667,22 +709,28 @@
   ],
   "findings": [
     {
-      "level": "info",
-      "rule": "library-declared-unused",
-      "where": "@azure/msal-node@7.1.0 (declared range)",
-      "message": "Declared as a dependency but no import was found in the scanned sources."
-    },
-    {
-      "level": "info",
-      "rule": "library-declared-unused",
-      "where": "google-auth-library@11.0.0 (declared range)",
-      "message": "Declared as a dependency but no import was found in the scanned sources."
+      "level": "blocker",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "@azure/msal-node@7.1.1 (lockfile)",
+      "message": "Signs client assertions with jsonwebtoken, PS256 or RS256 only; an ML-DSA private key is rejected (\"Unknown key type\"). What Entra ID accepts is Microsoft's to change. Measured on 7.2.5.",
+      "packages": [
+        "packages/twenty-server"
+      ]
     },
     {
       "level": "blocker",
       "rule": "verifier-cannot-accept-ml-dsa",
-      "where": "@nestjs/jwt@12.0.3 (declared range)",
+      "where": "@nestjs/jwt@12.0.3 (lockfile)",
       "message": "Verifies through jsonwebtoken. Measured on 12.0.5.",
+      "packages": [
+        "packages/twenty-server"
+      ]
+    },
+    {
+      "level": "blocker",
+      "rule": "verifier-cannot-accept-ml-dsa",
+      "where": "google-auth-library@11.3.1 (lockfile)",
+      "message": "verifySignedJwtWithCertsAsync rejects an ML-DSA token (\"Unsupported crypto operation\"). It signs through jws, which knows no ML-DSA either. Measured on 10.9.1.",
       "packages": [
         "packages/twenty-server"
       ]
@@ -708,7 +756,7 @@
     {
       "level": "blocker",
       "rule": "verifier-cannot-accept-ml-dsa",
-      "where": "jsonwebtoken@9.0.2 (declared range)",
+      "where": "jsonwebtoken@9.0.2 (lockfile)",
       "message": "Rejects ML-DSA keys (\"Unknown key type\") even when the key is supplied directly. Measured on 9.0.3.",
       "packages": [
         "packages/twenty-server"
@@ -717,8 +765,8 @@
     {
       "level": "blocker",
       "rule": "verifier-cannot-accept-ml-dsa",
-      "where": "openid-client@5.7.0 (declared range)",
-      "message": "Version 6 verifies signatures through oauth4webapi, which accepts ML-DSA from 3.8.0 on Node 24.7 or later; version 5 verifies through jose 4 and rejects the key type. By default version 6 does not check the signature of the ID token from the token endpoint (it relies on TLS), so there an ML-DSA ID token passes with any oauth4webapi 3; the version matters where signatures are checked, as with enableNonRepudiationChecks. Measured on 6.9.1 with oauth4webapi 3.8.9 (yes); 5.7.1 (no).",
+      "where": "openid-client@5.7.0 (lockfile)",
+      "message": "Version 6 verifies signatures through oauth4webapi, which accepts ML-DSA from 3.8.0 on Node 24.7 or later; version 5 verifies through jose 4 and rejects the key type. By default version 6 does not check the signature of the ID token from the token endpoint (it relies on TLS), so there an ML-DSA ID token passes with any oauth4webapi 3; the version matters where signatures are checked, as with enableNonRepudiationChecks. Measured on 6.9.1 with oauth4webapi 3.8.9 (yes); 5.7.1 (no). Here it works through jose 4.15.9.",
       "packages": [
         "packages/twenty-server"
       ]
@@ -726,7 +774,7 @@
     {
       "level": "blocker",
       "rule": "verifier-cannot-accept-ml-dsa",
-      "where": "passport-jwt@4.0.1 (declared range)",
+      "where": "passport-jwt@4.0.1 (lockfile)",
       "message": "Verifies through jsonwebtoken. Measured on 4.0.1.",
       "packages": [
         "packages/twenty-server"
@@ -734,9 +782,33 @@
     },
     {
       "level": "info",
+      "rule": "packages-with-jwt-underneath",
+      "where": "5 imported packages",
+      "message": "These packages are imported and depend on a JWT library, so they may sign or verify tokens in calls that are not read: @modelcontextprotocol/client (jose 6.2.13); danger (jsonwebtoken 9.0.2); googleapis (jws 4.0.1 via google-auth-library); verdaccio (jsonwebtoken 9.0.3 via @verdaccio/signature); web-push (jws 4.0.1). Many are clients of another service (cloud SDKs signing service-account assertions); check the ones that handle this project's own tokens."
+    },
+    {
+      "level": "info",
       "rule": "runtime-range-allows-old-node",
-      "where": "packages/create-twenty-app/package.json engines.node: ^24.5.0 || ^26.5.1; packages/twenty-agent-skills/package.json engines.node: ^24.5.0; packages/twenty-cli/app-template/package.json engines.node: ^24.5.0 || ^26.5.1; packages/twenty-client-sdk/package.json engines.node: ^24.5.0 || ^26.5.1; and 3 more",
+      "where": "packages/create-twenty-app/package.json engines.node: ^24.5.0 || ^26.5.1; packages/twenty-agent-skills/package.json engines.node: ^24.5.0; packages/twenty-cli/app-template/package.json engines.node: ^24.5.0 || ^26.5.1; packages/twenty-client-sdk/package.json engines.node: ^24.5.0 || ^26.5.1; and 4 more",
       "message": "The declared range allows Node.js versions without ML-DSA. This is a lower bound, not what actually runs."
+    },
+    {
+      "level": "warning",
+      "rule": "library-calls-not-read",
+      "where": "packages/twenty-server/src/modules/connected-account/refresh-tokens-manager/drivers/microsoft/services/microsoft-api-refresh-tokens.service.ts (+1 more)",
+      "message": "@azure/msal-node signs client assertions when the app authenticates with a certificate; its calls are not read, so what it signs or verifies with is not judged. Check these uses by hand.",
+      "packages": [
+        "packages/twenty-server"
+      ]
+    },
+    {
+      "level": "warning",
+      "rule": "library-calls-not-read",
+      "where": "packages/twenty-server/src/modules/connected-account-sync-webhooks/drivers/google/google-messaging-notification.handler.ts",
+      "message": "google-auth-library verifies Google ID tokens and signs service-account assertions; its calls are not read, so what it signs or verifies with is not judged. Check these uses by hand.",
+      "packages": [
+        "packages/twenty-server"
+      ]
     },
     {
       "level": "warning",
@@ -821,6 +893,18 @@
       "rule": "classical-verifier",
       "where": "packages/twenty-server/src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/verify-egress-proxy-token.util.ts:43",
       "message": "node:crypto (hand-written JWS) uses EdDSA. This is a consumer that the migration has to move."
+    },
+    {
+      "level": "info",
+      "rule": "classical-signer",
+      "where": "packages/twenty-website/src/platform/enterprise/sign-jwt.ts:20",
+      "message": "node:crypto (hand-written JWS) uses RS256. This is a producer that the migration has to move."
+    },
+    {
+      "level": "info",
+      "rule": "classical-verifier",
+      "where": "packages/twenty-website/src/platform/enterprise/verify-jwt.ts:31",
+      "message": "node:crypto (hand-written JWS) uses RS256. This is a consumer that the migration has to move."
     },
     {
       "level": "warning",
@@ -1011,6 +1095,34 @@
         "kind": "literal",
         "values": [
           "EdDSA"
+        ]
+      },
+      "key": "public-key"
+    },
+    {
+      "file": "packages/twenty-website/src/platform/enterprise/sign-jwt.ts",
+      "line": 20,
+      "library": "node:crypto",
+      "role": "sign",
+      "api": "node:crypto (hand-written JWS)",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "RS256"
+        ]
+      },
+      "key": "public-key"
+    },
+    {
+      "file": "packages/twenty-website/src/platform/enterprise/verify-jwt.ts",
+      "line": 31,
+      "library": "node:crypto",
+      "role": "verify",
+      "api": "node:crypto (hand-written JWS)",
+      "algorithms": {
+        "kind": "literal",
+        "values": [
+          "RS256"
         ]
       },
       "key": "public-key"

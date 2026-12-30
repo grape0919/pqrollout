@@ -77,6 +77,7 @@ export function toBaseline(stage: Stage, target: string, sites: Site[]): Baselin
   };
 }
 
+export const UNKNOWN_KEY = 'no algorithm list, and the code does not show whether the key is a shared secret or a public key';
 /** What to look at when the algorithms are not written at the call. */
 export function notReadable(s: Site): string {
   const source = s.algorithms.kind === 'unresolved' ? s.algorithms.source : undefined;
@@ -85,6 +86,7 @@ export function notReadable(s: Site): string {
   if (source === 'configuration') return 'algorithms are set from configuration; check the deployed value';
   if (source === 'caller') return `algorithms are passed in by the caller; check where this ${signer ? 'signer' : 'verifier'} is called from`;
   if (source === 'field') return 'algorithms are held in a field that is set elsewhere; check where the object is built';
+  if (s.algorithms.kind === 'unresolved' && s.algorithms.why === UNKNOWN_KEY) return UNKNOWN_KEY;
   return 'algorithms are not readable from the code';
 }
 /** The same, as a sentence that follows the reason in a finding. */

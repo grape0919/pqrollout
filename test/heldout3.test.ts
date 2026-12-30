@@ -155,7 +155,8 @@ test('a verifier without an algorithm list is still not assumed to be HMAC', () 
       'src/t.js': "const jwt = require('jsonwebtoken');\nmodule.exports.a = (t, cfg) => jwt.verify(t, cfg.adminToken);\n",
     }),
   );
-  assert.equal(out.summary.byClass.noAllowlist, 1);
+  assert.equal(out.summary.byClass.hmac, 0);
+  assert.equal(out.summary.byClass.unresolved, 1);
 });
 
 test('Ghost: an Ed25519 constant exported from another file is followed', () => {

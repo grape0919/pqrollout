@@ -36,7 +36,8 @@ there is no place to add the target or later remove classical algorithms. Add an
 
 #### `algorithms-not-readable`
 warning. The algorithms are set, but not in a way the detector can read (a caller, configuration,
-a field, the key). The message says where they come from when that can be told. The gate lists the
+a field, the key), or a verifier without a list is given a key that may be a shared secret or a public key while nothing else in
+the project uses public-key tokens. The message says where they come from when that can be told. The gate lists the
 site as not judged. If the value in use is known, declare it under `sites` in `pq-migration.json`.
 
 #### `algorithms-declared`
@@ -124,6 +125,11 @@ out. `--include-tests` reads them.
 info. Code under `examples/` or `example/` handles JWTs. When there is other code next to it, it is left out of the
 verdict and the gate. Run pqrollout on its directory to check it, name it with `--package`, or count it with
 `--include-tests`.
+
+#### `bundle-not-read`
+info. A generated bundle or minified file (a name ending in `.min.js`, or more than 50 KB in lines of over 500 characters
+on average) names a JWT library or signs or verifies something. It is not read, since it is a copy of code from
+elsewhere; the gate lists it as not judged. When there is nothing but such files, they are read.
 
 #### `file-too-large`
 warning. A source file over 1 MB names a JWT library. It is not read; the verdict does not cover it

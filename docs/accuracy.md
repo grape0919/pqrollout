@@ -21,8 +21,9 @@ Each row is the first run on a new set, before anything was fixed for it.
 | 7 (`results/heldout-7.md`) | 8 | 31 of 36 (86%) | 6 of 8 | 0 of 8 (one failed only by accident) |
 | 8 (`results/heldout-8.md`), version 0.1.0 | 8 | 73 of 85 (86%) | 7 of 8 | 0 of 8 (but see below) |
 | 9 (`results/heldout-9.md`), version 0.2.0 | 8 | 26 of 30 (87%) | 7 of 8 (one by accident) | 1 of 8 |
+| 10 (`results/heldout-10.md`), version 0.3.0 | 8 | 57 of 64 (89%) | 6 of 8 | 0 of 8 (two false alarms) |
 
-Together: verdicts right the first time for 39 of 51 projects. The aim for 1.0 is two checks in a row
+Together: verdicts right the first time for 45 of 59 projects. The aim for 1.0 is two checks in a row
 with no false pass and at least 90% of verdicts right; it has not been met.
 
 ## Ways past the gate, tried on purpose
@@ -56,7 +57,8 @@ Every site in the trial on seven repositories (`docs/checker.md`) was read in it
 commits the labels were made on, and lists every difference (`results/gold-check.md`). After all
 the changes since the labels were made, the detector still reports all 49 sites labelled at first and the
 seven verdicts (2026-12-26). It also found two the labelling had missed, both hand-written verifiers in
-twenty; they were read in their source and added, which makes 51. And `results/detect/` holds its current output. The check
+twenty; they were read in their source and added. A complete clone on 2026-12-30 (the earlier one lacked files) showed two more in twenty, the signer and
+verifier of its website package, which makes 53. And `results/detect/` holds its current output. The check
 needs the clones, so it is not part of `npm test`.
 
 - The first version of the detector got 9 of 47 labels wrong, missed 3 production sites, counted an

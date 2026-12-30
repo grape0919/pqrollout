@@ -4,6 +4,21 @@ What changes in the stable interface (see "What is stable" in the README): comma
 exit codes, the keys of the project files, the fields of the JSON output and the rule ids. Before
 1.0, a change that breaks any of them raises the minor version and is listed under **Breaking**.
 
+## 0.3.1
+
+### Fixed
+- A project that uses shared secrets only could be called "not ready" because of one `jwt.verify(token, key)` without an
+  algorithm list. When nothing else in the project uses public-key tokens and the code does not show what kind of key it is, the
+  verdict is now "could not tell"; the gate still fails, until the algorithms are declared or with `--allow-unjudged`.
+- Generated bundles and minified files are no longer read as the project's code. They are named (`bundle-not-read`).
+- 0.3.0 failed the gate for every file that uses jsrsasign, even when each of its calls had been read.
+- The Dockerfile of a mock server (`gcp-mock/Dockerfile`) was counted as the project's runtime.
+- Read from now on: an algorithm held in a class field that the file settles, `const { jwtVerify } = await jose()` where `jose` only loads
+  the library, and a spread that is written in the call.
+
+### Added
+- At a terminal, a line on stderr says how many files are being read when there are more than 2,000.
+
 ## 0.3.0
 
 ### Breaking

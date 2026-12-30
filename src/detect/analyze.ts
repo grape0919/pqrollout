@@ -220,6 +220,9 @@ export function analyzeFile(
   // require('jose') and import('jose'), and those of them whose result was followed.
   const loads: { call: ts.CallExpression; library: string }[] = [];
   const accounted = new Set<ts.Node>();
+  // `async function jose() { return import('jose'); }`, called as `const { jwtVerify } = await jose()` (open-connector).
+  const fieldValues = new Map<string, ts.Expression | undefined>();
+  const loaders = new Map<string, { load: ts.Node; library: string; onlyCalled: boolean }>();
   const bind = (name: string, b: Binding) => {
     bindings.set(name, b);
     libraries.add(b.library);
@@ -239,6 +242,9 @@ export function analyzeFile(
       const on = loadOf(u.expression);
       return on && !on.member ? (u.name.text === 'default' ? on : { ...on, member: u.name.text }) : undefined;
     }
+    const call = ts.isAwaitExpression(u) ? unwrap(u.expression) : u;
+    const loader = ts.isCallExpression(call) && ts.isIdentifier(call.expression) ? loaders.get(call.expression.text) : undefined;
+    if (loader) return { call, library: loader.library };
     const spec = requireTarget(u);
     const library = spec && known(spec);
     return library ? { call: ts.isAwaitExpression(u) ? unwrap(u.expression) : u, library } : undefined;
@@ -401,10 +407,14 @@ export function analyzeFile(
       const loaded = known(spec);
       if (!loaded) noteUnlisted(spec);
       if (loaded) {
-        loads.push({ call: node as ts.CallExpression, library: loaded });
+        // What a loader function hands out is followed at its calls, when nothing else is done with it.
+        if (![...loaders.values()].some((l) => l.load === node && l.onlyCalled)) loads.push({ call: node as ts.CallExpression, library: loaded });
         libraries.add(loaded);
         valueImports.add(loaded);
       }
+    }
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && loaders.has(node.expression.text)) {
+      loads.push({ call: node, library: loaders.get(node.expression.text)!.library });
     }
     if (ts.isParameter(node)) {
       if (ts.isIdentifier(node.name)) parameters.add(node.name.text);
@@ -422,9 +432,101 @@ export function analyzeFile(
     if (ts.isShorthandPropertyAssignment(node)) remember(node.name.text, node.name);
     ts.forEachChild(node, collect);
   };
+  findLoaders();
   collect(sf);
 
   // ---- helpers ----
+  /** Functions of the file without parameters that do nothing but load a library. */
+  function findLoaders(): void {
+    if (!/\bimport\s*\(|\brequire\s*\(/.test(text)) return;
+    const returned = (body: ts.Node | undefined): ts.Expression | undefined => {
+      if (body && !ts.isBlock(body)) return body as ts.Expression;
+      const only = body && ts.isBlock(body) && body.statements.length === 1 ? body.statements[0]! : undefined;
+      return only && ts.isReturnStatement(only) ? only.expression : undefined;
+    };
+    const add = (name: ts.Identifier, fn: ts.FunctionLikeDeclaration, exported: boolean) => {
+      const what = fn.parameters.length ? undefined : returned(fn.body);
+      if (!what) return;
+      const at = unwrap(what);
+      const load = ts.isAwaitExpression(at) ? unwrap(at.expression) : at;
+      const spec = requireTarget(load);
+      const library = spec && known(spec);
+      if (!library) return;
+      let onlyCalled = !exported;
+      let declarations = 0;
+      const look = (n: ts.Node) => {
+        if (ts.isIdentifier(n) && n.text === name.text) {
+          const p = n.parent;
+          if ((ts.isFunctionDeclaration(p) || ts.isVariableDeclaration(p) || ts.isParameter(p) || ts.isBindingElement(p)) && p.name === n) declarations++;
+          else if (!(ts.isCallExpression(p) && p.expression === n) && !(ts.isPropertyAccessExpression(p) && p.name === n)) onlyCalled = false;
+        }
+        n.forEachChild(look);
+      };
+      look(sf);
+      if (declarations === 1) loaders.set(name.text, { load, library, onlyCalled });
+    };
+    const isExported = (n: ts.Node) => ts.canHaveModifiers(n) && !!ts.getModifiers(n)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+    for (const st of sf.statements) {
+      if (ts.isFunctionDeclaration(st) && st.name) add(st.name, st, isExported(st));
+      if (ts.isVariableStatement(st)) {
+        for (const d of st.declarationList.declarations) {
+          const fn = d.initializer && unwrap(d.initializer);
+          if (ts.isIdentifier(d.name) && fn && (ts.isArrowFunction(fn) || ts.isFunctionExpression(fn))) add(d.name, fn, isExported(st));
+        }
+      }
+    }
+  }
+
+  /**
+   * `this.algorithm`, when the file settles it: a private or readonly field that is given an algorithm
+   * name and never set again, or one set only in the constructor from a parameter with such a default, in a
+   * class that stays in the file and is never built with that argument (mirotalk).
+   */
+  function fieldValue(e: ts.PropertyAccessExpression): ts.Expression | undefined {
+    let cls: ts.Node | undefined = e.parent;
+    while (cls && !ts.isClassLike(cls)) cls = cls.parent;
+    if (!cls || !ts.isClassLike(cls)) return undefined;
+    const key = `${cls.pos}.${e.name.text}`;
+    if (!fieldValues.has(key)) fieldValues.set(key, readField(cls, e.name.text));
+    return fieldValues.get(key);
+  }
+  function readField(cls: ts.ClassLikeDeclaration, field: string): ts.Expression | undefined {
+    const algorithm = (x: ts.Expression | undefined) => (x && ts.isStringLiteralLike(unwrap(x)) && JWS_NAME.test((unwrap(x) as ts.StringLiteralLike).text) ? unwrap(x) : undefined);
+    const sets: ts.BinaryExpression[] = [];
+    const uses: ts.Identifier[] = [];
+    const look = (n: ts.Node) => {
+      if (ts.isBinaryExpression(n) && n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && n.operatorToken.kind <= ts.SyntaxKind.LastAssignment && memberOf(unwrap(n.left)) === field) sets.push(n);
+      if (cls.name && ts.isIdentifier(n) && n.text === cls.name.text && n !== cls.name) uses.push(n);
+      n.forEachChild(look);
+    };
+    look(sf);
+    const declared = cls.members.find((m): m is ts.PropertyDeclaration => ts.isPropertyDeclaration(m) && m.name.getText(sf) === field);
+    if (declared?.initializer) {
+      const fixed = ts.isPrivateIdentifier(declared.name) || declared.modifiers?.some((m) => m.kind === ts.SyntaxKind.PrivateKeyword || m.kind === ts.SyntaxKind.ReadonlyKeyword);
+      return fixed && !sets.length ? algorithm(declared.initializer) : undefined;
+    }
+    const build = cls.members.find((m): m is ts.ConstructorDeclaration => ts.isConstructorDeclaration(m) && !!m.body);
+    const set = sets.length === 1 ? sets[0]! : undefined;
+    if (!build || !set || set.operatorToken.kind !== ts.SyntaxKind.EqualsToken || !ts.isIdentifier(set.right)) return undefined;
+    if (!ts.isExpressionStatement(set.parent) || set.parent.parent !== build.body) return undefined;
+    const name = set.right.text;
+    const index = build.parameters.findIndex((p) => ts.isIdentifier(p.name) && p.name.text === name);
+    const value = algorithm(build.parameters[index]?.initializer);
+    const exported = ts.isClassExpression(cls) || !!ts.getModifiers(cls)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+    const built = uses.every((n) => ts.isNewExpression(n.parent) && n.parent.expression === n && (n.parent.arguments ?? []).length <= index && !n.parent.arguments?.some(ts.isSpreadElement));
+    return value && !exported && uses.length && built ? value : undefined;
+  }
+
+  /** What an object spread adds, when it is written in the call: `...(aud ? { audience: aud } : {})`. */
+  function writtenSpread(e: ts.Expression, name: string): boolean {
+    const u = unwrap(e);
+    if (ts.isConditionalExpression(u)) return writtenSpread(u.whenTrue, name) && writtenSpread(u.whenFalse, name);
+    if (ts.isBinaryExpression(u) && u.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) return writtenSpread(u.right, name);
+    if (ts.isIdentifier(u) && u.text === 'undefined') return true;
+    return ts.isObjectLiteralExpression(u) && u.properties.every((p) =>
+      ts.isSpreadAssignment(p) ? writtenSpread(p.expression, name) : p.name !== undefined && !ts.isComputedPropertyName(p.name) && propName(p.name) !== name);
+  }
+
   function requireTarget(e: ts.Expression): string | undefined {
     // const { jwtVerify } = await import('jose')
     if (ts.isAwaitExpression(e)) return requireTarget(e.expression);
@@ -461,6 +563,7 @@ export function analyzeFile(
     if (!e) return undefined;
     const u = unwrap(e);
     if (ts.isIdentifier(u) && depth < 3 && constants.has(u.text)) return resolve(constants.get(u.text), depth + 1);
+    if (ts.isPropertyAccessExpression(u) && u.expression.kind === ts.SyntaxKind.ThisKeyword) return fieldValue(u) ?? u;
     // Object.freeze([...]) reads as the array it wraps.
     if (
       ts.isCallExpression(u) && u.arguments.length === 1 && ts.isPropertyAccessExpression(u.expression) &&
@@ -569,10 +672,10 @@ export function analyzeFile(
     return known.list.find((g) => g.name === name && g.from <= u.pos && u.end <= g.to && !set.some((at) => at >= g.from && at < u.pos))?.values;
   }
 
-  function readAlgorithms(e: ts.Expression | undefined, optionsNode?: ts.Expression): Algorithms {
+  function readAlgorithms(e: ts.Expression | undefined, optionsNode?: ts.Expression, name = 'algorithms'): Algorithms {
     if (!e) {
       if (optionsNode && !asObject(optionsNode)) return unresolved('options are not an object literal in this file', resolve(optionsNode));
-      const spread = asObject(optionsNode)?.properties.find(ts.isSpreadAssignment);
+      const spread = asObject(optionsNode)?.properties.find((p): p is ts.SpreadAssignment => ts.isSpreadAssignment(p) && !writtenSpread(p.expression, name));
       if (spread) return unresolved('options are spread from another object', spread.expression);
       return { kind: 'absent' };
     }
@@ -611,7 +714,7 @@ export function analyzeFile(
       return JSON.stringify(a) === JSON.stringify(b) ? a : unresolved('options differ by a condition', r);
     }
     if (r && ts.isIdentifier(r) && r.text === 'undefined') return { kind: 'absent' };
-    return readAlgorithms(prop(asObject(options), name), options);
+    return readAlgorithms(prop(asObject(options), name), options, name);
   }
 
   function keyKindOf(e: ts.Expression | undefined, depth = 0): KeyKind {
@@ -816,7 +919,7 @@ export function analyzeFile(
         // EncryptJWT and the *Encrypt classes build JWE: their "alg" is key management, not a signature.
         if (!cls || !/Encrypt/.test(cls)) {
           const o = asObject(args[0]);
-          push(node, 'jose', 'sign', `jose ${cls && /Sign/.test(cls) ? cls : 'SignJWT'}.setProtectedHeader`, readAlgorithms(prop(o, 'alg'), args[0]), keyKindOf(signedWith));
+          push(node, 'jose', 'sign', `jose ${cls && /Sign/.test(cls) ? cls : 'SignJWT'}.setProtectedHeader`, readAlgorithms(prop(o, 'alg'), args[0], 'alg'), keyKindOf(signedWith));
         }
       }
 
@@ -971,7 +1074,7 @@ export function analyzeFile(
           lib,
           isVerify ? 'verify' : 'sign',
           `fast-jwt.${fn}`,
-          readAlgorithms(prop(o, isVerify ? 'algorithms' : 'algorithm'), args[0]),
+          readAlgorithms(prop(o, isVerify ? 'algorithms' : 'algorithm'), args[0], isVerify ? 'algorithms' : 'algorithm'),
           keyKindOf(prop(o, 'key')),
         );
       }
@@ -984,7 +1087,7 @@ export function analyzeFile(
           lib,
           'verify',
           'express-oauth2-jwt-bearer auth()',
-          readAlgorithms(prop(o, 'tokenSigningAlg'), args[0]),
+          readAlgorithms(prop(o, 'tokenSigningAlg'), args[0], 'tokenSigningAlg'),
           prop(o, 'secret') ? 'secret' : 'jwks',
         );
       }

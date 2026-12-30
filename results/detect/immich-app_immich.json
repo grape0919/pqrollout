@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "summary": {
     "root": "immich-app_immich",
-    "filesScanned": 1291,
+    "filesScanned": 1292,
     "filesWithJwt": 4,
     "sites": 5,
     "byClass": {

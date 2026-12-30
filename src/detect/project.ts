@@ -422,7 +422,7 @@ export function pinApplies(pin: RuntimeHint, packages: string[], allPackageDirs:
   if (ASIDE_DIR.test(pin.dir)) return packages.filter((p) => under(p, pin.dir));
   return packages.filter((p) => under(p, pin.dir) || under(pin.dir, p) || owner === '' || !dirsWithSources.has(owner));
 }
-const ASIDE_DIR = /(^|\/)(contrib|examples?|samples?|demos?|docs?|documentation|tests?|testing|e2e|\.github|\.devcontainer)(\/|$)/;
+const ASIDE_DIR = /(^|\/)([\w.-]*[-_.])?mocks?(\/|$)|(^|\/)(contrib|examples?|samples?|demos?|docs?|documentation|tests?|testing|e2e|\.github|\.devcontainer)(\/|$)/;
 
 /** ML-DSA arrived in node:crypto in Node 24.7. */
 export function runtimeHasMlDsa(h: RuntimeHint): boolean | undefined {

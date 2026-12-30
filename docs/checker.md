@@ -209,7 +209,7 @@ turned seven passes into failures: two projects that are not ready (backstage, n
 HMAC only and need a declaration (nocodb, formbricks), and three whose algorithms are chosen at run
 time. Declare the algorithms in use under `sites` in the project file, or pass `--allow-unjudged` (`"allowUnjudged":
 true`) to let such sites through while adopting the gate. The rest of what is not judged (another
-party's sites, a file over 1 MB, a verifier with no allowlist before `reject-old`, module settings judged at the
+party's sites, a file over 1 MB, a generated bundle, a verifier with no allowlist before `reject-old`, module settings judged at the
 registration, libraries that check another party's tokens) fails only with `--strict`, which counts
 everything not judged. HMAC-only projects are reported as not applicable. `fixtures/stages/` holds one small
 project per stage and `test/gate.test.ts` checks each against every stage.

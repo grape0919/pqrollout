@@ -89,15 +89,15 @@ Before writing the checker we ran the libraries. Measured on Node 22.24, 24.20 a
 
 ## How far to trust it
 
-It has been run nine times on public projects it had never seen, 51 in all, before being corrected for
-them. **The verdict was right the first time for 39 of the 51.** In the latest check
-([results/heldout-9.md](results/heldout-9.md), eight projects) version 0.2.0 read 26 of 30 calls correctly and gave seven
-right verdicts, one of them by accident. Its gate gave one false alarm and **let one unready project through**: that
-project signs its tokens in Rust, which 0.2.0 named and did not hold against it. Trying unusual inputs next to that check showed that `fleet`
-called services ready that it knew nothing about. Both are fixed in 0.3.0; do not use `fleet` of an older version.
+It has been run ten times on public projects it had never seen, 59 in all, before being corrected for
+them. **The verdict was right the first time for 45 of the 59.** In the latest check
+([results/heldout-10.md](results/heldout-10.md), eight projects) version 0.3.0 read 57 of 64 calls correctly and gave six
+right verdicts. Its gate let no unready project through and gave two false alarms, both on projects that use shared
+secrets only. The check before that found a serious mistake: up to version 0.2.0, `fleet` called services ready that it
+knew nothing about. Do not use `fleet` of a version older than 0.3.0.
 
 We also wrote 110 small projects that accept classical tokens only, each in a different way, to find what gets
-past the gate. **Version 0.1.1 passed 79 of them without a word.** Version 0.3.0 fails 102, passes 5 with a
+past the gate. **Version 0.1.1 passed 79 of them without a word.** Version 0.3.1 fails 102, passes 5 with a
 warning (libraries that check another party's tokens) and stays silent on 3 (directories it skips). The tool has been corrected against these
 110, so this is no forecast: the next unseen project may have another way ([docs/accuracy.md](docs/accuracy.md)).
 

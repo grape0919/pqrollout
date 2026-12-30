@@ -8,7 +8,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { append, analyzeFile, forwardersIn, type Algorithms, type CookieUse, type Site, type UnreadUse } from './analyze.ts';
 import { CAPABILITIES, classifyAlg, compareVersions, libraryOf } from './capabilities.ts';
 import { importedPackages, JWT_PRIMITIVES, jwtUnderneath, lockGraphFor, type Underneath } from './deps.ts';
-import { evaluate, notReadableAdvice, STAGES, toBaseline, type Baseline, type GateResult, type Stage } from './gate.ts';
+import { evaluate, notReadableAdvice, STAGES, UNKNOWN_KEY, toBaseline, type Baseline, type GateResult, type Stage } from './gate.ts';
 import { externalIssuerOf, type IssuerConfig } from './issuers.ts';
 import { aliasesIn, ProjectModules } from './modules.ts';
 import { loadSchema, validate } from '../schema.ts';
@@ -109,6 +109,8 @@ const defs = new Map<string, string[][]>();
 const texts = new Map<string, string>();
 /** What is read for calls: the sources, and the scripts in Svelte, Vue and Astro components. */
 const readable = [...walked.sources, ...walked.components.filter((f) => !f.endsWith('.mdx'))];
+// A large repository takes half a minute to read. Say so to a person at a terminal; output and CI logs stay as they are.
+if (process.stderr.isTTY && readable.length > 2000) process.stderr.write(`Reading ${readable.length} files...\n`);
 for (const [i, file] of readable.entries()) {
   const whole = readFileSync(file, 'utf8');
   const text = i < walked.sources.length ? whole : scriptOf(file, whole);
@@ -219,7 +221,16 @@ if (!includeTests) {
     testSupport.add(f);
   }
 }
-const skipped = (f: string) => !includeTests && (isTestFile(f) || testSupport.has(f));
+// A generated bundle kept in the repository (`tenant-admin.cjs` in FluidFramework) is a copy of other
+// people's code on a few very long lines. What it can do says nothing about what the product does with it.
+const bundled = new Set<string>();
+for (const file of walked.sources) {
+  const text = texts.get(file)!;
+  if (/\.min\.[cm]?js$/.test(file) || (text.length > 50_000 && text.length / (text.match(/\n/g)?.length || 1) > 500)) bundled.add(rel(file));
+}
+// All there is: a deployed copy without its sources is read as it is.
+if (bundled.size === walked.sources.length) bundled.clear();
+const skipped = (f: string) => bundled.has(f) || (!includeTests && (isTestFile(f) || testSupport.has(f)));
 
 // Example projects next to the product (`examples/custom-session-jwt` in keystone) do not say what the
 // product does. They are read, named and left out of the verdict and the gate, unless they are all
@@ -293,6 +304,12 @@ const usedLibraries = new Set<string>();
 /** library -> the packages whose sources import it */
 const usedIn = new Map<string, Set<string>>();
 let filesWithJwt = 0;
+/** jsrsasign, when the file does nothing with it but `JWS.sign(...)`, each with a header that was read (FluidFramework). */
+const allSignCallsRead = (text: string, found: Site[]) => {
+  const calls = text.match(/\bJWS\s*\.\s*\w+/g) ?? [];
+  const signs = found.filter((s) => s.role === 'sign' && s.api.includes('hand-written') && s.algorithms.kind === 'literal');
+  return calls.length > 0 && calls.every((c) => /sign$/.test(c)) && signs.length === calls.length && !/\b(?:verifyJWT|Signature|KEYUTIL)\b/.test(text);
+};
 for (const file of readable) {
   if (skipped(rel(file))) continue;
   const text = texts.get(file)!;
@@ -316,7 +333,7 @@ for (const file of readable) {
   unread.push(...a.unread.filter((u) => !(u.how === 'handed-out' && forwarderFiles.has(u.file))));
   for (const l of a.valueImports) {
     const cap = CAPABILITIES[l];
-    if (cap && !cap.calls) callsNotRead.set(l, [...(callsNotRead.get(l) ?? []), rel(file)]);
+    if (cap && !cap.calls && !(l === 'jsrsasign' && allSignCallsRead(text, a.sites))) callsNotRead.set(l, [...(callsNotRead.get(l) ?? []), rel(file)]);
   }
 }
 
@@ -333,6 +350,12 @@ const tooLarge = walked.tooLarge
   .filter((f) => !skipped(rel(f)) && !isExample(rel(f)) && (statSync(f).size > 50 * MAX_SOURCE_BYTES || NAMES_LIBRARY.test(readFileSync(f, 'utf8'))))
   .map(rel)
   .sort();
+/** Bundles that name a JWT library, or make or check a token by hand. */
+const bundles = walked.sources
+  .filter((f) => bundled.has(rel(f)) && (includeTests || !isTestFile(rel(f))) && !isExample(rel(f)) && (NAMES_LIBRARY.test(texts.get(f)!) || handWritten(texts.get(f)!)))
+  .map(rel)
+  .sort();
+const bundleReason = 'the file is a bundle or minified code and was not read; it names a JWT library or signs or verifies something';
 const tooLargeReason = 'the file is over 1 MB and was not read; it names a JWT library';
 
 // Versions are resolved per package: two packages of one repository can hold
@@ -385,6 +408,26 @@ const isOwn = (name: string) => CAPABILITIES[name]?.own ?? !CAPABILITIES[name];
 /** Whether the project file lists the path as handling another party's tokens. */
 const isForeign = (file: string, name: string) =>
   externalIssuerOf({ file, line: 1, library: name, role: 'config', api: name, algorithms: { kind: 'not-applicable' }, key: 'unknown' }, config) !== undefined;
+
+// ---- verifiers without an algorithm list whose key may be a shared secret ----
+// `jwt.verify(token, key)` accepts HMAC tokens when the key is a shared secret and public-key ones when it is a
+// public key. Where nothing else in the project uses public-key tokens, taking it for a public key would
+// call an HMAC-only project "not ready" (FluidFramework); taking it for a secret could pass one that is not. So it
+// counts as not readable, which a declaration settles. Not with jose: without a list it takes an ML-DSA key as well as
+// a secret, so neither answer stands in the way.
+const showsPublicKey = (s: Site) => {
+  const a = s.algorithms;
+  if (a.kind === 'literal') return a.values.some((v) => classifyAlg(v) !== 'hmac');
+  if (a.kind === 'absent') return s.api !== 'jsonwebtoken.sign' && (s.key === 'jwks' || s.key === 'public-key');
+  return a.kind === 'not-applicable' && s.key === 'jwks';
+};
+if (!sites.some(showsPublicKey)) {
+  for (const s of sites) {
+    if (s.algorithms.kind === 'absent' && s.key === 'unknown' && s.api !== 'jsonwebtoken.sign' && s.library !== 'jose') {
+      s.algorithms = { kind: 'unresolved', why: UNKNOWN_KEY };
+    }
+  }
+}
 
 // ---- algorithms declared in the project file ----
 // For a site whose algorithms the code does not state (they come from a caller, configuration
@@ -731,6 +774,15 @@ if (testSupport.size) {
     message: `Imported only by tests, so read as test code and left out: ${files.slice(0, 5).join(', ')}${files.length > 5 ? ', ...' : ''}. Use --include-tests to read them.`,
   });
 }
+for (const f of bundles) {
+  findings.push({
+    level: 'info',
+    rule: 'bundle-not-read',
+    where: f,
+    message: `Not judged: ${bundleReason}. Its sources are what counts; if they are not in this repository, check it by hand.`,
+    packages: [packageOf(f) || '.'],
+  });
+}
 for (const f of tooLarge) {
   findings.push({
     level: 'warning',
@@ -755,7 +807,9 @@ for (const { site: s, cls } of classified) {
     findings.push({ level: 'warning', rule: 'no-algorithm-allowlist', where, message: `${s.api} verifies without an explicit algorithm list, so there is no place to add or later remove an algorithm.` });
   }
   if (cls === 'unresolved' && s.algorithms.kind === 'unresolved') {
-    findings.push({ level: 'warning', rule: 'algorithms-not-readable', where, message: `${s.api}: ${s.algorithms.why}. ${notReadableAdvice(s)} If you know the value in use, declare it under "sites" in pq-migration.json.` });
+    findings.push({ level: 'warning', rule: 'algorithms-not-readable', where, message: s.algorithms.why === UNKNOWN_KEY
+      ? `${s.api}: ${UNKNOWN_KEY}. If you know which algorithms its tokens use (HS256 with a shared secret), declare them under "sites" in pq-migration.json.`
+      : `${s.api}: ${s.algorithms.why}. ${notReadableAdvice(s)} If you know the value in use, declare it under "sites" in pq-migration.json.` });
   }
   if (cls === 'asymmetric' && s.algorithms.kind === 'not-applicable') {
     findings.push({ level: 'info', rule: 'classical-verifier', where, message: `${s.api} verifies against a JWKS and has no algorithm setting of its own.` });
@@ -938,6 +992,7 @@ if (stage) {
             .filter((r) => !only || only.has(packageOf(r.file) || '.'))
             .map((r) => ({ where: r.file, reason: `${r.language} code depends on ${r.libraries.join(', ')}; it is not read`, ...(allowUnjudged || isForeign(r.file, r.libraries[0]!) ? {} : { fails: true }) })),
           ...tooLarge.filter((f) => !only || only.has(packageOf(f) || '.')).map((f) => ({ where: f, reason: tooLargeReason })),
+          ...bundles.filter((f) => !only || only.has(packageOf(f) || '.')).map((f) => ({ where: f, reason: bundleReason })),
         ],
         blockers: findings.filter(
           (f) =>
