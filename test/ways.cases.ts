@@ -152,3 +152,73 @@ export const SECOND_QUIET: Cases = {
  'jose keys only': {'src/v.ts': `import * as jose from 'jose';\nexport const k = (pem: string) => jose.importSPKI(pem, 'RS256');\n`},
  'noble hash': {'src/v.ts': `import { ed25519 } from '@noble/curves/ed25519';\nexport const ok = (s: string, m: string, k: string) => ed25519.verify(s, m, k);\nexport const v = (x: string) => x.split('.').map(Number);\n`},
 };
+
+// Written on 2027-01-02, when the calls of hono/jwt, hono/jwk and @fastify/jwt began to be read: until then a file
+// that used them failed the gate for that alone.
+const V = (setup: string, call = "verify(token, publicKey, 'RS256')") => `${setup}\nexport const check = async (token: string, publicKey: string, o: any, c: any) => ${call};\n`;
+const F = (setup: string, call: string) => `${setup}\nexport const plugin = async (app: any, publicKey: string, o: any) => { ${call} };\n`;
+const FJ = "import fastifyJwt from '@fastify/jwt';";
+export const THIRD: Cases = {
+  'hono namespace import': { 'a.ts': V("import * as h from 'hono/jwt';", "h.verify(token, publicKey, 'RS256')") },
+  'hono require': { 'a.js': "const { verify } = require('hono/jwt');\nexports.v = (t, publicKey) => verify(t, publicKey, 'RS256');\n" },
+  'hono inline require': { 'a.js': "exports.v = (t, publicKey) => require('hono/jwt').verify(t, publicKey, 'RS256');\n" },
+  'hono dynamic import': { 'a.ts': "export const v = async (t: string, publicKey: string) => { const { verify } = await import('hono/jwt'); return verify(t, publicKey, 'RS256'); };\n" },
+  'hono utils Jwt': { 'a.ts': V("import { Jwt } from 'hono/utils/jwt';", "Jwt.verify(token, publicKey, 'RS256')") },
+  'hono utils Jwt, destructured': { 'a.ts': V("import { Jwt } from 'hono/utils/jwt';\nconst { verify } = Jwt;") },
+  'hono utils Jwt by require': { 'a.js': "const { Jwt } = require('hono/utils/jwt');\nexports.v = (t, publicKey) => Jwt.verify(t, publicKey, 'RS256');\n" },
+  'hono utils dynamic import': { 'a.ts': "export const v = async (t: string, publicKey: string) => { const { Jwt } = await import('hono/utils/jwt'); return Jwt.verify(t, publicKey, 'RS256'); };\n" },
+  'hono from a module of the project': { 'lib/tokens.ts': "export { verify } from 'hono/jwt';\n", 'a.ts': V("import { verify } from './lib/tokens';") },
+  'hono star from a module of the project': { 'lib/tokens.ts': "export * from 'hono/jwt';\n", 'a.ts': V("import { verify } from './lib/tokens';") },
+  'hono utils Jwt from a module of the project': { 'lib/tokens.ts': "export { Jwt } from 'hono/utils/jwt';\n", 'a.ts': V("import { Jwt } from './lib/tokens';", "Jwt.verify(token, publicKey, 'RS256')") },
+  'hono deno': { 'a.ts': V("import { verify } from 'npm:hono@4/jwt';") },
+  'hono jsr': { 'a.ts': V("import { verify } from 'jsr:@hono/hono@4/jwt';") },
+  'hono esm.sh': { 'a.ts': V("import { verify } from 'https://esm.sh/hono@4/jwt';") },
+  'hono other name': { 'a.ts': V("import { verify } from 'hono/jwt';\nconst v = verify;", "v(token, publicKey, 'RS256')") },
+  'hono bound': { 'a.ts': V("import { verify } from 'hono/jwt';", "verify.call(null, token, publicKey, 'RS256')") },
+  'hono handed to a function': { 'a.ts': V("import { verify } from 'hono/jwt';", "o.wrap(verify)(token, publicKey, 'RS256')") },
+  'hono in an object': { 'a.ts': V("import { verify } from 'hono/jwt';\nexport const tokens = { verify };", "tokens.verify(token, publicKey, 'RS256')") },
+  'hono spread arguments': { 'a.ts': V("import { verify } from 'hono/jwt';", 'verify(...(o as [string, string, string]))') },
+  'hono options elsewhere': { 'a.ts': V("import { verify } from 'hono/jwt';", 'verify(token, publicKey, o)') },
+  'hono key named secret': { 'a.ts': V("import { verify } from 'hono/jwt';", "verify(token, c.env.JWT_SECRET, 'RS256')") },
+  'hono middleware': { 'a.ts': V("import { jwt } from 'hono/jwt';", "jwt({ secret: publicKey, alg: 'RS256' })") },
+  'hono middleware, options elsewhere': { 'a.ts': V("import { jwt } from 'hono/jwt';", 'jwt(o)') },
+  'hono middleware, options by a function': { 'a.ts': V("import { jwt } from 'hono/jwt';", 'jwt(o.options())') },
+  'hono jwk without alg': { 'a.ts': V("import { jwk } from 'hono/jwk';", "jwk({ jwks_uri: 'https://auth.example.com/jwks' })") },
+  'hono jwk handed on': { 'a.ts': V("import { jwk } from 'hono/jwk';", 'o.use(jwk)') },
+  'hono verifyWithJwks': { 'a.ts': V("import { verifyWithJwks } from 'hono/jwt';", "verifyWithJwks(token, { jwks_uri: 'https://auth.example.com/jwks', allowedAlgorithms: ['RS256'] })") },
+  'fastify public key': { 'a.ts': F(FJ, 'await app.register(fastifyJwt, { secret: { public: publicKey } })') },
+  'fastify key file under the name secret': { 'a.ts': F(`import { readFileSync } from 'node:fs';\n${FJ}\nconst secret = readFileSync('./keys/public.pem');`, 'await app.register(fastifyJwt, { secret })') },
+  'fastify options elsewhere': { 'a.ts': F(FJ, 'await app.register(fastifyJwt, o)') },
+  'fastify options by a function': { 'a.ts': F(FJ, 'await app.register(fastifyJwt, () => { return { secret: { public: publicKey } }; })') },
+  'fastify secret set later': { 'a.ts': F(FJ, 'const options: any = {}; options.secret = { public: publicKey }; await app.register(fastifyJwt, options)') },
+  'fastify secret by a function': { 'a.ts': F(FJ, 'await app.register(fastifyJwt, { secret: async (request: any, token: any) => o.keys.get(token.header.kid) })') },
+  'fastify no options': { 'a.ts': F(FJ, 'await app.register(fastifyJwt)') },
+  'fastify wrapped': { 'a.ts': F(`import fp from 'fastify-plugin';\n${FJ}`, 'await app.register(fp(fastifyJwt), { secret: { public: publicKey } })') },
+  'fastify called directly': { 'a.ts': F(FJ, 'fastifyJwt(app, { secret: { public: publicKey } }, () => {})') },
+  'fastify exported for autoload': { 'plugins/jwt.ts': `${FJ}\nexport default fastifyJwt;\nexport const autoConfig = { secret: { public: process.env.PUBLIC_KEY } };\n` },
+  'fastify from a list': { 'a.ts': F(FJ, 'for (const [p, options] of [[fastifyJwt, { secret: { public: publicKey } }]]) await app.register(p, options)') },
+  'fastify chosen by a condition': { 'a.ts': F(FJ, 'await app.register(o.x ? fastifyJwt : o.y, { secret: { public: publicKey } })') },
+  'fastify from a module of the project': { 'lib/plugins.ts': "export { default as tokens } from '@fastify/jwt';\n", 'a.ts': F("import { tokens } from './lib/plugins';", 'await app.register(tokens, { secret: { public: publicKey } })') },
+  'fastify import()': { 'a.ts': F('', "await app.register(import('@fastify/jwt'), { secret: { public: publicKey } })") },
+  'fastify import().then': { 'a.ts': F('', "await app.register(import('@fastify/jwt').then((m) => m.default), { secret: { public: publicKey } })") },
+  'fastify awaited import': { 'a.ts': F('', "const { default: plugin } = await import('@fastify/jwt'); await app.register(plugin, { secret: { public: publicKey } })") },
+  'fastify other receiver': { 'a.ts': F(FJ, 'const add = app.register.bind(app); await add(fastifyJwt, { secret: { public: publicKey } })') },
+  'fastify key of the call': { 'a.ts': F(FJ, "await app.register(fastifyJwt, { secret: 'dev' })"), 'route.ts': "export const r = (request: any, publicKey: string) => request.jwtVerify({ key: publicKey, algorithms: ['RS256'] });\n" },
+  'fastify options of the call elsewhere': { 'a.ts': F(FJ, "await app.register(fastifyJwt, { secret: 'dev' })"), 'route.ts': 'export const r = (request: any, partner: object) => request.jwtVerify(partner);\n' },
+  'fastify namespaces': { 'a.ts': F(FJ, "await app.register(fastifyJwt, { secret: 'dev', namespace: 'own' }); await app.register(fastifyJwt, { secret: { public: publicKey }, namespace: 'partner' })") },
+  'fastify-jwt, the old name': { 'a.ts': F("import fastifyJwt from 'fastify-jwt';", 'await app.register(fastifyJwt, { secret: { public: publicKey } })'), 'package.json': { name: 'x', dependencies: { 'fastify-jwt': '^4' } } },
+  'secret read from a public key file, jsonwebtoken': { 'a.ts': "import { readFileSync } from 'node:fs';\nimport jwt from 'jsonwebtoken';\nconst secret = readFileSync('./public.pem');\nexport const v = (t: string) => jwt.verify(t, secret);\n" },
+  'arguments in a list, hono by require': { 'a.js': "const { verify } = require('hono/jwt');\nexports.v = (...args) => verify(...args);\n" },
+};
+
+/** Shared secrets only, or no signature at all: must not fail. */
+export const THIRD_QUIET: Cases = {
+  'hono HS256': { 'a.ts': V("import { verify } from 'hono/jwt';", "verify(token, c.env.JWT_SECRET, 'HS256')") },
+  'hono without an algorithm': { 'a.ts': V("import { sign, verify } from 'hono/jwt';", '[sign({}, c.env.JWT_SECRET), verify(token, c.env.JWT_SECRET)]') },
+  'hono middleware': { 'a.ts': V("import { jwt } from 'hono/jwt';", "jwt({ secret: (x: any) => x.env.JWT_SECRET, alg: 'HS256' })") },
+  'hono decode': { 'a.ts': V("import { Jwt } from 'hono/utils/jwt';", 'Jwt.decode(token)') },
+  'hono types and errors': { 'a.ts': "import { JwtTokenExpired } from 'hono/utils/jwt/types';\nimport type { JWTPayload } from 'hono/utils/jwt/types';\nexport const e = (x: unknown): x is JWTPayload => !(x instanceof JwtTokenExpired);\n" },
+  'hono only': { 'a.ts': "import { Hono } from 'hono';\nexport const app = new Hono();\n" },
+  'fastify secret': { 'a.ts': F(FJ, "await app.register(fastifyJwt, { secret: process.env.JWT_SECRET, sign: { expiresIn: '1h' }, verify: { maxAge: '1h' } })"), 'route.ts': 'export const r = async (request: any, reply: any) => { await request.jwtVerify({ onlyCookie: true }); return reply.jwtSign({ a: 1 }, { expiresIn: 60 }); };\n' },
+  'fastify types only': { 'a.ts': "import '@fastify/jwt';\nimport type { FastifyJWT } from '@fastify/jwt';\ndeclare module '@fastify/jwt' { interface FastifyJWT { user: string } }\nexport const u = (x: FastifyJWT) => x;\n" },
+};

@@ -4,6 +4,23 @@ What changes in the stable interface (see "What is stable" in the README): comma
 exit codes, the keys of the project files, the fields of the JSON output and the rule ids. Before
 1.0, a change that breaks any of them raises the minor version and is listed under **Breaking**.
 
+## 0.4.0
+
+### Added
+- The calls of hono/jwt, hono/jwk and @fastify/jwt are read. Up to 0.3.1 every file that used one of them failed the gate
+  until its algorithms were declared by hand; a project that uses them with shared secrets now needs no declaration. A
+  declaration that is no longer needed is reported and changes nothing. In the versions measured (hono 5.0.8 and
+  4.13.28, @fastify/jwt 10.2.10 and 9.1.0) neither library accepts ML-DSA-65.
+
+### Fixed
+- **Up to 0.3.1 the gate let these pass without a word:** `Jwt.verify` from `hono/utils/jwt`, hono from jsr
+  (`jsr:@hono/hono`) or from an address (`https://esm.sh/hono/jwt`), and hono/jwt or @fastify/jwt handed on by a module of the project
+  (`export { verify } from 'hono/jwt'`). If you use one of these, run the check again.
+- A public key read from a file into a variable called `secret` (`const secret = readFileSync('./public.pem')`) was taken for a
+  shared secret, with any library, and passed. A variable that holds a secret or a public key, depending on a setting, was
+  reported as a secret too; the gate result was right there.
+- `jwt.sign(...args)` was read as signing with the default algorithm. It is now reported as unreadable.
+
 ## 0.3.1
 
 ### Fixed

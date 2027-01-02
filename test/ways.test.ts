@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { analyzeFile } from '../src/detect/analyze.ts';
 import { aliasesIn, bareSpecifier } from '../src/detect/modules.ts';
 import { scriptOf } from '../src/detect/project.ts';
-import { FIRST, FIRST_QUIET, SECOND, SECOND_QUIET, type Cases } from './ways.cases.ts';
+import { FIRST, FIRST_QUIET, SECOND, SECOND_QUIET, THIRD, THIRD_QUIET, type Cases } from './ways.cases.ts';
 
 /** Directories that are left out: build output, vendored code and tests. */
 const NOT_SEEN = ['in dist dir only', 'in vendor dir', 'in spec-named product'];
@@ -58,8 +58,13 @@ test('ways of accepting classical tokens only: the gate fails, or at least names
       assert.deepEqual(got('silent'), []);
       assert.deepEqual(got('named'), []);
     }),
+    t.test('the third collection: hono and @fastify/jwt', async () => {
+      const got = await run(THIRD);
+      assert.deepEqual(got('silent'), []);
+      assert.deepEqual(got('named'), []);
+    }),
     t.test('projects that do not accept classical tokens only pass', async () => {
-      const got = await run({ ...FIRST_QUIET, ...SECOND_QUIET });
+      const got = await run({ ...FIRST_QUIET, ...SECOND_QUIET, ...THIRD_QUIET });
       assert.deepEqual(got('fails'), []);
     }),
   ]);

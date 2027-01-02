@@ -5,14 +5,14 @@
 // Reports how ready a Node.js project's JWT handling is for a move to ML-DSA.
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { append, analyzeFile, forwardersIn, type Algorithms, type CookieUse, type Site, type UnreadUse } from './analyze.ts';
+import { append, analyzeFile, FASTIFY_CALL, forwardersIn, type Algorithms, type CookieUse, type Site, type UnreadUse } from './analyze.ts';
 import { CAPABILITIES, classifyAlg, compareVersions, libraryOf } from './capabilities.ts';
 import { importedPackages, JWT_PRIMITIVES, jwtUnderneath, lockGraphFor, type Underneath } from './deps.ts';
 import { evaluate, notReadableAdvice, STAGES, UNKNOWN_KEY, toBaseline, type Baseline, type GateResult, type Stage } from './gate.ts';
 import { externalIssuerOf, type IssuerConfig } from './issuers.ts';
 import { aliasesIn, ProjectModules } from './modules.ts';
 import { loadSchema, validate } from '../schema.ts';
-import { declaredLibraries, isTestFile, jwtLibrariesIn, MAX_SOURCE_BYTES, nodeRuntime, pinApplies, resolveVersion, runtimeHasMlDsa, scriptOf, walk, workspaceAbove, type LibraryVersion, type OtherLanguage } from './project.ts';
+import { declaredLibraries, isTestFile, jwtLibrariesIn, MAX_SOURCE_BYTES, nodeRuntime, packageOfLibrary, pinApplies, resolveVersion, runtimeHasMlDsa, scriptOf, walk, workspaceAbove, type LibraryVersion, type OtherLanguage } from './project.ts';
 
 type Level = 'blocker' | 'warning' | 'info';
 interface Finding {
@@ -337,6 +337,9 @@ for (const file of readable) {
   }
 }
 
+// `request.jwtVerify({ ... })` is a call of @fastify/jwt only where that is in use.
+if (!usedLibraries.has('@fastify/jwt')) for (let i = sites.length - 1; i >= 0; i--) if (sites[i]!.api.startsWith(FASTIFY_CALL)) sites.splice(i, 1);
+
 // The project's own packages are read where they are.
 for (const m of manifests) if (typeof m.json?.name === 'string') unlisted.delete(m.json.name);
 for (const [name, files] of unlisted) callsNotRead.set(name, files);
@@ -379,7 +382,8 @@ for (const [name, pkgs] of usedIn) {
 const declaredUnused: Omit<LibraryVersion, 'packages'>[] = [];
 for (const [dir, libs] of declared) {
   for (const name of libs.keys()) {
-    if (usedIn.has(name) || declaredUnused.some((v) => v.name === name)) continue;
+    // Depending on hono does not mean using its JWT functions.
+    if (packageOfLibrary(name) !== name || usedIn.has(name) || declaredUnused.some((v) => v.name === name)) continue;
     const v = resolveVersion(root, declared, dir, name);
     if (v) declaredUnused.push(v);
   }

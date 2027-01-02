@@ -14,8 +14,9 @@ export function bareSpecifier(spec: string): string {
     /^https?:\/\/(?:esm\.sh|cdn\.skypack\.dev|unpkg\.com|jspm\.dev|esm\.run|cdn\.jsdelivr\.net\/npm)\/(?:v\d+\/|stable\/|pin\/)?((?:@[\w.-]+\/)?[\w.-]+)(?:@[^/?]*)?(\/[^?]*)?(?:\?.*)?$/.exec(spec) ??
     /^https?:\/\/deno\.land\/x\/([\w-]+)(?:@[^/]*)?(\/.*)?$/.exec(spec);
   if (!m) return spec;
-  const name = m[1] === '@panva/jose' ? 'jose' : m[1] === 'djwt' ? '@zaubrik/djwt' : m[1]!;
-  return spec.startsWith('http') ? name : name + (m[2] ?? '');
+  const name = m[1] === '@panva/jose' ? 'jose' : m[1] === '@hono/hono' ? 'hono' : m[1] === 'djwt' ? '@zaubrik/djwt' : m[1]!;
+  // A path behind an address is a file of the package, except where the path says which part of it is used.
+  return spec.startsWith('http') && name !== 'hono' ? name : name + (m[2] ?? '');
 }
 
 /** What a name stands for: a library's export, or the library itself ('default' or '*'). */
@@ -37,7 +38,7 @@ export interface Linker {
   exportsOf(spec: string): ModuleExports | undefined;
 }
 
-const LIBRARY_NAMES = /['"`][^'"`\n]*(?:jose|jsonwebtoken)[^'"`\n]*['"`]/;
+const LIBRARY_NAMES = /['"`][^'"`\n]*(?:jose|jsonwebtoken|hono\/|@fastify\/jwt)[^'"`\n]*['"`]/;
 const EXPORTS = /\bexport\b|\bexports\b/;
 
 const stemOf = (p: string) => p.replace(/\.[cm]?[jt]sx?$/, '').replace(/(^|\/)index$/, '');
@@ -241,6 +242,9 @@ const isModule = (x: Exported) => x.imported === 'default' || x.imported === '*'
 export const SIGNIFICANT: Record<string, RegExp> = {
   jsonwebtoken: /^(sign|verify)$/,
   jose: /^(jwtVerify|compactVerify|flattenedVerify|generalVerify|SignJWT|CompactSign|FlattenedSign|GeneralSign)$/,
+  'hono/jwt': /^(sign|verify|jwt|verifyWithJwks)$/,
+  'hono/jwk': /^jwk$/,
+  '@fastify/jwt': /^(default|fastifyJwt)$/,
 };
 
 /** What a name imported from such a module stands for. */

@@ -41,6 +41,11 @@ export interface Site {
   fileUrls?: string[];
 }
 
+const SPREAD: Algorithms = { kind: 'unresolved', why: 'the arguments are spread from a list' };
+
+/** Starts the `api` of a call on the request, the reply or the app, which may belong to another library. */
+export const FASTIFY_CALL = '@fastify/jwt call';
+
 export interface CookieUse {
   file: string;
   line: number;
@@ -206,7 +211,8 @@ export function analyzeFile(
   // A project-wide constant: `NAME`, or a member of a constant object or enum, `Algs.ES256`.
   const globalOf = (n: ts.Node): string[] | undefined =>
     ts.isIdentifier(n) ? globals.get(n.text)
-      : ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression) ? globals.get(`${n.expression.text}.${n.name.text}`)
+      : ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression)
+        ? n.expression.text === 'AlgorithmTypes' && libraries.has('hono/jwt') ? [n.name.text] : globals.get(`${n.expression.text}.${n.name.text}`)
         : undefined;
   // A subpath belongs to its package: 'jose/jwt/verify' is jose.
   const known = (spec: string) => libraryOf(link.bare(spec)) ?? VENDORED.exec(spec)?.[1];
@@ -223,8 +229,10 @@ export function analyzeFile(
   // `async function jose() { return import('jose'); }`, called as `const { jwtVerify } = await jose()` (open-connector).
   const fieldValues = new Map<string, ts.Expression | undefined>();
   const loaders = new Map<string, { load: ts.Node; library: string; onlyCalled: boolean }>();
+  // `Jwt` of hono/utils/jwt is an object with the functions in it, like a namespace import.
+  const whatIs = (b: Binding): Binding => (b.library === 'hono/jwt' && b.imported === 'Jwt' ? { ...b, imported: '*' } : b);
   const bind = (name: string, b: Binding) => {
-    bindings.set(name, b);
+    bindings.set(name, whatIs(b));
     libraries.add(b.library);
     valueImports.add(b.library);
   };
@@ -308,13 +316,13 @@ export function analyzeFile(
         if (!typeOnly) valueImports.add(library);
         // The default or namespace import of a subpath ('jsonwebtoken/lib/timespan') is that
         // file's export, not the library's module object.
-        const whole = node.moduleSpecifier.text === library || VENDORED.test(node.moduleSpecifier.text);
+        const whole = node.moduleSpecifier.text === library || library === 'hono/jwt' || VENDORED.test(node.moduleSpecifier.text);
         if (clause?.name) bindings.set(clause.name.text, { library, imported: whole ? 'default' : node.moduleSpecifier.text });
         const nb = clause?.namedBindings;
         if (nb && ts.isNamespaceImport(nb)) bindings.set(nb.name.text, { library, imported: whole ? '*' : node.moduleSpecifier.text });
         if (nb && ts.isNamedImports(nb)) {
           for (const el of nb.elements) {
-            bindings.set(el.name.text, { library, imported: (el.propertyName ?? el.name).text });
+            bindings.set(el.name.text, whatIs({ library, imported: (el.propertyName ?? el.name).text }));
           }
         }
       }
@@ -727,6 +735,8 @@ export function analyzeFile(
     if (ts.isPropertyAccessExpression(own) && !/secret/i.test(own.name.text) && keyKindByText(own) === 'secret' && /^JSON\.parse\(/.test(resolve(own.expression)?.getText(sf) ?? '')) return 'unknown';
     if (ts.isIdentifier(own) || ts.isPropertyAccessExpression(own)) {
       const named = keyKindByText(own);
+      // `const secret = readFileSync('./public.pem')`: what is read outweighs the name.
+      if (named === 'secret' && /\.pem\b|\.crt\b|public_?key|BEGIN (?:[A-Z]+ )?PUBLIC/i.test(ts.isIdentifier(own) ? resolve(own)!.getText(sf) : '')) return 'public-key';
       if (named !== 'unknown') return named;
     }
     const r = resolve(e)!;
@@ -755,6 +765,31 @@ export function analyzeFile(
     if (/public|PUBLIC|\.pem|cert|BEGIN [A-Z ]{0,40}KEY|private|PRIVATE/.test(src)) return 'public-key';
     if (/secret|TextEncoder|Buffer\.from|encryption_?key|hmac_?key|signing_?secret/i.test(src)) return 'secret';
     return 'unknown';
+  }
+
+  /** As keyKindOf, where a function hands back the key and a string written in the code is a shared secret. */
+  function keyOrSecret(e: ts.Expression | undefined): KeyKind {
+    const r = resolve(e);
+    if (r && (ts.isArrowFunction(r) || ts.isFunctionExpression(r))) {
+      const body = r.body.getText(sf);
+      if (!ts.isBlock(r.body)) return keyOrSecret(r.body);
+      return /jwks|getSigningKey/i.test(body) ? 'jwks' : /public|\.pem|cert/i.test(body) ? 'public-key' : /secret/i.test(body) ? 'secret' : 'unknown';
+    }
+    const kind = keyKindOf(e);
+    if (kind !== 'unknown' || !r) return kind;
+    const last = ts.isBinaryExpression(r) && /^(\?\?|\|\|)$/.test(r.operatorToken.getText(sf)) ? unwrap(r.right) : r;
+    return ts.isStringLiteralLike(last) && last.text && !/BEGIN /.test(last.text) ? 'secret' : 'unknown';
+  }
+
+  /** Whether the expression is the plugin @fastify/jwt; calling the result marks that use as read. */
+  function fastifyJwtPlugin(e: ts.Expression): (() => void) | undefined {
+    let u = unwrap(e);
+    const load = loadOf(u);
+    if (load) return load.library === '@fastify/jwt' ? () => accounted.add(load.call) : undefined;
+    while (ts.isPropertyAccessExpression(u) && u.name.text === 'default') u = unwrap(u.expression);
+    if (!ts.isIdentifier(u) || bindings.get(u.text)?.library !== '@fastify/jwt') return undefined;
+    const name = u;
+    return () => [name, unwrap(e), name.parent].forEach((n) => consumed.add(n));
   }
 
   /** `x.verify` and `x['verify']`: "verify". */
@@ -885,7 +920,7 @@ export function analyzeFile(
         if (fn === 'verify') {
           push(node, lib, 'verify', 'jsonwebtoken.verify', readOption(opts, 'algorithms'), keyKindOf(args[1]));
         } else {
-          push(node, lib, 'sign', 'jsonwebtoken.sign', readOption(opts, 'algorithm'), keyKindOf(args[1]));
+          push(node, lib, 'sign', 'jsonwebtoken.sign', args.some(ts.isSpreadElement) ? SPREAD : readOption(opts, 'algorithm'), keyKindOf(args[1]));
         }
       }
 
@@ -1079,6 +1114,75 @@ export function analyzeFile(
         );
       }
 
+      // hono/jwt: verify(token, key, 'RS256' | { alg }), sign(payload, key, alg?), jwt({ secret, alg }). Without an
+      // algorithm older versions take HS256 and newer ones refuse, so nothing but HS256 can be meant.
+      if (lib === 'hono/jwt' && fn && ts.isCallExpression(node)) {
+        const hs256 = (a: Algorithms): Algorithms => (a.kind === 'absent' ? { kind: 'literal', values: ['HS256'] } : a);
+        const third = resolve(args[2]);
+        const spread = args.some(ts.isSpreadElement);
+        const none = !third || (ts.isIdentifier(third) && third.text === 'undefined');
+        if (fn === 'verify') {
+          push(node, lib, 'verify', 'hono/jwt verify', spread ? SPREAD : none ? hs256({ kind: 'absent' }) : asObject(third) ? hs256(readAlgorithms(prop(asObject(third), 'alg'), third, 'alg')) : readAlgorithms(third), keyOrSecret(args[1]));
+        } else if (fn === 'sign') {
+          // A JWK brings its own algorithm, whatever the third argument says.
+          const key = keyOrSecret(args[1]);
+          const text = args[1] && ts.isIdentifier(unwrap(args[1])) ? (memberTypes.get((unwrap(args[1]) as ts.Identifier).text) ?? []) : [];
+          const plain = key === 'secret' || (text.length > 0 && text.every((t) => t === 'string'));
+          push(node, lib, 'sign', 'hono/jwt sign', spread ? SPREAD : !none ? readAlgorithms(third) : plain ? hs256({ kind: 'absent' }) : { kind: 'unresolved', why: 'no algorithm given: HS256 for a string, the algorithm of the key for a JWK', source: 'key' }, key);
+        } else if (fn === 'jwt') {
+          const o = asObject(args[0]);
+          push(node, lib, 'verify', 'hono/jwt middleware', hs256(readAlgorithms(prop(o, 'alg'), args[0], 'alg')), keyOrSecret(prop(o, 'secret')));
+        } else if (fn === 'verifyWithJwks') {
+          push(node, lib, 'verify', 'hono/jwt verifyWithJwks', readAlgorithms(prop(asObject(args[1]), 'allowedAlgorithms'), args[1], 'allowedAlgorithms'), 'jwks');
+        }
+      }
+      if (lib === 'hono/jwk' && fn === 'jwk' && ts.isCallExpression(node)) {
+        push(node, lib, 'verify', 'hono/jwk middleware', readAlgorithms(prop(asObject(args[0]), 'alg'), args[0], 'alg'), 'jwks');
+      }
+
+      // @fastify/jwt: app.register(fastifyJwt, { secret, sign: { algorithm }, verify: { algorithms } })
+      if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(callee) && callee.name.text === 'register' && args[0]) {
+        const plugin = fastifyJwtPlugin(args[0]);
+        if (plugin) {
+          plugin();
+          let options = args[1] && unwrap(args[1]);
+          if (options && ts.isArrowFunction(options) && !ts.isBlock(options.body)) options = unwrap(options.body);
+          const o = asObject(options);
+          const secret = prop(o, 'secret');
+          const pair = asObject(secret);
+          const key: KeyKind = pair ? (keyOrSecret(prop(pair, 'public')) === 'jwks' ? 'jwks' : 'public-key') : keyOrSecret(secret);
+          const part = (name: string, option: string): Algorithms => {
+            const given = prop(o, name);
+            return given ? readOption(given, option) : readAlgorithms(undefined, options, name);
+          };
+          push(node, '@fastify/jwt', 'verify', '@fastify/jwt verify', part('verify', 'algorithms'), key);
+          // With only a public key the plugin does not sign.
+          if (!pair || prop(pair, 'private') || hasSpread(pair)) {
+            const signs = part('sign', 'algorithm');
+            push(node, '@fastify/jwt', 'sign', '@fastify/jwt sign', signs.kind === 'absent' && key === 'secret' ? { kind: 'literal', values: ['HS256'] } : signs, key);
+          }
+        }
+      }
+      // request.jwtVerify({ algorithms }), reply.jwtSign(payload, { sign: { algorithm } }), app.jwt.verify(token, { key }):
+      // options of the call win over those of the plugin. Kept only in a project that uses the plugin.
+      if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(callee) && !bound && !importsAny('@nestjs/jwt', 'hono/jwt')) {
+        const name = callee.name.text;
+        const on = callee.expression.getText(sf);
+        const role = /^(?:jwtVerify|\w+JwtVerify)$/.test(name) || (name === 'verify' && /\.jwt(?:\.\w+)?$/.test(on)) ? 'verify'
+          : /^(?:jwtSign|\w+JwtSign)$/.test(name) || (name === 'sign' && /\.jwt(?:\.\w+)?$/.test(on)) ? 'sign' : undefined;
+        const given = role && args[name === 'verify' || role === 'sign' ? 1 : 0];
+        const options = given && !ts.isFunctionLike(unwrap(given)) ? given : undefined;
+        if (role && options) {
+          const outer = asObject(options);
+          const nested = prop(outer, role);
+          const o = nested ? asObject(nested) : outer;
+          const option = role === 'verify' ? 'algorithms' : 'algorithm';
+          const read = readOption(nested ?? options, option);
+          const key = prop(o, 'key');
+          if (read.kind !== 'absent' || key) push(node, '@fastify/jwt', role, `${FASTIFY_CALL} ${name}`, read, keyOrSecret(key));
+        }
+      }
+
       // express-oauth2-jwt-bearer: auth({ issuerBaseURL, audience, tokenSigningAlg?, secret? })
       if (lib === 'express-oauth2-jwt-bearer' && fn === 'auth' && ts.isCallExpression(node)) {
         const o = asObject(args[0]);
@@ -1166,9 +1270,11 @@ export function analyzeFile(
       const p = n.parent;
       const isName =
         (ts.isPropertyAccessExpression(p) && p.name === n) ||
-        ((ts.isVariableDeclaration(p) || ts.isBindingElement(p) || ts.isParameter(p) || ts.isFunctionDeclaration(p) || ts.isPropertyAssignment(p) || ts.isMethodDeclaration(p) || ts.isPropertyDeclaration(p)) && (p as { name?: ts.Node }).name === n) ||
+        ((ts.isVariableDeclaration(p) || ts.isBindingElement(p) || ts.isParameter(p) || ts.isFunctionDeclaration(p) || ts.isPropertyAssignment(p) || ts.isMethodDeclaration(p) || ts.isPropertyDeclaration(p) || ts.isPropertySignature(p) || ts.isMethodSignature(p)) && (p as { name?: ts.Node }).name === n) ||
         (ts.isBindingElement(p) && p.propertyName === n) ||
-        ts.isQualifiedName(p);
+        ts.isQualifiedName(p) ||
+        // `const jwt = await createToken(); jwt.token` beside `import { jwt } from 'hono/jwt'`: another name.
+        (!/^(default|\*)$/.test(b.imported) && ts.isPropertyAccessExpression(p) && p.expression === n && !/^(bind|call|apply)$/.test(p.name.text));
       const significant = SIGNIFICANT[b.library];
       if (significant && !isName && !inType(n)) {
         let ref: ts.Expression = n;

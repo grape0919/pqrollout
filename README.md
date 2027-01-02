@@ -96,10 +96,11 @@ right verdicts. Its gate let no unready project through and gave two false alarm
 secrets only. The check before that found a serious mistake: up to version 0.2.0, `fleet` called services ready that it
 knew nothing about. Do not use `fleet` of a version older than 0.3.0.
 
-We also wrote 110 small projects that accept classical tokens only, each in a different way, to find what gets
-past the gate. **Version 0.1.1 passed 79 of them without a word.** Version 0.3.1 fails 102, passes 5 with a
+We also wrote 160 small projects that accept classical tokens only, each in a different way, to find what gets
+past the gate. **Version 0.1.1 passed 79 of the first 110 without a word, and 0.3.1 passed 11 of the last 50**, which use
+hono, @fastify/jwt or a key file under the name `secret`. Version 0.4.0 fails 152, passes 5 with a
 warning (libraries that check another party's tokens) and stays silent on 3 (directories it skips). The tool has been corrected against these
-110, so this is no forecast: the next unseen project may have another way ([docs/accuracy.md](docs/accuracy.md)).
+160, so this is no forecast: the next unseen project may have another way ([docs/accuracy.md](docs/accuracy.md)).
 
 **No person has checked the labels behind these numbers.** They were made by Claude, the AI model that also
 wrote the tool. Details in [docs/accuracy.md](docs/accuracy.md).
@@ -110,7 +111,7 @@ wrote the tool. Details in [docs/accuracy.md](docs/accuracy.md).
   fail the gate until you declare what that code uses; other languages are passed over without a word.
 - What openid-client, google-auth-library, firebase-admin and other libraries that check somebody else's tokens
   verify inside themselves: it names them, **passes them** and does not judge them. `--strict` fails on them.
-  General JWT libraries it does not read (hono/jwt, @fastify/jwt) fail the gate until you declare them.
+  General JWT libraries it does not read (koa-jwt, @elysiajs/jwt, jws) fail the gate until you declare them.
 - Algorithms set in the environment or a database, unless you declare them.
 - Code in directories named `dist`, `build`, `out`, `coverage` or `vendor`, and in test directories (`test`,
   `spec`, `e2e` and the like), which it takes for build output, copies and tests.

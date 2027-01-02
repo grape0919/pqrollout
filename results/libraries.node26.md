@@ -12,7 +12,7 @@ Where `bad signature` says the ID token signature is not checked, the path is an
 
 | library | version | jose underneath | setup | control | bad signature | accept-new | emit-new |
 |---|---|---|---|---|---|---|---|
-| openid-client | 6.9.1 | 6.3.1 | authorizationCodeGrant with enableNonRepudiationChecks, JWKS from discovery | accept | rejects | accept | accept |
+| openid-client | 6.9.1 | 6.3.2 | authorizationCodeGrant with enableNonRepudiationChecks, JWKS from discovery | accept | rejects | accept | accept |
 | openid-client | 5.7.1 | 4.15.9 | Client#validateIdToken, JWKS from the issuer metadata | accept | rejects | accept | **rejects**: Unsupported "kty" (Key Type) Parameter value |
 | oauth4webapi | 3.8.9 |  | validateJwtAccessToken, JWKS from the server metadata | accept | rejects | accept | accept |
 | express-oauth2-jwt-bearer | 1.11.0 | 4.15.9 | auth() middleware with issuer and jwksUri | accept | rejects | accept | **rejects**: You must supply one of RS256, RS384, RS512, PS256, PS384, PS512, ES256, ES256K, ES384, ES512, EdDSA for 'token |
@@ -20,7 +20,12 @@ Where `bad signature` says the ID token signature is not checked, the path is an
 | google-auth-library | 10.9.1 |  | OAuth2Client#verifySignedJwtWithCertsAsync, certificates by kid | accept | rejects | accept | **rejects**: Unsupported crypto operation |
 | node-jose | 2.2.0 |  | JWK.asKeyStore(JWKS), JWS.createVerify | accept | rejects | **rejects**: unsupported key type | **rejects**: unsupported key type |
 | @clerk/backend | 2.36.0 |  | verifyToken with jwtKey (PEM) | accept | rejects | n/a (key given directly) | **rejects**: Invalid JWT algorithm "ML-DSA-65". Supported: RS256,RS384,RS512. |
+| @fastify/jwt | 10.2.10 |  | fastify.jwt.verify with a public key | accept | rejects | n/a (key given directly) | **rejects**: Unsupported PEM PCKS8 public key with OID 2.16.840.1.101.3.4.3.18. |
 | @fastify/jwt | 9.1.0 |  | fastify.jwt.verify with a public key | accept | rejects | n/a (key given directly) | **rejects**: Unsupported PEM PCKS8 public key with OID 2.16.840.1.101.3.4.3.18. |
+| hono/jwt | 5.0.8 |  | verify with a public key (PEM) | accept | rejects | n/a (key given directly) | **rejects**: jwt header is invalid: {"alg":"ML-DSA-65","kid":"mldsa65","typ":"JWT"} |
+| hono/jwk | 5.0.8 |  | jwk middleware with jwks_uri | accept | rejects | accept | **rejects**: 401 Bearer realm="http://localhost/",error="invalid_token",error_description="token verification failure" |
+| hono/jwt | 4.13.28 |  | verify with a public key (PEM) | accept | rejects | n/a (key given directly) | **rejects**: jwt header is invalid: {"alg":"ML-DSA-65","kid":"mldsa65","typ":"JWT"} |
+| hono/jwk | 4.13.28 |  | jwk middleware with jwks_uri | accept | rejects | accept | **rejects**: 401 Bearer realm="http://localhost/",error="invalid_token",error_description="token verification failure" |
 | koa-jwt | 4.0.4 |  | middleware with a public key | accept | rejects | n/a (key given directly) | **rejects**: 401 Unknown key type "ml-dsa-65". |
 | jws | 4.0.1 |  | jws.verify with a public key | accept | rejects | n/a (key given directly) | **rejects**: "ML-DSA-65" is not a valid algorithm. Supported algorithms are: "HS256", "HS384", "HS512", "RS256", "RS384", " |
 | jsrsasign | 11.1.5 |  | KJUR.jws.JWS.verifyJWT with a public key | accept | rejects | n/a (key given directly) | **rejects**: unsupported PKCS#8 public key hex |
@@ -32,5 +37,5 @@ Where `bad signature` says the ID token signature is not checked, the path is an
 | keycloak-connect | 26.1.1 |  | grantManager.validateToken, keys from the realm certs endpoint | accept | rejects | accept | **rejects**: failed to load public key to verify token. Reason: Unsupported key type "AKP" |
 | firebase-admin | 14.7.0 |  | the verifier behind verifyIdToken, with its certificate URL pointed at the local issuer | accept | rejects | accept | **rejects**: Firebase ID token has incorrect algorithm. Expected "RS256" but got "ML-DSA-65". See https://firebase.google.c |
 | supertokens-node | 24.1.0 | 4.15.9 | Session.getSessionWithoutRequestResponse, keys from the core JWKS | accept | rejects | accept | **rejects**: Unsupported "alg" value for a JSON Web Key Set |
-| better-auth | 1.7.31 | 6.3.1 | jwt plugin keyPairConfig, signJWT; checked against getJwks with node:crypto | accept | n/a (the library signs) | n/a (key given directly) | accept |
+| better-auth | 1.7.31 | 6.3.2 | jwt plugin keyPairConfig, signJWT; checked against getJwks with node:crypto | accept | n/a (the library signs) | n/a (key given directly) | accept |
 | @azure/msal-node | 7.2.5 |  | ClientAssertion.fromCertificateWithSha256Thumbprint with the private key; checked with node:crypto | accept | n/a (the library signs) | n/a (key given directly) | **rejects**: Unknown key type "ml-dsa-65". |

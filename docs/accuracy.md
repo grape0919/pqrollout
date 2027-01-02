@@ -41,10 +41,15 @@ classical public-key tokens only, each in a different way, and asked whether `ac
 | second | 29 | 0.2.0 before the last fixes | 24 | 2 | 3 |
 | second | 29 | 0.2.0 | 27 | 2 | 0 |
 | second | 29 | 0.3.0 | 29 | 0 | 0 |
+| third, hono and @fastify/jwt, 2027-01-02 | 50 | 0.3.1 | 39 | 0 | 11 |
+| third, without one added later | 49 | 0.4.0 before the last fixes | 44 | 0 | 5 |
+| third | 50 | 0.4.0 | 50 | 0 | 0 |
 
 The ones that pass by name use a library whose calls are not read; since 0.3.0 only those that check another party's
-tokens do. The three that stay silent keep the verifier in `dist`, `vendor` or `spec`. Eighteen projects that should not fail (shared secrets, webhook signatures, decoding only,
-a verifier that is ready) did not. Both sets were written by Claude, which also wrote the detector, so they show the
+tokens do. The three that stay silent keep the verifier in `dist`, `vendor` or `spec`. Twenty-six projects that should not fail (shared secrets, webhook signatures, decoding only,
+a verifier that is ready) did not. The third set was written when the calls of hono and @fastify/jwt began to be read; 0.3.1
+failed 39 of its projects only because it failed every file that imports these libraries, whatever the file did.
+All sets were written by Claude, which also wrote the detector, so they show the
 ways it thought of. On the 50 public repositories used so far the corrections changed no gate result and no verdict's
 meaning; they added four verifiers that had been missed (two in twenty, one each in openwork and audiobookshelf) and no
 false one. A first version did report two things wrongly, a webhook check in emdash and a path alias in ToolJet;

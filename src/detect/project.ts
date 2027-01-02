@@ -174,6 +174,9 @@ export interface LibraryVersion {
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const DEP_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
 
+/** The npm package a listed library is part of: 'hono/jwt' comes with hono. */
+export const packageOfLibrary = (library: string) => library.split('/').slice(0, library.startsWith('@') ? 2 : 1).join('/');
+
 /** JWT libraries declared in each package.json, keyed by package directory relative to the root ('' for the root). */
 export function declaredLibraries(root: string, packageJsons: string[]): Map<string, Map<string, string>> {
   const out = new Map<string, Map<string, string>>();
@@ -183,7 +186,7 @@ export function declaredLibraries(root: string, packageJsons: string[]): Map<str
     const libs = new Map<string, string>();
     for (const field of DEP_FIELDS) {
       for (const [name, range] of Object.entries<string>(pkg?.[field] ?? {})) {
-        if (JWT_LIBRARIES.includes(name) && !libs.has(name)) libs.set(name, String(range));
+        for (const lib of JWT_LIBRARIES) if (packageOfLibrary(lib) === name && !libs.has(lib)) libs.set(lib, String(range));
       }
     }
     out.set(dir, libs);
@@ -310,21 +313,22 @@ export function resolveVersion(
   name: string,
 ): Omit<LibraryVersion, 'packages'> | undefined {
   const chain = upwards(pkgDir);
+  const pkgName = packageOfLibrary(name);
   const range = chain.map((d) => declared.get(d)?.get(name)).find((r) => r !== undefined);
   let version: string | undefined;
   let source: LibraryVersion['source'] = 'lockfile';
 
   for (const lockDir of chain) {
     const inner = lockDir === '' ? pkgDir : pkgDir.slice(lockDir.length + 1); // package path relative to the lockfile
-    version = fromLocks(join(root, lockDir), inner, name, range);
+    version = fromLocks(join(root, lockDir), inner, pkgName, range);
     if (version) break;
   }
   // Checked on its own, a workspace member has no lockfile: the one above it applies.
   const above = workspaceAbove(root);
-  if (!version && above) version = fromLocks(above.dir, pkgDir ? `${above.rel}/${pkgDir}` : above.rel, name, range);
+  if (!version && above) version = fromLocks(above.dir, pkgDir ? `${above.rel}/${pkgDir}` : above.rel, pkgName, range);
   if (!version) {
     for (const dir of [...chain.map((d) => join(root, d)), ...(above ? [above.dir] : [])]) {
-      version = readJson(join(dir, 'node_modules', name, 'package.json'))?.version;
+      version = readJson(join(dir, 'node_modules', pkgName, 'package.json'))?.version;
       if (version) {
         source = 'installed';
         break;

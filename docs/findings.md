@@ -71,7 +71,7 @@ Results: `results/libraries.node<major>.md`.
 7. **Everything else rejects ML-DSA-65 tokens:** openid-client 5.7.1 (through jose 4.15.9),
    express-oauth2-jwt-bearer 1.11.0 (its `tokenSigningAlg` option does not allow it),
    @okta/jwt-verifier 4.0.2, google-auth-library 10.9.1, @clerk/backend 2.36.0 (RS256, RS384, RS512
-   only), @fastify/jwt 9.1.0, koa-jwt 4.0.4, jws 4.0.1, jsrsasign 11.1.5, jwt-simple 0.5.6, njwt
+   only), @fastify/jwt 10.2.10 and 9.1.0, hono/jwt and hono/jwk 5.0.8 and 4.13.28 (added 2027-01-02), koa-jwt 4.0.4, jws 4.0.1, jsrsasign 11.1.5, jwt-simple 0.5.6, njwt
    2.0.1 and @tsndr/cloudflare-worker-jwt 3.2.4. All of them kept accepting RS256 with the ML-DSA key
    in the set. So do next-auth 4.24.15 (through openid-client 5 and jose 4), keycloak-connect 26.1.1
    (it verifies every token with RSA-SHA256 whatever the header says, and cannot convert an AKP

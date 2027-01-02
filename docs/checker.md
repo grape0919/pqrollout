@@ -66,10 +66,15 @@ gets the parts from another file is seen only if it speaks of a signing input or
 A header written out for a signature made by a KMS or a function argument counts as a signer. A copy of
 jsonwebtoken or jose under `lib`, `libs`, `vendor` or `third_party` that a file imports is read as the library; one kept elsewhere is not
 recognised.
+Since 0.4.0 the calls of hono/jwt, hono/jwk and @fastify/jwt are read: `sign`, `verify`, `verifyWithJwks` and the two
+middlewares of hono, also through `Jwt` of `hono/utils/jwt`; for @fastify/jwt the options given to `app.register` and
+those of a single `request.jwtVerify`, `reply.jwtSign` or `app.jwt.verify`. A plugin that is registered some other way, or
+whose options come from elsewhere, fails the gate until it is declared. Neither library can verify ML-DSA-65
+in the versions measured (`results/libraries.node24.md`).
 Algorithm names held in an exported constant, constant object or string enum anywhere in the
 project (`OAuthSigningAlgorithm.ES256`) are read. Other libraries that sign or verify
 tokens themselves (openid-client, google-auth-library, oauth4webapi, firebase-admin, better-auth,
-@azure/msal-node, koa-jwt, @fastify/jwt, hono/jwt and others listed in `src/detect/capabilities.ts`) are
+@azure/msal-node, koa-jwt, @elysiajs/jwt and others listed in `src/detect/capabilities.ts`) are
 recognised by their import only: the report warns `library-calls-not-read` with the files that
 import them, the gate lists them under "not judged", and the verdict says it does not cover them.
 Before this, such a library went unnoticed: brocoders/nestjs-boilerplate, which verifies Google ID
@@ -91,7 +96,7 @@ does not cover it, and the gate fails until you say what that code uses:
 ```
 
 The same declaration, without a `line`, speaks for a file that uses a library whose calls are not read, such as
-hono/jwt. It counts as a list of what is accepted; what such code signs with is not checked at `emit-new`.
+koa-jwt. It counts as a list of what is accepted; what such code signs with is not checked at `emit-new`.
 
 Code under `examples/` next to a product is named (`example-code-left-out`) but not counted. A directory
 with no JavaScript or TypeScript at all fails the gate, so that a wrong path does not look like a pass.

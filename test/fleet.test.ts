@@ -93,7 +93,7 @@ const NOT_FOUND: [string, () => string, RegExp][] = [
   ['a service in another language', () => service({ 'a.py': "import jwt\njwt.decode(t, k, algorithms=['RS256'])\n" }), /no JavaScript or TypeScript file/],
   ['a service with no JWT code', () => service({ 'a.ts': 'export const a = 1;\n' }, { express: '5' }), /no code that verifies a JWT/],
   ['a service that only signs', () => service({ 'a.ts': SIGNER }, { jose: '^6.1.0' }), /no code that verifies a JWT/],
-  ['a library whose calls are not read', () => service({ 'a.ts': "import { jwk } from 'hono/jwk';\nexport const m = jwk({ jwks_uri: 'https://a.example/jwks', alg: ['RS256'] });\n" }, { hono: '^4.0.0' }), /could not be read .*hono\/jwk/],
+  ['a library whose calls are not read', () => service({ 'a.ts': "import { jwt } from '@elysiajs/jwt';\nexport const p = jwt({ secret: publicKey, alg: 'RS256' });\n" }, { '@elysiajs/jwt': '^1.0.0' }), /could not be read .*@elysiajs\/jwt/],
   ['a verifier of another party only', () => service({ 'a.ts': "import { jwtVerify, createRemoteJWKSet } from 'jose';\nconst J = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));\nexport const v = (t: string) => jwtVerify(t, J, { issuer: 'https://accounts.google.com', algorithms: ['RS256'] });\n" }, { jose: '^6.1.0' }), /another party \(Google\)/],
   ['an HMAC-only service', () => `${F}/hmac-only`, /only shared-secret/],
 ];

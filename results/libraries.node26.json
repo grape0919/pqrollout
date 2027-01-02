@@ -10,7 +10,7 @@
       "badSignature": "rejects",
       "acceptNew": "accept",
       "emitNew": "accept",
-      "jose": "6.3.1"
+      "jose": "6.3.2"
     },
     {
       "library": "openid-client",
@@ -79,12 +79,57 @@
     },
     {
       "library": "@fastify/jwt",
+      "version": "10.2.10",
+      "setup": "fastify.jwt.verify with a public key",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "Unsupported PEM PCKS8 public key with OID 2.16.840.1.101.3.4.3.18."
+    },
+    {
+      "library": "@fastify/jwt",
       "version": "9.1.0",
       "setup": "fastify.jwt.verify with a public key",
       "control": "accept",
       "badSignature": "rejects",
       "acceptNew": "n/a (key given directly)",
       "emitNew": "Unsupported PEM PCKS8 public key with OID 2.16.840.1.101.3.4.3.18."
+    },
+    {
+      "library": "hono/jwt",
+      "version": "5.0.8",
+      "setup": "verify with a public key (PEM)",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "jwt header is invalid: {\"alg\":\"ML-DSA-65\",\"kid\":\"mldsa65\",\"typ\":\"JWT\"}"
+    },
+    {
+      "library": "hono/jwk",
+      "version": "5.0.8",
+      "setup": "jwk middleware with jwks_uri",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "accept",
+      "emitNew": "401 Bearer realm=\"http://localhost/\",error=\"invalid_token\",error_description=\"token verification failure\""
+    },
+    {
+      "library": "hono/jwt",
+      "version": "4.13.28",
+      "setup": "verify with a public key (PEM)",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "jwt header is invalid: {\"alg\":\"ML-DSA-65\",\"kid\":\"mldsa65\",\"typ\":\"JWT\"}"
+    },
+    {
+      "library": "hono/jwk",
+      "version": "4.13.28",
+      "setup": "jwk middleware with jwks_uri",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "accept",
+      "emitNew": "401 Bearer realm=\"http://localhost/\",error=\"invalid_token\",error_description=\"token verification failure\""
     },
     {
       "library": "koa-jwt",
@@ -195,7 +240,7 @@
       "badSignature": "n/a (the library signs)",
       "acceptNew": "n/a (key given directly)",
       "emitNew": "accept",
-      "jose": "6.3.1"
+      "jose": "6.3.2"
     },
     {
       "library": "@azure/msal-node",

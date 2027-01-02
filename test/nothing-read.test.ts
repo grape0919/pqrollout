@@ -102,17 +102,17 @@ test('manifests that do not ask for a JWT library are not named', () => {
 });
 
 // ---- a general JWT library whose calls are not read ----
-const HONO = { 'package.json': JSON.stringify({ name: 'a', dependencies: { hono: '^4' } }), 'src/a.ts': "import { verify } from 'hono/jwt';\nexport const v = (t: string, k: string) => verify(t, k, 'HS256');\n" };
+const ELYSIA = { 'package.json': JSON.stringify({ name: 'a', dependencies: { '@elysiajs/jwt': '^1' } }), 'src/a.ts': "import { jwt } from '@elysiajs/jwt';\nexport const p = jwt({ secret: process.env.JWT_SECRET!, alg: 'HS256' });\n" };
 test('a JWT library whose calls are not read fails the gate until it is declared', () => {
-  const r = gate(files(HONO));
+  const r = gate(files(ELYSIA));
   assert.deepEqual([r.code, r.gate.unverified.map((u) => u.where)], [1, ['src/a.ts']]);
-  assert.equal(gate(files(HONO), '--allow-unjudged').code, 0);
-  const declared = gate(files({ ...HONO, 'pq-migration.json': declare([{ file: 'src/a.ts', algorithms: ['HS256'], reason: 'third argument' }]) }));
+  assert.equal(gate(files(ELYSIA), '--allow-unjudged').code, 0);
+  const declared = gate(files({ ...ELYSIA, 'pq-migration.json': declare([{ file: 'src/a.ts', algorithms: ['HS256'], reason: 'the alg option' }]) }));
   assert.deepEqual([declared.code, declared.gate.unverified], [0, []]);
   assert.ok(!declared.findings.some((f) => f.rule === 'declaration-unused'));
 });
 test('each file that uses it needs its own declaration', () => {
-  const r = gate(files({ ...HONO, 'src/b.ts': HONO['src/a.ts'], 'pq-migration.json': declare([{ file: 'src/a.ts', algorithms: ['HS256'], reason: 'third argument' }]) }));
+  const r = gate(files({ ...ELYSIA, 'src/b.ts': ELYSIA['src/a.ts'], 'pq-migration.json': declare([{ file: 'src/a.ts', algorithms: ['HS256'], reason: 'the alg option' }]) }));
   assert.deepEqual([r.code, r.gate.unverified.map((u) => u.where)], [1, ['src/b.ts']]);
 });
 test('a library that checks tokens of another party is named and does not fail the gate', () => {

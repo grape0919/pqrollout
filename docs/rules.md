@@ -83,7 +83,7 @@ detector does not read.
 #### `library-calls-not-read`
 warning. A library that signs or verifies tokens itself is used, and its calls are not read (for
 example openid-client, google-auth-library, firebase-admin), or a dependency on no list has a name that
-says it handles JWTs. Check those uses by hand. A general JWT library (hono/jwt, @fastify/jwt, jws and the like, or
+says it handles JWTs. Check those uses by hand. A general JWT library (koa-jwt, @elysiajs/jwt, jws and the like, or
 one known only by its name) fails the gate until the algorithms are declared under `sites` for the file. A library that
 checks tokens of another party (google-auth-library, @clerk/backend, openid-client) is listed as not judged
 and fails it only with `--strict`.

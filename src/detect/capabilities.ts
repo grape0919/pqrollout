@@ -106,8 +106,10 @@ export const CAPABILITIES: Record<string, Capability> = {
     note: 'Issuer. Publishes an ML-DSA key in its JWKS by default but only advertises ML-DSA for ID tokens once it is listed in enabledJWA.idTokenSigningAlgValues. Needs Node 24.7 or later. With that, and the client asking for it, it issues ML-DSA ID tokens and JWT access tokens. Present from 9.5.0; 9.4.2 and earlier do not know the algorithm.',
     calls: 'read',
   },
+  'hono/jwt': { mlDsa: 'no', tested: 'hono 5.0.8 and 4.13.28', note: 'Part of hono. Rejects a token whose header names ML-DSA ("jwt header is invalid"): its list of algorithms is fixed.', calls: 'read' },
+  'hono/jwk': { mlDsa: 'no', tested: 'hono 5.0.8 and 4.13.28', note: 'Part of hono. Rejects an ML-DSA token, also when the key set holds the key; an ML-DSA key beside the others does not break RS256 tokens.', calls: 'read' },
   'koa-jwt': { mlDsa: 'no', tested: '4.0.4', note: 'Rejects an ML-DSA key ("Unknown key type"); it verifies through jsonwebtoken.', role: 'verifies tokens in Koa middleware' },
-  '@fastify/jwt': { mlDsa: 'no', tested: '9.1.0', note: 'Rejects an ML-DSA public key when it is configured ("Unsupported PEM PCKS8 public key"); it verifies through fast-jwt.', role: 'signs and verifies tokens for Fastify' },
+  '@fastify/jwt': { mlDsa: 'no', tested: '10.2.10 and 9.1.0', note: 'Rejects an ML-DSA public key when it is configured ("Unsupported PEM PCKS8 public key"); it verifies through fast-jwt.', calls: 'read' },
   'express-oauth2-jwt-bearer': { mlDsa: 'no', tested: '1.11.0', note: 'Its tokenSigningAlg option does not allow ML-DSA, and it verifies through jose 4.', calls: 'read' },
   'openid-client': {
     mlDsa: 'yes',
@@ -183,8 +185,6 @@ export const CAPABILITIES: Record<string, Capability> = {
   njwt: { mlDsa: 'no', tested: '2.0.1', note: 'Rejects the algorithm ("Unsupported signing algorithm").', role: 'signs and verifies tokens' },
   '@tsndr/cloudflare-worker-jwt': { mlDsa: 'no', tested: '3.2.4', note: 'Rejects the algorithm ("algorithm not found").', role: 'signs and verifies tokens in Cloudflare Workers' },
   // On no measurement: listed so that they are named instead of passed over.
-  'hono/jwt': { mlDsa: 'untested', note: 'Not measured.', role: 'signs and verifies tokens' },
-  'hono/jwk': { mlDsa: 'untested', note: 'Not measured.', role: 'verifies tokens in Hono middleware' },
   '@elysiajs/jwt': { mlDsa: 'untested', note: 'Not measured.', role: 'signs and verifies tokens in Elysia' },
   '@zaubrik/djwt': { mlDsa: 'untested', note: 'Not measured.', role: 'signs and verifies tokens' },
   'oslo/jwt': { mlDsa: 'untested', note: 'Not measured.', role: 'signs and verifies tokens' },
@@ -212,7 +212,9 @@ for (const name of ['koa-jwt', '@fastify/jwt', 'jwt-simple', 'jws', 'jwa', 'node
 }
 
 /** The listed library an import specifier belongs to, if any: 'jose/jwt/verify' is jose. */
-export function libraryOf(spec: string): string | undefined {
+export function libraryOf(specifier: string): string | undefined {
+  // The same functions under the path of hono's own sources: `import { Jwt } from 'hono/utils/jwt'`.
+  const spec = specifier.replace(/^hono\/utils\/jwt(?:\/(?:jwt|index))?(?:\.js)?$/, 'hono/jwt');
   // The longest name first, so '@clerk/nextjs' is not mistaken for something shorter.
   for (const lib of LIBRARIES_LONGEST_FIRST) {
     if (spec !== lib && !spec.startsWith(`${lib}/`)) continue;

@@ -12,7 +12,7 @@ Where `bad signature` says the ID token signature is not checked, the path is an
 
 | library | version | jose underneath | setup | control | bad signature | accept-new | emit-new |
 |---|---|---|---|---|---|---|---|
-| openid-client | 6.9.1 | 6.3.1 | authorizationCodeGrant with enableNonRepudiationChecks, JWKS from discovery | accept | rejects | accept | runtime cannot create an ML-DSA key |
+| openid-client | 6.9.1 | 6.3.2 | authorizationCodeGrant with enableNonRepudiationChecks, JWKS from discovery | accept | rejects | accept | runtime cannot create an ML-DSA key |
 | openid-client | 5.7.1 | 4.15.9 | Client#validateIdToken, JWKS from the issuer metadata | accept | rejects | accept | runtime cannot create an ML-DSA key |
 | oauth4webapi | 3.8.9 |  | validateJwtAccessToken, JWKS from the server metadata | accept | rejects | accept | runtime cannot create an ML-DSA key |
 | express-oauth2-jwt-bearer | 1.11.0 | 4.15.9 | auth() middleware with issuer and jwksUri | accept | rejects | accept | runtime cannot create an ML-DSA key |
@@ -20,7 +20,12 @@ Where `bad signature` says the ID token signature is not checked, the path is an
 | google-auth-library | 10.9.1 |  | OAuth2Client#verifySignedJwtWithCertsAsync, certificates by kid | accept | rejects | accept | runtime cannot create an ML-DSA key |
 | node-jose | 2.2.0 |  | JWK.asKeyStore(JWKS), JWS.createVerify | accept | rejects | **rejects**: unsupported key type | runtime cannot create an ML-DSA key |
 | @clerk/backend | 2.36.0 |  | verifyToken with jwtKey (PEM) | accept | rejects | n/a (key given directly) | runtime cannot create an ML-DSA key |
+| @fastify/jwt | 10.2.10 |  | fastify.jwt.verify with a public key | accept | rejects | n/a (key given directly) | runtime cannot create an ML-DSA key |
 | @fastify/jwt | 9.1.0 |  | fastify.jwt.verify with a public key | accept | rejects | n/a (key given directly) | runtime cannot create an ML-DSA key |
+| hono/jwt | 5.0.8 |  | verify with a public key (PEM) | accept | rejects | n/a (key given directly) | runtime cannot create an ML-DSA key |
+| hono/jwk | 5.0.8 |  | jwk middleware with jwks_uri | accept | rejects | accept | runtime cannot create an ML-DSA key |
+| hono/jwt | 4.13.28 |  | verify with a public key (PEM) | accept | rejects | n/a (key given directly) | runtime cannot create an ML-DSA key |
+| hono/jwk | 4.13.28 |  | jwk middleware with jwks_uri | accept | rejects | accept | runtime cannot create an ML-DSA key |
 | koa-jwt | 4.0.4 |  | middleware with a public key | accept | rejects | n/a (key given directly) | runtime cannot create an ML-DSA key |
 | jws | 4.0.1 |  | jws.verify with a public key | accept | rejects | n/a (key given directly) | runtime cannot create an ML-DSA key |
 | jsrsasign | 11.1.5 |  | KJUR.jws.JWS.verifyJWT with a public key | accept | rejects | n/a (key given directly) | runtime cannot create an ML-DSA key |
@@ -32,5 +37,5 @@ Where `bad signature` says the ID token signature is not checked, the path is an
 | keycloak-connect | 26.1.1 |  | grantManager.validateToken, keys from the realm certs endpoint | accept | rejects | accept | runtime cannot create an ML-DSA key |
 | firebase-admin | 14.7.0 |  | the verifier behind verifyIdToken, with its certificate URL pointed at the local issuer | accept | rejects | accept | runtime cannot create an ML-DSA key |
 | supertokens-node | 24.1.0 | 4.15.9 | Session.getSessionWithoutRequestResponse, keys from the core JWKS | accept | rejects | accept | runtime cannot create an ML-DSA key |
-| better-auth | 1.7.31 | 6.3.1 | jwt plugin keyPairConfig, signJWT; checked against getJwks with node:crypto | accept | n/a (the library signs) | n/a (key given directly) | runtime cannot create an ML-DSA key |
+| better-auth | 1.7.31 | 6.3.2 | jwt plugin keyPairConfig, signJWT; checked against getJwks with node:crypto | accept | n/a (the library signs) | n/a (key given directly) | runtime cannot create an ML-DSA key |
 | @azure/msal-node | 7.2.5 |  | ClientAssertion.fromCertificateWithSha256Thumbprint with the private key; checked with node:crypto | accept | n/a (the library signs) | n/a (key given directly) | runtime cannot create an ML-DSA key |

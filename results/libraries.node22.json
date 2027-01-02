@@ -10,7 +10,7 @@
       "badSignature": "rejects",
       "acceptNew": "accept",
       "emitNew": "runtime cannot create an ML-DSA key",
-      "jose": "6.3.1"
+      "jose": "6.3.2"
     },
     {
       "library": "openid-client",
@@ -79,11 +79,56 @@
     },
     {
       "library": "@fastify/jwt",
+      "version": "10.2.10",
+      "setup": "fastify.jwt.verify with a public key",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "library": "@fastify/jwt",
       "version": "9.1.0",
       "setup": "fastify.jwt.verify with a public key",
       "control": "accept",
       "badSignature": "rejects",
       "acceptNew": "n/a (key given directly)",
+      "emitNew": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "library": "hono/jwt",
+      "version": "5.0.8",
+      "setup": "verify with a public key (PEM)",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "library": "hono/jwk",
+      "version": "5.0.8",
+      "setup": "jwk middleware with jwks_uri",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "accept",
+      "emitNew": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "library": "hono/jwt",
+      "version": "4.13.28",
+      "setup": "verify with a public key (PEM)",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "n/a (key given directly)",
+      "emitNew": "runtime cannot create an ML-DSA key"
+    },
+    {
+      "library": "hono/jwk",
+      "version": "4.13.28",
+      "setup": "jwk middleware with jwks_uri",
+      "control": "accept",
+      "badSignature": "rejects",
+      "acceptNew": "accept",
       "emitNew": "runtime cannot create an ML-DSA key"
     },
     {
@@ -195,7 +240,7 @@
       "badSignature": "n/a (the library signs)",
       "acceptNew": "n/a (key given directly)",
       "emitNew": "runtime cannot create an ML-DSA key",
-      "jose": "6.3.1"
+      "jose": "6.3.2"
     },
     {
       "library": "@azure/msal-node",

@@ -25,7 +25,10 @@ export const PINNED: Record<string, string> = {
   'google-auth-library': '10.9.1',
   '@okta/jwt-verifier': '4.0.2',
   '@clerk/backend': '2.36.0',
-  '@fastify/jwt': '9.1.0',
+  '@fastify/jwt': '10.2.10',
+  'fastify-jwt-v9': 'npm:@fastify/jwt@9.1.0',
+  hono: '5.0.8',
+  'hono-v4': 'npm:hono@4.13.28',
   fastify: '5.12.10',
   'koa-jwt': '4.0.4',
   jws: '4.0.1',
@@ -170,6 +173,8 @@ const ISSUER = `http://127.0.0.1:${(server.address() as { port: number }).port}`
 type Outcome = 'accept' | string;
 interface Check {
   library: string;
+  /** The installed name, where it is not `library`: another version of it, or the package it is part of. */
+  pkg?: string;
   /** How the library is wired, in a few words. */
   setup: string;
   readsJwks: boolean;
@@ -278,20 +283,47 @@ const checks: Check[] = [
       if (r?.errors?.length) throw r.errors[0];
     },
   },
-  {
+  ...['@fastify/jwt', 'fastify-jwt-v9'].map((pkg): Check => ({
     library: '@fastify/jwt',
+    pkg,
     setup: 'fastify.jwt.verify with a public key',
     readsJwks: false,
     async run(alg) {
       const fastify = (await load('fastify')).default ?? (await load('fastify'));
       const app = fastify();
       const key = alg === 'RS256' ? rsa.publicKey : pq!.publicKey;
-      app.register(await load('@fastify/jwt'), { secret: { public: pem(key), private: 'unused' }, verify: { algorithms: [alg] } });
+      app.register(await load(pkg), { secret: { public: pem(key), private: 'unused' }, verify: { algorithms: [alg] } });
       await app.ready();
       app.jwt.verify(token(alg, ISSUER));
       await app.close();
     },
-  },
+  })),
+  ...['hono', 'hono-v4'].flatMap((pkg): Check[] => [
+    {
+      library: 'hono/jwt',
+      pkg,
+      setup: 'verify with a public key (PEM)',
+      readsJwks: false,
+      async run(alg) {
+        const { verify } = await load(`${pkg}/jwt`);
+        await verify(token(alg, ISSUER), pem(alg === 'RS256' ? rsa.publicKey : pq!.publicKey), alg);
+      },
+    },
+    {
+      library: 'hono/jwk',
+      pkg,
+      setup: 'jwk middleware with jwks_uri',
+      readsJwks: true,
+      async run(alg) {
+        const [{ Hono }, { jwk: middleware }] = [await load(pkg), await load(`${pkg}/jwk`)];
+        const app = new Hono();
+        app.use('*', middleware({ jwks_uri: `${ISSUER}/jwks.json`, alg: [alg] }));
+        app.get('/', (c: { text(s: string): unknown }) => c.text('ok'));
+        const r = await app.request('/', { headers: { authorization: `Bearer ${token(alg, ISSUER)}` } });
+        if (r.status !== 200) throw new Error(`${r.status} ${r.headers.get('www-authenticate') ?? ''}`);
+      },
+    },
+  ]),
   {
     library: 'koa-jwt',
     setup: 'middleware with a public key',
@@ -567,8 +599,8 @@ const only = process.env.LIBS_ONLY?.split(',');
 for (const c of checks) {
   if (only && !only.includes(c.library)) continue;
   if (process.env.LIBS_DEBUG) console.error(`checking ${c.library}`);
-  const pkg = c.library;
-  const row: Row = { library: pkg.replace(/\d$/, ''), version: versionOf(pkg), setup: c.setup, control: '', badSignature: 'n/a (the library signs)', acceptNew: 'n/a (key given directly)', emitNew: '' };
+  const pkg = c.pkg ?? c.library;
+  const row: Row = { library: c.library.replace(/\d$/, ''), version: versionOf(pkg), setup: c.setup, control: '', badSignature: 'n/a (the library signs)', acceptNew: 'n/a (key given directly)', emitNew: '' };
   const jose = joseUnder(pkg);
   if (jose) row.jose = jose;
   // Control: an RS256 token with the RSA key only. If this fails, the setup is wrong, not ML-DSA.
