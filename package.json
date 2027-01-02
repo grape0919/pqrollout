@@ -76,7 +76,7 @@
     "jsonwebtoken": "^9",
     "jwks-rsa": "^3",
     "oidc-provider": "^9.16.1",
-    "oidc-provider950": "npm:oidc-provider@^9.5.0",
+    "oidc-provider950": "npm:oidc-provider@9.5.0",
     "passport-jwt": "^4",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"

@@ -40,6 +40,11 @@ npm run test:install     # packs, installs into an empty project, runs it there 
 - Keep "What it does not see" in the README and the limits in `docs/checker.md` true. If a change adds
   a blind spot, write it down there.
 
+`npm audit` reports packages that only the experiments use; `npm audit --omit=dev`, which covers what users install,
+reports none. Two are kept on purpose, because another version would not be the one that was measured: `@koa/router` 14
+under oidc-provider 9.5.0, and `elliptic` under get-jwks, for which no fixed version exists. Do not run `npm audit fix`: it replaces
+oidc-provider 9.5.0.
+
 ### Where it has been run
 
 The 320 source tests pass on Windows 11 and on Linux (Ubuntu 26.04 under WSL2, x64) with Node 24.20. The
